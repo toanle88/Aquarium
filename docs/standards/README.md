@@ -13,9 +13,9 @@ link here instead of repeating rules across files.
 - No stray `console.log` in shipped code; user-facing failures get friendly,
   non-punishing fallbacks.
 - Test pure logic with Vitest; do not unit-test rendering (see
-  [`ROADMAP.md`](../../../ROADMAP.md), Phase 0 testing).
+  [`ROADMAP.md`](../../ROADMAP.md), Phase 0 testing).
 - Changing a standard: update it in the same PR as the code/config change
-  and bump its metadata header (convention: [`../../README.md`](../../README.md)).
+  and bump its metadata header (convention: [`../README.md`](../README.md)).
 
 ## Per-technology standards
 

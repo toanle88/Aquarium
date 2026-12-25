@@ -51,6 +51,6 @@ PR and bump `last_verified` + `verified_at_commit`. One doc per *domain*
 | Document | Status | Last verified | Covers |
 | --- | --- | --- | --- |
 | [`concepts/README.md`](./concepts/README.md) | reference | 2026-12-25 | UI mockups: main tank, shop, night mode, decor mode, collection album |
-| [`specs/standards/README.md`](./specs/standards/README.md) | draft | — | Per-technology coding standards index (TypeScript, Three.js, DOM UI, Web Audio, toolchain) |
+| [`standards/README.md`](./standards/README.md) | draft | — | Per-technology coding standards index (TypeScript, Three.js, DOM UI, Web Audio, toolchain) |
 | `specs/architecture.md` *(planned, Phase 0 issue #5)* | — | — | Folder structure, dependency rules, layering |
 | `specs/<domain>.md` *(created per-feature as code lands)* | — | — | Candidates: economy & progression, fish behavior, aquascaping/decor, save data & migrations, UI/HUD rules |

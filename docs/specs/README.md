@@ -13,7 +13,7 @@ that changes their behavior.
 
 ## Coding standards
 
-Per-technology coding standards live in [`standards/`](./standards/README.md)
+Per-technology coding standards live in [`../standards/`](../standards/README.md)
 (common rules + one file per technology: TypeScript, Three.js, DOM UI, Web
 Audio, toolchain). Standards say *how* to use a technology; domain specs
 above say *what the game rules are* — keep the two apart.

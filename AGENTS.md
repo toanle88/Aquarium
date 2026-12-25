@@ -19,7 +19,7 @@ ever punishes the player. Full requirements and phased plan:
    `docs/specs/`** — what is *true now* about implemented business rules,
    invariants, and decisions. Each spec lists the source files it covers.
    When touching a technology (e.g. Three.js, DOM UI), also read its
-   standard in [`docs/specs/standards/`](./docs/specs/standards/README.md).
+   standard in [`docs/standards/`](./docs/standards/README.md).
 4. **The source files** listed in that doc, plus nearby code/tests.
 5. **[`docs/concepts/`](./docs/concepts/README.md)** — visual inspiration only;
    never treat mockups as implemented behavior or runtime assets.
