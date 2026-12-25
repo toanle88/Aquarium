@@ -30,11 +30,6 @@ the tooling exists:
 | `web-audio.md` *(planned, Phase 3)* | AudioContext resume on user gesture, master mute, no autoplay | Audio code |
 | `toolchain.md` *(planned)* | pnpm, Vite config/base path, standard scripts, CI checks | Build/config/CI files |
 
-No `react.md`: React is not in the current stack (HTML/CSS overlay over the
-canvas). Create one only if a UI framework is actually adopted — its first
-rule must be the Three.js boundary (scene/canvas owned outside framework
-state, mounted with disposal).
-
 **Standards ≠ domain specs.** These files say *how* to use a technology
 correctly; `docs/specs/<domain>.md` files say *what the game rules are*
 (e.g. economy, save data). Keep game rules out of standards files.
