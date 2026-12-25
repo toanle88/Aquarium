@@ -109,9 +109,26 @@ To keep placement simple and visually appealing, the tank floor is conceptually 
 ---
 
 ## 5. Development Roadmap
+### Phase 0: Project Architecture & Code Standards (Session 0)
+- [x] Initialize Git repository on `main`, pushed to GitHub (`toanle88/Aquarium`), with MIT license and open-source standards (`.gitignore`, `.editorconfig`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, GitHub templates).
+- [ ] Scaffold Vite + TypeScript + Three.js template.
+- [ ] **Toolchain:** Pin Node version (`.nvmrc` + `engines` in `package.json`), use npm only and commit `package-lock.json`; add `.vscode/extensions.json` (ESLint, Prettier, EditorConfig); define standard scripts (`dev`, `build`, `preview`, `lint`, `typecheck`, `test`, `format`).
+- [ ] **TypeScript:** Enable `strict: true` plus `noUnusedLocals` / `noUnusedParameters`; enforce `import type` for type-only imports; decide on a path alias (e.g. `@/`) configured in both `tsconfig` and Vite.
+- [ ] **Lint/format:** Set up ESLint (flat config + `typescript-eslint`) and Prettier rules; optionally add `lint-staged` + pre-commit hook.
+- [ ] **CI:** GitHub Actions workflow on pull requests running `lint` + `typecheck` + `test` + `build`; protect `main` in GitHub settings (require PR, no direct pushes).
+- [ ] **Folder structure** under `src/`: `core/` (render loop, events), `entities/`, `systems/`, `world/` (tank, camera, lighting), `data/` (static catalogs), `state/` (store, persistence, migrations), `ui/` (DOM overlay), `types/` (shared types only), `assets/` (imported assets); decide `src/assets/` vs `public/` convention for larger `.glb` / texture / audio files (Vite serves `public/` as-is). Co-locate non-shared types with their module instead of putting everything in `types/`.
+- [ ] **Architecture rules:** Document dependency direction in `docs/ARCHITECTURE.md` — `types/` and `data/` depend on nothing, `entities/`/`systems/` depend on `core/`, `state/` emits events that entities/UI subscribe to, and entities never import DOM UI directly.
+- [ ] **Constants & types:** Define shared tank constants (`TANK_WIDTH`, `TANK_HEIGHT`, `TANK_DEPTH`, `SAFE_MARGIN`) separate from tunable/catalog values in `data/`; define core interfaces with static definitions kept distinct from runtime entities (`FishDef` / `DecorDef` catalogs vs live `Fish` / decoration instances) and `SaveData`.
+- [ ] **Save-data contract** (defined now, implemented in Phase 3): schema `version` field, migration path for older saves, corrupt-save fallback to a fresh tank, and unique-ID strategy (`crypto.randomUUID()`).
+- [ ] **Render loop robustness:** Clamped `delta` time (e.g. max 0.05s), `resize` handling, capped `pixelRatio` (`Math.min(devicePixelRatio, 2)`) for iPad performance, pause on `visibilitychange`, WebGL-unavailable fallback message, and a target-browser / WebGL2 support matrix.
+- [ ] **Entity lifecycle & performance:** Define the `Entity` contract (`update(dt)` / `dispose()`) where `dispose()` releases geometries, materials, textures, listeners, and the RAF loop; rule: no per-frame allocations in the hot loop (reuse temp objects) and pool frequent particles/pellets.
+- [ ] **Asset pipeline:** Use `THREE.LoadingManager` with a failure fallback; set a size budget and naming/compression conventions for `.glb`, textures, and audio.
+- [ ] **Testing:** Vitest for pure logic only (save migration/validation, collision detection, economy math, fish steering); do not unit-test Three.js rendering.
+- [ ] **Accessibility & privacy (kids' app):** `aria-label` on all icon-only buttons, minimum ~48px touch targets, respect `prefers-reduced-motion`, and no trackers, analytics, or runtime external fonts/CDNs.
+- [ ] **Deploy target:** Decide GitHub Pages vs Vercel/Netlify now, since it affects the Vite `base` path configuration.
+- [ ] **Docs:** Lightweight `docs/ARCHITECTURE.md` (folder structure, dependency rules, save schema) and `CHANGELOG.md` following Keep a Changelog.
 
 ### Phase 1: Foundation & Glass Tank (Sessions 1–2)
-* [ ] Initialize Vite + TypeScript + Three.js project.
 * [ ] Build the 3D tank box, sand floor, background gradient, and top-down lighting.
 * [ ] Configure constrained `OrbitControls` and disable browser touch scrolling.
 * [ ] Add rising bubble particles and basic caustics texture animation.
