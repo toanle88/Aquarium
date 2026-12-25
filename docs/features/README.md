@@ -1,12 +1,12 @@
 # Feature Plans
 
 One persisted plan per feature, created and maintained by the
-[`build-feature` skill](../../../.opencode/skills/build-feature/SKILL.md)
+[`build-feature` skill](../../.opencode/skills/build-feature/SKILL.md)
 so any agent (or human) can resume mid-feature without the original chat
 session.
 
 - **Template:** [`TEMPLATE.md`](./TEMPLATE.md) — copy it to
-  `docs/specs/features/<slug>.md` (kebab-case slug) and fill it in.
+  `docs/features/<slug>.md` (kebab-case slug) and fill it in.
 - **Present truth vs. delivery record:** behavior rules live in the domain
   spec (`docs/specs/<domain>.md`); the feature file records *how the feature
   was delivered* (plan, baseline, task commits, decisions, gates) and links

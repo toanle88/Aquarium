@@ -9,7 +9,7 @@ source_files:
 ---
 
 <!--
-Copy this file to docs/specs/features/<slug>.md and replace every <placeholder>.
+Copy this file to docs/features/<slug>.md and replace every <placeholder>.
 Delete these guidance comments. One file per feature.
 Lifecycle: created in Step 2 before code -> ticked in the same atomic commit
 as each task -> updated whenever implementation changes the plan -> closed
