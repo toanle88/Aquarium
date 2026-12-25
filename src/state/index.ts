@@ -1,4 +1,17 @@
-// Save store, localStorage persistence, and migrations will live here.
-// Placeholder only — save-data contract is issue #6; see
-// docs/ARCHITECTURE.md.
-export {};
+// Save store + persistence + migrations (issue #6 contract core).
+// Pure logic only here; runtime wiring (auto-save, store events) is
+// Phase 3 work against docs/specs/save-data.md.
+export {
+  CURRENT_SAVE_VERSION,
+  SAVE_MIGRATIONS,
+  SAVE_STORAGE_KEY,
+  createFreshSave,
+  generateSaveId,
+  loadSaveData,
+  migrateSaveData,
+  parseSaveData,
+  saveToStorage,
+  serializeSaveData,
+  validateSaveData,
+} from './save-data.ts';
+export type { SaveMigration, SaveStorage } from './save-data.ts';

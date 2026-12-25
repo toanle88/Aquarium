@@ -9,6 +9,12 @@ release is tagged; until then everything lands under `Unreleased`.
 
 ### Added
 
+- Save-data contract (`src/state/save-data.ts`, spec in
+  [`docs/specs/save-data.md`](./docs/specs/save-data.md)): schema
+  versioning with a step-by-step migration chain, corrupt-save fallback
+  to a fresh tank, validation rules, the `localStorage` key, and
+  `crypto.randomUUID()` ID generation. Runtime auto-save wiring lands
+  in Phase 3. (#6)
 - Modular `src/` folder structure (`core/`, `entities/`, `systems/`,
   `world/`, `data/`, `state/`, `ui/`, `types/`, `assets/`) with compiling
   placeholders, the `src/assets/` vs `public/` convention, shared tank
