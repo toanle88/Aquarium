@@ -1,11 +1,12 @@
 ---
 status: current
 last_verified: 2026-12-25
-verified_at_commit: dada302
+verified_at_commit: c4bc539
 source_files:
   - src/main.ts
   - src/core/constants.ts
   - src/types/save.ts
+  - src/state/save-data.ts
   - src/types/catalog.ts
   - src/data/fish-catalog.ts
   - src/data/decor-catalog.ts
@@ -33,10 +34,12 @@ e.g. [`typescript.md`](./standards/typescript.md)).
 constants, and core types from #4: every folder below now exists, with
 `core/constants.ts`, `types/` (`SaveData`, `FishDef`, `DecorDef`), and
 empty typed catalogs in `data/` carrying real content, while
-`entities/`, `systems/`, `world/`, `state/`, and `ui/` are compiling
-placeholders only. The save-data contract (#6) and render-loop/entity
-lifecycle (#7) will fill those placeholders in — treat their folder
-roles below as the target other code will be written against.
+`entities/`, `systems/`, `world/`, and `ui/` are compiling
+placeholders only, while `state/` carries the implemented save-data
+contract core (#6, pure logic; Phase 3 wires it into the game). The
+render-loop/entity lifecycle (#7) will fill the remaining placeholders
+— treat their folder roles below as the target other code will be
+written against.
 
 ## Folder map
 
@@ -57,7 +60,8 @@ src/
                              unlocks, fun facts. Data only, no behaviour.
                              Empty typed catalogs until Phases 2/4/5.
   state/         Save store + persistence + migrations. Emits
-                             events; never renders. Placeholder until #6.
+                             events; never renders. Contract core in
+                             `save-data.ts` (#6); store wiring is Phase 3.
   ui/            DOM overlay on top of the canvas (HUD, dock,
                              shop/decor panels). Placeholder until Phase 3.
   types/         Shared types only (SaveData, catalog-def
@@ -173,14 +177,15 @@ main.ts wires loop ⇄ core ⇄ {world, entities, systems, state, ui}.
 
 ## Save schema (summary)
 
-The draft schema lives in [`ROADMAP.md`](../ROADMAP.md) §4; the binding
-contract (schema `version` field, migration path, corrupt-save fallback
-to a fresh tank, `crypto.randomUUID()` IDs, storage key) is issue #6 —
-this section is a summary, not a second copy of the rules. In short:
-one JSON object in browser `localStorage` holding `version`, `coins`,
-`pearls`, `theme`, `muted`, `fish[]` (id/species/name/size/happiness),
-`decorations[]` (id/type/position/rotationY/scale), and `lastSavedAt`.
-Auto-save on purchase/placement/rename and periodically (~30s). Concept
+The binding contract is [`docs/specs/save-data.md`](./specs/save-data.md)
+(schema `version`, step-by-step migration, corrupt-save fallback to a
+fresh tank, `crypto.randomUUID()` IDs, storage key) — this section is a
+summary, not a second copy of the rules. In short: one JSON object in
+browser `localStorage` holding `version`, `coins`, `pearls`, `theme`,
+`muted`, `fish[]` (id/species/name/size/happiness), `decorations[]`
+(id/type/position/rotationY/scale), and `lastSavedAt`. Auto-save on
+purchase/placement/rename and periodically (~30s) is Phase 3 wiring
+against the contract core in `src/state/save-data.ts`. Concept
 candidate fields (tank level/XP, decor inventory counts, per-fish
 fed-stats) are added to the schema only when approved in the Phase 0
 concept decision — keep `SaveData` minimal until then. Nothing is

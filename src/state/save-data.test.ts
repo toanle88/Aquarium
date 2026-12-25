@@ -26,9 +26,7 @@ function validSave(overrides: Partial<SaveData> = {}): SaveData {
     pearls: 45,
     theme: 'day',
     muted: false,
-    fish: [
-      { id: 'fish-1', species: 'clownfish', name: 'Nemo', size: 1.0, happiness: 100 },
-    ],
+    fish: [{ id: 'fish-1', species: 'clownfish', name: 'Nemo', size: 1.0, happiness: 100 }],
     decorations: [
       {
         id: 'dec-1',

@@ -229,7 +229,11 @@ export function parseSaveData(json: string | null, now: Date = new Date()): Save
  * (game loop) should use `saveToStorage`, which reports failure instead.
  */
 export function serializeSaveData(save: SaveData, now: Date = new Date()): string {
-  const stamped: SaveData = { ...save, version: CURRENT_SAVE_VERSION, lastSavedAt: now.toISOString() };
+  const stamped: SaveData = {
+    ...save,
+    version: CURRENT_SAVE_VERSION,
+    lastSavedAt: now.toISOString(),
+  };
   if (validateSaveData(stamped) === null) {
     throw new TypeError('serializeSaveData: invalid SaveData');
   }
@@ -251,7 +255,11 @@ export function loadSaveData(storage: SaveStorage, now: Date = new Date()): Save
 /** Persist `save` to `storage`. Returns `false` (never throws) when
  *  storage is unavailable/full or the save is invalid, so a failed
  *  auto-save can never crash or punish play. */
-export function saveToStorage(storage: SaveStorage, save: SaveData, now: Date = new Date()): boolean {
+export function saveToStorage(
+  storage: SaveStorage,
+  save: SaveData,
+  now: Date = new Date(),
+): boolean {
   try {
     storage.setItem(SAVE_STORAGE_KEY, serializeSaveData(save, now));
     return true;

@@ -82,7 +82,7 @@ stay out until the Phase 0 concept decision approves them.
   fallback, migration chain behaviour, ID uniqueness + fallback,
   storage get/set failure softness); verify: `pnpm test`;
   commit: `test(state): cover save-data contract [P1-T3]`
-- [ ] `P1-T4` Write living spec & link architecture — deliverable:
+- [x] `P1-T4` Write living spec & link architecture — deliverable:
   `docs/specs/save-data.md` (present-truth contract), `docs/ARCHITECTURE.md`
   save-schema section links to it + current-state bump, `src/types/save.ts`
   comment updated to point at the contract, specs index row in
@@ -108,7 +108,7 @@ stay out until the Phase 0 concept decision approves them.
 
 ## Spec updates
 
-- [ ] `docs/specs/save-data.md` created for implemented behavior; metadata
+- [x] `docs/specs/save-data.md` created for implemented behavior; metadata
   (`last_verified`, `verified_at_commit`, `source_files`) set;
   `docs/ARCHITECTURE.md` save-schema section updated to link to it.
 
