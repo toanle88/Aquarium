@@ -52,8 +52,8 @@ Out of scope: GitHub Actions CI, branch protection, and Vitest installation (tra
 - [x] `P1-T1` Persist this feature plan — deliverable: `docs/features/toolchain-strict-ts-eslint-prettier.md`; verify: `git diff --check` + frontmatter/links present; commit: `docs(features): persist toolchain plan [P1-T1]` (`fb24a6b`)
 - [x] `P1-T2` Pin Node/pnpm toolchain, add `.vscode/extensions.json`, and define standard scripts — deliverable: `.nvmrc`, `.vscode/extensions.json`, `package.json`; verify: `node -v`, `pnpm -v`, script presence check, no `package-lock.json`; commit: `chore(toolchain): pin node/pnpm, add vscode extensions and scripts [P1-T2]` (`eca07cd`)
 - [x] `P1-T3` Configure strict TypeScript, `import type` enforcement, and `@/` path alias (pin `typescript` to `^6.0.3` for `typescript-eslint` peer compatibility) — deliverable: `tsconfig.json`, `vite.config.ts`, `package.json`, `pnpm-lock.yaml`; verify: `pnpm install --frozen-lockfile`, `pnpm typecheck`, deliberate type error fails `pnpm typecheck`, `pnpm build`; commit: `chore(ts): configure strict TS and @/ path alias [P1-T3]` (`2b4a88e`)
-- [x] `P1-T4` Set up ESLint flat config (`typescript-eslint`) and Prettier formatting — deliverable: `eslint.config.js`, `.prettierrc.json`, `.prettierignore`, `package.json`, `pnpm-lock.yaml`, formatted files as needed; verify: `pnpm lint`, `pnpm format`, `pnpm typecheck`, `pnpm build`; commit: `chore(lint): add ESLint flat config and Prettier [P1-T4]`
-- [ ] `P1-T5` Add living standards docs and tick `ROADMAP.md` Phase 0 checkboxes — deliverable: `docs/standards/toolchain.md`, `docs/standards/typescript.md`, `docs/standards/README.md`, `ROADMAP.md`; verify: `pnpm lint`, `pnpm typecheck`, `pnpm format`, `pnpm build`, `git diff --check`; commit: `docs(standards): document toolchain and TypeScript standards [P1-T5]`
+- [x] `P1-T4` Set up ESLint flat config (`typescript-eslint`) and Prettier formatting — deliverable: `eslint.config.js`, `.prettierrc.json`, `.prettierignore`, `package.json`, `pnpm-lock.yaml`, formatted files as needed; verify: `pnpm lint`, `pnpm format`, `pnpm typecheck`, `pnpm build`; commit: `chore(lint): add ESLint flat config and Prettier [P1-T4]` (`48ba7f6`)
+- [x] `P1-T5` Add living standards docs and tick `ROADMAP.md` Phase 0 checkboxes — deliverable: `docs/standards/toolchain.md`, `docs/standards/typescript.md`, `docs/standards/README.md`, `ROADMAP.md`; verify: `pnpm lint`, `pnpm typecheck`, `pnpm format`, `pnpm build`, `git diff --check`; commit: `docs(standards): document toolchain and TypeScript standards [P1-T5]`
 
 ## Decisions and changes
 
@@ -66,10 +66,10 @@ Out of scope: GitHub Actions CI, branch protection, and Vitest installation (tra
 
 ## Spec updates
 
-- [ ] `docs/standards/toolchain.md` created for pnpm, Node pinning, scripts, ESLint/Prettier config links
-- [ ] `docs/standards/typescript.md` created for strict TS, `import type`, `@/` alias, and TS 6 pin rationale
-- [ ] `docs/standards/README.md` updated to link the new standards docs
-- [ ] N/A for `docs/specs/*.md`: no game/business behavior changed (tooling only)
+- [x] `docs/standards/toolchain.md` created for pnpm, Node pinning, scripts, ESLint/Prettier config links
+- [x] `docs/standards/typescript.md` created for strict TS, `import type`, `@/` alias, and TS 6 pin rationale
+- [x] `docs/standards/README.md` updated to link the new standards docs
+- [x] N/A for `docs/specs/*.md`: no game/business behavior changed (tooling only)
 
 ## Quality gates
 
