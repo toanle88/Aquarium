@@ -9,6 +9,15 @@ release is tagged; until then everything lands under `Unreleased`.
 
 ### Added
 
+- Asset pipeline, accessibility/privacy standards, deploy target, and
+  Phase 0 concept decisions (`src/core/asset-loading.ts` `LoadingManager`
+  failure fallback, [`docs/standards/threejs.md`](./docs/standards/threejs.md)
+  budgets/naming/compression, [`docs/standards/dom-ui.md`](./docs/standards/dom-ui.md)
+  a11y/privacy rules, GitHub Pages deploy with Vite `base: '/Aquarium/'`,
+  decisions recorded in
+  [`docs/specs/concept-decisions.md`](./docs/specs/concept-decisions.md):
+  English icon-first UI, Coins+Pearls with no real-money purchases, all
+  concept-only features deferred to candidate Phase 6). (#9)
 - Render loop + `Entity` lifecycle contract (`src/core/render-loop.ts`,
   `src/core/entity.ts`, `src/core/webgl.ts`, spec in
   [`docs/specs/render-loop.md`](./docs/specs/render-loop.md)): clamped

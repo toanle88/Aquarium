@@ -10,3 +10,8 @@ Convention (issue #4, recorded per `docs/ARCHITECTURE.md`):
   imported.
 - Mockups in `docs/concepts/` are reference only — never import them here
   or copy them to `public/`.
+- Budgets, naming, and compression (512 KiB per `.glb`/texture, 256 KiB
+  per audio clip, kebab-case kind prefixes like `fish-clownfish.glb` /
+  `tex-sand-1024.webp` / `sfx-bubble-pop.ogg`) and the mandatory
+  `THREE.LoadingManager` failure fallback are binding:
+  see [`docs/standards/threejs.md`](../../docs/standards/threejs.md).

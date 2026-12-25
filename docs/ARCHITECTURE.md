@@ -87,7 +87,10 @@ public/          Large files Vite serves as-is (e.g. big .glb/textures/
 ```
 
 Asset rule: small/imported assets go in `src/assets/`; large files that
-should be copied verbatim go in `public/`. Mockups in
+should be copied verbatim go in `public/`. Loads go through
+`createAssetLoading()` (`src/core/asset-loading.ts`); budgets, naming,
+and compression conventions are in
+[`docs/standards/threejs.md`](./standards/threejs.md). Mockups in
 [`docs/concepts/`](./concepts/README.md) are reference only — never import
 them into `src/` or copy them to `public/`.
 

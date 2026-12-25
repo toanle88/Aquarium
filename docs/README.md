@@ -59,4 +59,7 @@ PR and bump `last_verified` + `verified_at_commit`. One doc per *domain*
 | [`ARCHITECTURE.md`](./ARCHITECTURE.md) | current | 2026-12-25 | Folder map (current vs. planned), dependency rules, layering, save schema summary (Phase 0 issue #5) |
 | [`specs/save-data.md`](./specs/save-data.md) | current | 2026-12-25 | Save-data contract: versions, migrations, corrupt fallback, validation, IDs (Phase 0 issue #6) |
 | [`specs/render-loop.md`](./specs/render-loop.md) | current | 2026-12-25 | Render loop (clamped dt, resize/pixel-ratio cap, visibility pause), Entity lifecycle, WebGL2 fallback + support matrix (Phase 0 issue #7) |
+| [`specs/concept-decisions.md`](./specs/concept-decisions.md) | current | 2026-12-25 | Phase 0 concept decisions: English icon-first UI, Coins+Pearls/no-IAP, concept features deferred to Phase 6, GitHub Pages deploy (issue #9) |
+| [`standards/threejs.md`](./standards/threejs.md) | current | 2026-12-25 | Asset pipeline (`LoadingManager` failure fallback), size budgets, naming/compression for `.glb`/textures/audio (issue #9) |
+| [`standards/dom-ui.md`](./standards/dom-ui.md) | current | 2026-12-25 | Accessibility/privacy for DOM UI: `aria-label`s, ≥48px targets, reduced motion, no trackers/external fonts (issue #9) |
 | `specs/<domain>.md` *(created per-feature as code lands)* | — | — | Candidates: economy & progression, fish behavior, aquascaping/decor, UI/HUD rules |
