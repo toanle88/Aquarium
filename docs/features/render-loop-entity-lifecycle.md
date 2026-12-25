@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 feature: render-loop-entity-lifecycle
 roadmap_ref: "Phase 0, https://github.com/toanle88/Aquarium/issues/7"
 last_verified: 2026-12-25
@@ -23,21 +23,21 @@ and a demo entity that updates/disposes without leaking.
 
 ## Acceptance criteria
 
-- [ ] REQ-1: Render loop runs via RAF with delta time clamped to max
+- [x] REQ-1: Render loop runs via RAF with delta time clamped to max
   0.05s (`MAX_DELTA_SECONDS`); invalid/negative deltas become 0.
-- [ ] REQ-2: Resize handling updates camera aspect + renderer size and
+- [x] REQ-2: Resize handling updates camera aspect + renderer size and
   caps `pixelRatio` at `Math.min(devicePixelRatio, 2)`.
-- [ ] REQ-3: Simulation/rendering pauses on `visibilitychange` (tab
+- [x] REQ-3: Simulation/rendering pauses on `visibilitychange` (tab
   hidden) and resumes cleanly on show without a delta spike.
-- [ ] REQ-4: Friendly fallback message when WebGL is unavailable;
+- [x] REQ-4: Friendly fallback message when WebGL is unavailable;
   target-browser / WebGL2 support matrix documented.
-- [ ] REQ-5: `Entity` contract: `update(dt)` / `dispose()`, where
+- [x] REQ-5: `Entity` contract: `update(dt)` / `dispose()`, where
   `dispose()` releases geometries, materials, textures, listeners, and
   the RAF loop; idempotent disposal, no update after dispose.
-- [ ] REQ-6: Perf rules in `docs/ARCHITECTURE.md`: no per-frame
+- [x] REQ-6: Perf rules in `docs/ARCHITECTURE.md`: no per-frame
   allocations in the hot loop (reuse temp objects), pool frequent
   particles/pellets.
-- [ ] REQ-7: Demo entity updates and disposes without leaking
+- [x] REQ-7: Demo entity updates and disposes without leaking
   listeners/GPU resources on unmount; roadmap Phase 0 render-loop and
   entity-lifecycle checkboxes ticked.
 - NFRs: Zero-stress/kid-proof (fallback is a calm message, no errors
@@ -108,17 +108,22 @@ arrive with the systems that spawn those objects).
 
 ## Quality gates
 
+Scope: `211af88..HEAD` (Phase 1, all of #7). Commands (Node v24.15.0):
+`pnpm lint`, `pnpm typecheck`, `pnpm format`, `pnpm test`, `pnpm build`
+all exit 0; browser check via `vite preview` + in-app browser.
+
 | Gate | Status | Evidence / Findings |
 | --- | --- | --- |
-| 1. Requirement Check | PASS / FAIL / NEEDS MANUAL CHECK | |
-| 2. Test Quality Check | PASS / FAIL / NEEDS MANUAL CHECK | |
-| 3. Standard Quality Check | PASS / FAIL / NEEDS MANUAL CHECK | |
-| 4. Security Review | PASS / FAIL / NEEDS MANUAL CHECK | |
-| 5. Code Review | PASS / FAIL / NEEDS MANUAL CHECK | |
+| 1. Requirement Check | PASS | REQ-1..7 mapped to code+tests: clamp `render-loop.ts`/`render-loop.test.ts`; resize+pixel cap `applyResize` tests; visibility pause/resume tests (dt=0 after resume); fallback+matrix `webgl.ts`/`docs/specs/render-loop.md`; Entity contract `entity.ts`+`disposeObject3D` tests; perf rules `docs/ARCHITECTURE.md`; demo dispose tests + ROADMAP ticks. Browser: canvas 1019x841, demo cube renders, no fallback. |
+| 2. Test Quality Check | PASS | `pnpm test`: 5 files, 61 tests passed (new: render-loop/entity/demo). Meaningful assertions on clamp/cap/pause/dispose/traversal; injected fakes, no rendering tests, no skips. |
+| 3. Standard Quality Check | PASS | `pnpm lint`, `pnpm typecheck`, `pnpm format` (prettier --check .) all exit 0; build succeeds (pre-existing >500kB chunk warning only). Plan ticked per task, spec+roadmap updated same phase. |
+| 4. Security Review | PASS | Diff grep for innerHTML/eval/secrets/console/analytics/URLs: only issue-URL docs text. Fallback uses textContent+role=alert; no trackers/network/external assets; no new deps (lockfile untouched); localStorage untouched. No Critical/High/Medium. |
+| 5. Code Review | PASS | Diff reviewed (`211af88..HEAD`, 16 files): idempotent dispose, listener detach paired, RAF cancel on pause/dispose, no per-frame allocations in loop (bound callbacks on instance), reduced-motion spin opt-out in main. No blocking issues. Safe-check: additive core/entities only; main.ts behavior superset of scaffold (same fallback class/canvas id); save-data untouched. |
 
 ## Completion
 
-- Status: in progress
-- Key commits: (filled per task / at phase completion)
+- Status: done — Phase 1 passed all five quality gates (above)
+- Key commits: P1-T1 `85ab6ee`, P1-T2 `16b1948`, P1-T3 `399ed2d`,
+  P1-T4 `5ccc185`, P1-T5 `e81f7b9`, completion gate record (this commit)
 - Domain spec(s): `docs/specs/render-loop.md`
 - Follow-ups: pool implementation with particle/pellet systems (Phase 2+)
