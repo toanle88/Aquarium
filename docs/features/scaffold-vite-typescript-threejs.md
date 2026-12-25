@@ -1,9 +1,9 @@
 ---
-status: in-progress
+status: done
 feature: scaffold-vite-typescript-threejs
 roadmap_ref: "Phase 0, https://github.com/toanle88/Aquarium/issues/2"
 last_verified: 2026-12-25
-verified_at_commit: ec725cc
+verified_at_commit: dd7a37f
 source_files:
   - package.json
   - vite.config.ts
@@ -32,15 +32,15 @@ Out of scope: Phase 0 toolchain pinning/lint/format/CI/folder-structure/architec
 
 ## Context
 
-- Baseline commit (`P1_BASE` for Phase 1): `84e6a84`
+- Baseline commit (`P1_BASE` for Phase 1): `a48d8d6` (rebased onto `main`; originally `84e6a84`)
 - Branch / PR / issue: `feat/scaffold-vite-typescript-threejs` / https://github.com/toanle88/Aquarium/issues/2
 
 ## Plan
 
 ### Phase 1: Scaffold — runnable Vite + TS + Three.js empty canvas
 
-- [x] `P1-T1` Persist this feature plan — deliverable: `docs/features/scaffold-vite-typescript-threejs.md`; verify: `git diff --check` + frontmatter/links present; commit: `docs(features): persist scaffold plan [P1-T1]` (`9d68d31`)
-- [x] `P1-T2` Scaffold Vite + TypeScript + Three.js with pnpm and minimal empty-scene entry — deliverable: `package.json`, `pnpm-lock.yaml`, `vite.config.ts`, `tsconfig.json`, `index.html`, `src/main.ts`, `src/style.css`; verify: `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm build`, dev server serves HTML, no `package-lock.json`; commit: `feat(scaffold): scaffold Vite + TypeScript + Three.js [P1-T2]` (`ec725cc`, includes REQ-5 roadmap tick)
+- [x] `P1-T1` Persist this feature plan — deliverable: `docs/features/scaffold-vite-typescript-threejs.md`; verify: `git diff --check` + frontmatter/links present; commit: `docs(features): persist scaffold plan [P1-T1]` (`63f2fb1`)
+- [x] `P1-T2` Scaffold Vite + TypeScript + Three.js with pnpm and minimal empty-scene entry — deliverable: `package.json`, `pnpm-lock.yaml`, `vite.config.ts`, `tsconfig.json`, `index.html`, `src/main.ts`, `src/style.css`; verify: `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm build`, dev server serves HTML, no `package-lock.json`; commit: `feat(scaffold): scaffold Vite + TypeScript + Three.js [P1-T2]` (`dd7a37f`, includes REQ-5 roadmap tick)
 
 ## Decisions and changes
 
@@ -66,9 +66,19 @@ Out of scope: Phase 0 toolchain pinning/lint/format/CI/folder-structure/architec
 | 4. Security Review | PASS | `pnpm audit --audit-level=moderate` reported `No known vulnerabilities found` (exit 0). Non-lockfile diff scan found no external URLs, CDNs/fonts, trackers/analytics, hardcoded secrets/tokens, `innerHTML`, or `eval`. |
 | 5. Code Review | PASS | `src/main.ts` caps `pixelRatio` at `2`, re-renders on `resize`, and shows a friendly fallback without uncaught errors if WebGL is unavailable; `src/style.css` sets `touch-action: none`; `index.html` adds `aria-label` on `<canvas>`; atomic commits `9d68d31` and `ec725cc`. Non-blocking Info: Vite emits a >500 kB chunk-size warning for `three` (534.59 kB raw / 132.12 kB gzip), expected for a minimal scaffold. |
 
+### Re-run after rebase onto `main` (`a48d8d6..HEAD`, `requirement-check` loaded)
+
+| Gate | Status | Evidence / Findings |
+| --- | --- | --- |
+| 1. Requirement Check | PASS | `requirement-check` skill loaded and executed. REQ-1: `pnpm-lock.yaml` committed, `package-lock.json` absent (`False`). REQ-2: `package.json` includes `three 0.188.0`, `vite 8.4.6`, `typescript 7.1.2`, `@types/three 0.188.0`. REQ-3: `index.html` + `src/main.ts` render empty Three.js scene with `MAX_PIXEL_RATIO = 2`, resize re-render, and friendly WebGL fallback (no throw/console error). REQ-4: `pnpm dev --port 4173 --strictPort` returned HTTP 200 with `#aquarium` and `<title>Little Reef</title>`; `pnpm build` produced `dist/` (162ms). REQ-5: `ROADMAP.md` scaffold checkbox ticked in `dd7a37f`. No `AGENTS.md` invariants violated; no unrequested scope creep. |
+| 2. Test Quality Check | PASS | No test suite in issue #2 scope (Vitest is a later Phase 0 task). Verified: `pnpm install --frozen-lockfile` (exit 0), `pnpm typecheck` (exit 0), `pnpm build` (exit 0, 162ms), and `pnpm dev` smoke test (HTTP 200). |
+| 3. Standard Quality Check | PASS | `git diff --check a48d8d6..HEAD` (exit 0), strict `tsconfig.json` flags enabled, LF/2-space formatting per `.editorconfig`, feature plan & `ROADMAP.md` updated in `dd7a37f`. `pnpm lint`/`pnpm test` are later Phase 0 issues (#3+). |
+| 4. Security Review | PASS | `pnpm audit --audit-level=moderate` reported `No known vulnerabilities found` (exit 0). Non-lockfile diff scan found no external URLs, CDNs/fonts, trackers/analytics, secrets/tokens, `innerHTML`, or `eval`. |
+| 5. Code Review | PASS | `src/main.ts` caps `pixelRatio` at `2`, re-renders on `resize`, and guards missing canvas / WebGL init failure cleanly; `src/style.css` sets `touch-action: none`; `index.html` sets `aria-label`. Atomic commits `63f2fb1`, `dd7a37f`, `3166588`. Non-blocking Info: Vite >500 kB chunk-size warning for `three` (534.59 kB raw / 132.12 kB gzip), expected for a bare scaffold. |
+
 ## Completion
 
-- Status: in-progress (awaiting manual Gate 1 sign-off — `requirement-check` skill unavailable)
-- Key commits: `9d68d31` [P1-T1], `ec725cc` [P1-T2]
+- Status: done
+- Key commits: `63f2fb1` [P1-T1], `dd7a37f` [P1-T2], `3166588` (initial gate record), final gate commit = this commit
 - Domain spec(s): none (see Spec updates)
-- Follow-ups: Verify Gate 1 manually (or copy `requirement-check` skill); proceed to Phase 0 toolchain/lint/CI issues #3+; optional Vite chunk-size tuning once code-splitting is introduced
+- Follow-ups: Phase 0 toolchain/lint/CI issues #3+; optional Vite chunk-size tuning once code-splitting is introduced
