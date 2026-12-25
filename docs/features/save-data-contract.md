@@ -105,6 +105,7 @@ stay out until the Phase 0 concept decision approves them.
 | 2026-12-25 | Implement tested pure logic now, not prose-only | Issue says "define now, implementation lands in Phase 3"; implementing the pure state/ core (no runtime wiring) makes the contract executable and Vitest-verifiable without doing Phase 3's auto-save/store wiring | REQ-1–REQ-4, P1-T2/T3; wiring stays out of scope |
 | 2026-12-25 | Future-version saves fall back to a fresh tank via `parseSaveData`, and `migrateSaveData` returns `null` for them | A newer save must never be silently downgraded/clobbered by older code (documented in the spec; Phase 3 must not auto-overwrite a future save before user play — see spec) | REQ-2/REQ-3, P1-T2/T3 |
 | 2026-12-25 | `migrateSaveData` accepts an optional `{ migrations, targetVersion }` options object (defaults: the real chain/current version) | The v1-only registry has no step to exercise yet; injection lets the chain-walking logic be unit-tested now and follows the injected-storage pattern | REQ-2, P1-T2/T3 |
+| 2026-12-25 | Rework `P1-R1`: remove trailing whitespace in `docs/specs/save-data.md` flagged by `git diff --check` during gates | Gate 3 (Standard Quality) evidence | P1-R1 |
 
 ## Spec updates
 
