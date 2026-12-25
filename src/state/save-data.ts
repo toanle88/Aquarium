@@ -175,15 +175,23 @@ export function validateSaveData(value: unknown): SaveData | null {
  * validation, or the save is from a FUTURE version (> current) — a
  * future save is never silently downgraded.
  */
-export function migrateSaveData(value: unknown): SaveData | null {
+export function migrateSaveData(
+  value: unknown,
+  options?: {
+    migrations?: Readonly<Record<number, SaveMigration>>;
+    targetVersion?: number;
+  },
+): SaveData | null {
+  const migrations = options?.migrations ?? SAVE_MIGRATIONS;
+  const targetVersion = options?.targetVersion ?? CURRENT_SAVE_VERSION;
   if (!isPlainRecord(value)) return null;
   const version = value.version;
   if (!isNonNegativeInteger(version) || version < 1) return null;
-  if (version > CURRENT_SAVE_VERSION) return null;
+  if (version > targetVersion) return null;
 
   let current: unknown = value;
-  for (let step = version; step < CURRENT_SAVE_VERSION; step += 1) {
-    const migrate = SAVE_MIGRATIONS[step];
+  for (let step = version; step < targetVersion; step += 1) {
+    const migrate = migrations[step];
     if (typeof migrate !== 'function') return null;
     try {
       current = migrate(current);
@@ -192,7 +200,9 @@ export function migrateSaveData(value: unknown): SaveData | null {
     }
     if (!isPlainRecord(current)) return null;
   }
-  return validateSaveData(current);
+  const validated = validateSaveData(current);
+  if (validated === null || validated.version !== targetVersion) return null;
+  return validated;
 }
 
 /**

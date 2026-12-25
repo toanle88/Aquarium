@@ -75,7 +75,7 @@ stay out until the Phase 0 concept decision approves them.
   `loadSaveData`/`saveToStorage` with injected storage),
   `src/state/index.ts` re-exports; verify: `pnpm typecheck` + `pnpm lint`;
   commit: `feat(state): define save-data contract core [P1-T2]`
-- [ ] `P1-T3` Cover contract with tests — deliverable:
+- [x] `P1-T3` Cover contract with tests — deliverable:
   `src/state/save-data.test.ts` (fresh-save shape, valid round-trip,
   corrupt JSON / wrong shapes / negative & fractional currency /
   duplicate & empty IDs / bad theme, future-version and missing-version
@@ -104,6 +104,7 @@ stay out until the Phase 0 concept decision approves them.
 | 2026-12-25 | Single-phase plan (no Phase 2+) | Issue #6 is one cohesive contract deliverable; it unblocks Phase 3 persistence, which is roadmap work, not a later phase of this feature | P1 only; no CONTINUE checkpoint needed |
 | 2026-12-25 | Implement tested pure logic now, not prose-only | Issue says "define now, implementation lands in Phase 3"; implementing the pure state/ core (no runtime wiring) makes the contract executable and Vitest-verifiable without doing Phase 3's auto-save/store wiring | REQ-1–REQ-4, P1-T2/T3; wiring stays out of scope |
 | 2026-12-25 | Future-version saves fall back to a fresh tank via `parseSaveData`, and `migrateSaveData` returns `null` for them | A newer save must never be silently downgraded/clobbered by older code (documented in the spec; Phase 3 must not auto-overwrite a future save before user play — see spec) | REQ-2/REQ-3, P1-T2/T3 |
+| 2026-12-25 | `migrateSaveData` accepts an optional `{ migrations, targetVersion }` options object (defaults: the real chain/current version) | The v1-only registry has no step to exercise yet; injection lets the chain-walking logic be unit-tested now and follows the injected-storage pattern | REQ-2, P1-T2/T3 |
 
 ## Spec updates
 
