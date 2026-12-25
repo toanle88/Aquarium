@@ -74,7 +74,7 @@ arrive with the systems that spawn those objects).
   `src/core/webgl.ts` (WebGL2 detection), `src/core/index.ts` exports;
   verify: `pnpm typecheck` + `pnpm lint`; commit:
   `feat(core): add render loop and entity lifecycle contract [P1-T2]`
-- [ ] `P1-T3` Cover core contract with tests — deliverable:
+- [x] `P1-T3` Cover core contract with tests — deliverable:
   `src/core/render-loop.test.ts`, `src/core/entity.test.ts` (delta clamp,
   pixel-ratio cap, resize math, pause/resume without spike, dispose
   idempotence/no-update-after-dispose, disposal traversal, WebGL detect);
