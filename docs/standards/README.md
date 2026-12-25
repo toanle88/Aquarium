@@ -24,11 +24,11 @@ the tooling exists:
 
 | File | Scope | Read it when touching |
 | --- | --- | --- |
-| `typescript.md` *(planned)* | Strict TS, `import type`, no explicit `any`, naming (`FishDef` catalog vs `Fish` runtime), readonly/shared data | Any TypeScript code |
+| [`typescript.md`](./typescript.md) | Strict TS, `import type`, `@/` alias, TS 6 pin rationale | Any TypeScript code |
 | `threejs.md` *(planned)* | Entity lifecycle/`dispose()`, pooling & no per-frame allocations, geometry/material reuse, raycasting/camera, asset budgets | `core/`, `world/`, entities/systems using Three.js |
 | `dom-ui.md` *(planned)* | DOM overlay UI, ≥48px touch targets, `aria-label`s, responsive layout, reduced motion | `ui/` overlay code |
 | `web-audio.md` *(planned, Phase 3)* | AudioContext resume on user gesture, master mute, no autoplay | Audio code |
-| `toolchain.md` *(planned)* | pnpm, Vite config/base path, standard scripts, CI checks | Build/config/CI files |
+| [`toolchain.md`](./toolchain.md) | pnpm, Node pinning, standard scripts, ESLint/Prettier | Build/config/CI files |
 
 **Standards ≠ domain specs.** These files say *how* to use a technology
 correctly; `docs/specs/<domain>.md` files say *what the game rules are*
