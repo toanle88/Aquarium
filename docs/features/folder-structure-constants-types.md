@@ -66,7 +66,7 @@ content, prices, and live entity classes (Phases 2/4/5); tank rendering
   `src/assets/README.md` (small/imported vs large/`public/` rule);
   verify: `pnpm typecheck` + `pnpm lint`; commit:
   `feat(core): create modular src folder placeholders [P1-T2]`
-- [ ] `P1-T3` Define tank constants — deliverable: `src/core/constants.ts`
+- [x] `P1-T3` Define tank constants — deliverable: `src/core/constants.ts`
   (`TANK_WIDTH/HEIGHT/DEPTH`, `SAFE_MARGIN`, floor + safe-bound derivations,
   origin contract), `src/core/index.ts`, `src/core/constants.test.ts`;
   verify: `pnpm test` + `pnpm typecheck`; commit:
