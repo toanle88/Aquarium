@@ -84,7 +84,7 @@ language toggle.
   (build + `actions/deploy-pages`, minimal permissions); verify:
   `pnpm build` asset URLs prefixed `/Aquarium/`; commit:
   `feat(deploy): set GitHub Pages base and deploy workflow [P1-T4]`
-- [ ] `P1-T5` Standards, concept-decision spec, roadmap ticks —
+- [x] `P1-T5` Standards, concept-decision spec, roadmap ticks —
   deliverables: `docs/standards/threejs.md` (asset pipeline/budgets),
   `docs/standards/dom-ui.md` (a11y/privacy), `docs/specs/concept-decisions.md`,
   updates to `docs/standards/README.md`, `docs/README.md`,
@@ -101,7 +101,7 @@ language toggle.
 
 ## Spec updates
 
-- [ ] `docs/specs/concept-decisions.md` created for the recorded Phase 0
+- [x] `docs/specs/concept-decisions.md` created for the recorded Phase 0
   decisions; metadata (`last_verified`, `verified_at_commit`,
   `source_files`) set. Technology standards land in
   `docs/standards/threejs.md` / `docs/standards/dom-ui.md` (how-to, not

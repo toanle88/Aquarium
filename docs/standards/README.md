@@ -25,8 +25,8 @@ the tooling exists:
 | File | Scope | Read it when touching |
 | --- | --- | --- |
 | [`typescript.md`](./typescript.md) | Strict TS, `import type`, `@/` alias, TS 6 pin rationale | Any TypeScript code |
-| `threejs.md` *(planned)* | Entity lifecycle/`dispose()`, pooling & no per-frame allocations, geometry/material reuse, raycasting/camera, asset budgets | `core/`, `world/`, entities/systems using Three.js |
-| `dom-ui.md` *(planned)* | DOM overlay UI, ≥48px touch targets, `aria-label`s, responsive layout, reduced motion | `ui/` overlay code |
+| [`threejs.md`](./threejs.md) | `LoadingManager` asset pipeline with failure fallback, size budgets, naming/compression; Entity lifecycle/`dispose()` (see also [`render-loop.md`](../specs/render-loop.md)) | `core/`, `world/`, entities/systems using Three.js, any asset under `src/assets/`/`public/` |
+| [`dom-ui.md`](./dom-ui.md) | DOM overlay UI, ≥48px touch targets, `aria-label`s, `prefers-reduced-motion`, no trackers/external fonts/CDNs | `ui/` overlay code |
 | `web-audio.md` *(planned, Phase 3)* | AudioContext resume on user gesture, master mute, no autoplay | Audio code |
 | [`toolchain.md`](./toolchain.md) | pnpm, Node pinning, standard scripts, ESLint/Prettier | Build/config/CI files |
 
