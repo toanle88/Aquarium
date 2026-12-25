@@ -9,6 +9,7 @@ can quickly understand what is true *now* and where it lives in code.
 | [`ROADMAP.md`](../ROADMAP.md) (repo root) | Future | Requirements and phased plan — what is *intended*, not necessarily built |
 | `docs/specs/<domain>.md` | Present | Living specs — business rules/invariants for *implemented* features, each mapped to its source files |
 | `docs/features/<slug>.md` | Delivery | Persisted feature plans — how a feature was delivered (plan, tasks, decisions, gates); links to the domain spec(s) it updated |
+| `docs/bugs/<slug>.md` | Repair | Persisted bug records — symptom, reproduction, root cause, fix tasks, gates; links to the domain spec(s) it corrected |
 | [`concepts/`](./concepts/README.md) | Inspiration | UI mockups — visual reference only, never runtime assets or proof of behavior |
 
 Agents: start at [`AGENTS.md`](../AGENTS.md), which defines reading order and
@@ -53,6 +54,7 @@ PR and bump `last_verified` + `verified_at_commit`. One doc per *domain*
 | --- | --- | --- | --- |
 | [`concepts/README.md`](./concepts/README.md) | reference | 2026-12-25 | UI mockups: main tank, shop, night mode, decor mode, collection album |
 | [`features/README.md`](./features/README.md) | current | 2026-12-25 | Persisted feature plans (template + lifecycle); delivery records linking to domain specs |
+| [`bugs/README.md`](./bugs/README.md) | current | 2026-12-25 | Persisted bug records (template + lifecycle); repair records linking to domain specs |
 | [`standards/README.md`](./standards/README.md) | draft | — | Per-technology coding standards index (TypeScript, Three.js, DOM UI, Web Audio, toolchain) |
 | `specs/architecture.md` *(planned, Phase 0 issue #5)* | — | — | Folder structure, dependency rules, layering |
 | `specs/<domain>.md` *(created per-feature as code lands)* | — | — | Candidates: economy & progression, fish behavior, aquascaping/decor, save data & migrations, UI/HUD rules |
