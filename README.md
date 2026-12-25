@@ -49,6 +49,11 @@ npm run build    # production build
 See [`aquarium_game_requirements_roadmap.md`](./aquarium_game_requirements_roadmap.md)
 for the functional requirements and phased development plan.
 
+## Design Concepts
+
+UI mockups live in [`docs/concepts/`](./docs/concepts/README.md) — reference
+only, not runtime assets.
+
 ## Contributing
 
 Contributions are welcome. Please read
