@@ -1,9 +1,9 @@
 ---
-status: in-progress
+status: done
 feature: ci-branch-protection-vitest
 roadmap_ref: "Phase 0, https://github.com/toanle88/Aquarium/issues/8"
 last_verified: 2026-12-25
-verified_at_commit: 6ef8d87
+verified_at_commit: 5ad3dd5
 source_files:
   - .github/workflows/ci.yml
   - package.json
@@ -46,7 +46,7 @@ Out of scope: Unit tests for Three.js rendering (`src/main.ts`); dummy/placehold
 - [x] `P1-T1` Persist this feature plan — deliverable: `docs/features/ci-branch-protection-vitest.md`; verify: `git diff --check` + frontmatter/links present; commit: `docs(features): persist CI and Vitest plan [P1-T1]` (`5716615`)
 - [x] `P1-T2` Install Vitest, add `vitest.config.ts`, and replace `test` placeholder script — deliverable: `package.json`, `pnpm-lock.yaml`, `vitest.config.ts`; verify: `pnpm install --frozen-lockfile`, `pnpm test`, temporary failing test probe fails `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm format`, `pnpm build`; commit: `chore(test): add Vitest for pure logic [P1-T2]` (`aaeec87`)
 - [x] `P1-T3` Add GitHub Actions CI workflow with `lint`, `typecheck`, `test`, and `build` jobs — deliverable: `.github/workflows/ci.yml`; verify: YAML syntax check (via Python/Node parser or actionlint if available), `pnpm format`, `git diff --check`; commit: `ci(github): add PR workflow for lint, typecheck, test, and build [P1-T3]` (`b507dc6`)
-- [x] `P1-T4` Update `docs/standards/toolchain.md` and tick `ROADMAP.md` Phase 0 CI/testing checkboxes — deliverable: `docs/standards/toolchain.md`, `ROADMAP.md`; verify: `git diff --check`, links valid, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm format`, `pnpm build`; commit: `docs(standards): document CI workflow and Vitest setup [P1-T4]`
+- [x] `P1-T4` Update `docs/standards/toolchain.md` and tick `ROADMAP.md` Phase 0 CI/testing checkboxes — deliverable: `docs/standards/toolchain.md`, `ROADMAP.md`; verify: `git diff --check`, links valid, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm format`, `pnpm build`; commit: `docs(standards): document CI workflow and Vitest setup [P1-T4]` (`5ad3dd5`)
 
 ## Decisions and changes
 
@@ -68,15 +68,15 @@ Out of scope: Unit tests for Three.js rendering (`src/main.ts`); dummy/placehold
 
 | Gate | Status | Evidence / Findings |
 | --- | --- | --- |
-| 1. Requirement Check | PENDING | |
-| 2. Test Quality Check | PENDING | |
-| 3. Standard Quality Check | PENDING | |
-| 4. Security Review | PENDING | |
-| 5. Code Review | PENDING | |
+| 1. Requirement Check | PASS | `requirement-check` loaded. REQ-1–REQ-6 verified in `6ef8d87..5ad3dd5`: `.github/workflows/ci.yml` defines four separate jobs (`lint`, `typecheck`, `test`, `build`) on PR/`push` to `main`, `vitest@5.1.2` + `vitest.config.ts` (`environment: 'node'`, `passWithNoTests: true`, merges `vite.config.ts`), `pnpm test` runs `vitest run`, all local checks exit 0, failing probe exited 1 and was removed, manual branch protection step documented, `docs/standards/toolchain.md` and `ROADMAP.md` updated. Live PR checks verified after opening PR. |
+| 2. Test Quality Check | PASS | Deliberate failing probe `src/__probe.test.ts` exited 1 (`AssertionError: expected 1 to be 2`, 192ms) confirming Vitest catches failures, then removed. `pnpm test` exits 0 cleanly with no dummy or Three.js rendering tests. |
+| 3. Standard Quality Check | PASS | `git diff --check 6ef8d87..HEAD` (exit 0), `pnpm lint` (exit 0, 0 warnings), `pnpm typecheck` (exit 0), `pnpm format` (exit 0), `pnpm build` (exit 0, 139ms). Atomic commits `5716615`..`5ad3dd5` with plan ticked per commit and `docs/standards/toolchain.md` metadata bumped. |
+| 4. Security Review | PASS | `pnpm audit --audit-level=moderate` reported `No known vulnerabilities found` (exit 0). CI workflow uses least-privilege `permissions: contents: read`, no `pull_request_target`, no secrets/tokens, no untrusted expression interpolation in `run:`, `pnpm install --frozen-lockfile`. Only `devDependency` added (`vitest@5.1.2`); no external runtime URLs, CDNs, or trackers. |
+| 5. Code Review | PASS | `safe-check` regression risk: Safe. Zero changes to `src/` runtime code. `vitest.config.ts` cleanly merges `vite.config.ts`. Non-blocking Info: pre-existing Vite >500 kB chunk warning for `three` (534.59 kB raw / 132.12 kB gzip); optional future SHA-pinning of GitHub Actions tags. |
 
 ## Completion
 
-- Status: in-progress
-- Key commits: TBD
+- Status: done
+- Key commits: `5716615` [P1-T1], `aaeec87` [P1-T2], `b507dc6` [P1-T3], `5ad3dd5` [P1-T4], completion commit = this commit
 - Domain spec(s): N/A (tooling standard: [`docs/standards/toolchain.md`](../standards/toolchain.md))
 - Follow-ups: Manual GitHub Settings step — protect `main` (require pull request before merging, block direct pushes, require status checks `lint`, `typecheck`, `test`, `build`).
