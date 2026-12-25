@@ -79,7 +79,7 @@ language toggle.
   recorded + hook called, settle resolves degraded with failed URLs,
   progress hook); verify: `pnpm test`; commit:
   `test(core): cover asset loading fallback [P1-T3]`
-- [ ] `P1-T4` GitHub Pages deploy config — deliverables: `base:
+- [x] `P1-T4` GitHub Pages deploy config — deliverables: `base:
   '/Aquarium/'` in `vite.config.ts`, `.github/workflows/deploy.yml`
   (build + `actions/deploy-pages`, minimal permissions); verify:
   `pnpm build` asset URLs prefixed `/Aquarium/`; commit:
