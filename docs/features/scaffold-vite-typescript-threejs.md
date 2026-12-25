@@ -3,7 +3,7 @@ status: in-progress
 feature: scaffold-vite-typescript-threejs
 roadmap_ref: "Phase 0, https://github.com/toanle88/Aquarium/issues/2"
 last_verified: 2026-12-25
-verified_at_commit: 84e6a84
+verified_at_commit: ec725cc
 source_files:
   - package.json
   - vite.config.ts
@@ -40,7 +40,7 @@ Out of scope: Phase 0 toolchain pinning/lint/format/CI/folder-structure/architec
 ### Phase 1: Scaffold — runnable Vite + TS + Three.js empty canvas
 
 - [x] `P1-T1` Persist this feature plan — deliverable: `docs/features/scaffold-vite-typescript-threejs.md`; verify: `git diff --check` + frontmatter/links present; commit: `docs(features): persist scaffold plan [P1-T1]` (`9d68d31`)
-- [x] `P1-T2` Scaffold Vite + TypeScript + Three.js with pnpm and minimal empty-scene entry — deliverable: `package.json`, `pnpm-lock.yaml`, `vite.config.ts`, `tsconfig.json`, `index.html`, `src/main.ts`, `src/style.css`; verify: `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm build`, dev server serves HTML, no `package-lock.json`; commit: `feat(scaffold): scaffold Vite + TypeScript + Three.js [P1-T2]` (includes REQ-5 roadmap tick)
+- [x] `P1-T2` Scaffold Vite + TypeScript + Three.js with pnpm and minimal empty-scene entry — deliverable: `package.json`, `pnpm-lock.yaml`, `vite.config.ts`, `tsconfig.json`, `index.html`, `src/main.ts`, `src/style.css`; verify: `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm build`, dev server serves HTML, no `package-lock.json`; commit: `feat(scaffold): scaffold Vite + TypeScript + Three.js [P1-T2]` (`ec725cc`, includes REQ-5 roadmap tick)
 
 ## Decisions and changes
 
@@ -60,15 +60,15 @@ Out of scope: Phase 0 toolchain pinning/lint/format/CI/folder-structure/architec
 
 | Gate | Status | Evidence / Findings |
 | --- | --- | --- |
-| 1. Requirement Check | NEEDS MANUAL CHECK | Pending Phase 1 execution |
-| 2. Test Quality Check | NEEDS MANUAL CHECK | Pending; no test suite in issue #2 scope — verify build/typecheck + dev serve instead |
-| 3. Standard Quality Check | NEEDS MANUAL CHECK | Pending `pnpm build` |
-| 4. Security Review | NEEDS MANUAL CHECK | Pending diff audit |
-| 5. Code Review | NEEDS MANUAL CHECK | Pending diff audit |
+| 1. Requirement Check | NEEDS MANUAL CHECK | Required `requirement-check` skill is unavailable in `.agents/skills/` (pre-existing gap noted in `fix-bug-repo-local.md`). Manual diff evidence verified for REQ-1–REQ-5: `pnpm-lock.yaml` committed and `package-lock.json` absent; `three 0.188.0`, `vite 8.4.6`, `typescript 7.1.2`, `@types/three 0.188.0` installed; minimal empty Three.js scene with WebGL fallback and `MAX_PIXEL_RATIO = 2`; `pnpm dev` HTTP 200 and `pnpm build` produced `dist/`; `ROADMAP.md` scaffold checkbox ticked in `ec725cc`. |
+| 2. Test Quality Check | PASS | No test suite in issue #2 scope (Vitest is a later Phase 0 task). Verified: `pnpm install --frozen-lockfile` (exit 0), `pnpm typecheck` (exit 0), `pnpm build` (exit 0, 317ms), and `pnpm dev --port 4173 --strictPort` smoke test (HTTP 200, `#aquarium` and `<title>Little Reef</title>` present). |
+| 3. Standard Quality Check | PASS | `git diff --check 84e6a84..HEAD` (exit 0), strict `tsconfig.json` flags (`strict`, `noUnusedLocals`, `noUnusedParameters`, `verbatimModuleSyntax`), LF/2-space formatting per `.editorconfig`, feature plan and `ROADMAP.md` updated in `ec725cc`. `pnpm lint`/`pnpm test` are not yet configured (Phase 0 toolchain issue #3+). |
+| 4. Security Review | PASS | `pnpm audit --audit-level=moderate` reported `No known vulnerabilities found` (exit 0). Non-lockfile diff scan found no external URLs, CDNs/fonts, trackers/analytics, hardcoded secrets/tokens, `innerHTML`, or `eval`. |
+| 5. Code Review | PASS | `src/main.ts` caps `pixelRatio` at `2`, re-renders on `resize`, and shows a friendly fallback without uncaught errors if WebGL is unavailable; `src/style.css` sets `touch-action: none`; `index.html` adds `aria-label` on `<canvas>`; atomic commits `9d68d31` and `ec725cc`. Non-blocking Info: Vite emits a >500 kB chunk-size warning for `three` (534.59 kB raw / 132.12 kB gzip), expected for a minimal scaffold. |
 
 ## Completion
 
-- Status: in progress
-- Key commits: none yet
+- Status: in-progress (awaiting manual Gate 1 sign-off — `requirement-check` skill unavailable)
+- Key commits: `9d68d31` [P1-T1], `ec725cc` [P1-T2]
 - Domain spec(s): none (see Spec updates)
-- Follow-ups: Phase 0 toolchain/lint/CI issues #3+
+- Follow-ups: Verify Gate 1 manually (or copy `requirement-check` skill); proceed to Phase 0 toolchain/lint/CI issues #3+; optional Vite chunk-size tuning once code-splitting is introduced
