@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 feature: save-data-contract
 roadmap_ref: "Phase 0, https://github.com/toanle88/Aquarium/issues/6"
 last_verified: 2026-12-25
@@ -23,24 +23,24 @@ logic in `src/state/` that Phase 3 persistence will adopt unchanged.
 
 ## Acceptance criteria
 
-- [ ] REQ-1: `SaveData` carries a schema `version`; the current version
+- [x] REQ-1: `SaveData` carries a schema `version`; the current version
   (`CURRENT_SAVE_VERSION`) is defined once in `src/state/`, starts at 1,
   and every write stamps it.
-- [ ] REQ-2: Migration path defined: older saves migrate step-by-step
+- [x] REQ-2: Migration path defined: older saves migrate step-by-step
   (`v → v+1 → … → current`) through a registered chain; a missing step,
   a malformed save, or a save from a *future* version never crashes and
   never partially loads (future saves are not silently downgraded).
-- [ ] REQ-3: Corrupt-save fallback: invalid JSON, schema-validation
+- [x] REQ-3: Corrupt-save fallback: invalid JSON, schema-validation
   failure, or unreadable/unwritable storage loads a fresh tank instead
   of crashing; saving fails soft (returns failure, game keeps running).
-- [ ] REQ-4: Unique IDs: fish/decoration IDs come from
+- [x] REQ-4: Unique IDs: fish/decoration IDs come from
   `crypto.randomUUID()` (with a documented fallback when unavailable);
   validation rejects duplicate or empty IDs within each collection.
-- [ ] REQ-5: Written contract exists in `docs/specs/save-data.md`
+- [x] REQ-5: Written contract exists in `docs/specs/save-data.md`
   covering versioning, migration, corrupt fallback, validation rules,
   storage key, and IDs; `docs/ARCHITECTURE.md` links to it instead of
   duplicating it.
-- [ ] REQ-6: Roadmap Phase 0 "Save-data contract" checkbox ticked.
+- [x] REQ-6: Roadmap Phase 0 "Save-data contract" checkbox ticked.
 - NFRs: Pure logic only in `src/state/` (storage injected, no DOM/Three.js
   imports, no trackers/network/external assets); `localStorage`-only
   persistence; strict TS + `import type`; Vitest covers validation,
@@ -92,7 +92,7 @@ stay out until the Phase 0 concept decision approves them.
   save-data checkbox ticked, `CHANGELOG.md` Unreleased entry; verify:
   `git diff --check`; commit:
   `docs(roadmap): tick save-data contract and note changelog [P1-T5]`
-- [ ] `P1-T6` Record phase quality gates & completion — deliverable: this
+- [x] `P1-T6` Record phase quality gates & completion — deliverable: this
   file's Quality gates + Completion sections, `status: done`; verify: all
   five gates run with evidence; commit:
   `docs(features): complete save-data contract after all 5 gates pass [P1-T6]`
@@ -119,16 +119,19 @@ stay out until the Phase 0 concept decision approves them.
 
 | Gate | Status | Evidence / Findings |
 | --- | --- | --- |
-| 1. Requirement Check | PASS / FAIL / NEEDS MANUAL CHECK | |
-| 2. Test Quality Check | PASS / FAIL / NEEDS MANUAL CHECK | |
-| 3. Standard Quality Check | PASS / FAIL / NEEDS MANUAL CHECK | |
-| 4. Security Review | PASS / FAIL / NEEDS MANUAL CHECK | |
-| 5. Code Review | PASS / FAIL / NEEDS MANUAL CHECK | |
+| 1. Requirement Check | PASS | Issue #6 (fetched via web; `gh` auth unavailable) mapped REQ-1..REQ-6 to `src/state/save-data.ts` (`CURRENT_SAVE_VERSION=1`, `SAVE_MIGRATIONS` chain, `parseSaveData` fresh-tank fallback, `generateSaveId` = `crypto.randomUUID()` + fallback, duplicate-ID rejection), `docs/specs/save-data.md` contract, `docs/ARCHITECTURE.md` link, `ROADMAP.md:132` ticked. Ticked tasks `P1-T1..T5` correspond to commits `6bf552d`, `6d2b36e`, `c4bc539`, `a0d6f78`, `5abeda2` in `bd73b86..HEAD`; no scope creep (`src/main.ts`, deps untouched). |
+| 2. Test Quality Check | PASS | `pnpm test` exit 0: 2 files, 37 tests passed. `src/state/save-data.test.ts` asserts fresh-save shape, valid round-trip, 17 rejected shapes (negative/fractional currency, bad theme, duplicate/empty IDs, non-finite positions, bad dates…), future-version + missing/throwing migration fallback, chain walking via injected target, ID uniqueness + no-crypto fallback, storage read/write failure softness. No `.skip`/suppressions (`grep` clean). |
+| 3. Standard Quality Check | PASS | `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm format`, `pnpm build` all exit 0 (build 589ms; pre-existing three.js >500kB chunk warning only; Node v22-vs->=24 engine warning pre-existing). Cycle 1 flagged one trailing-whitespace line; fixed as `P1-R1` (`0a34634`), then `git diff --check bd73b86..HEAD` clean and all commands re-run green. Internal links in touched docs resolve (`bad links: []`). Plan ticked per-task in own commits; spec + ARCHITECTURE metadata bumped. |
+| 4. Security Review | PASS | No issues found. `package.json`/`pnpm-lock.yaml` diff = 0 lines; no network/`fetch`/`eval`/`innerHTML`/secrets in the `src/` diff (only the words `localStorage`/injected storage in comments + the injected-storage API). Validation rejects malformed/cross-version data before use; unknown fields stripped; no real-money fields (integer coins only); persistence stays `localStorage`-only per contract, with runtime wiring deferred to Phase 3. Fallback ID randomness is documented and used only when Web Crypto is unavailable (JSON-DB ids, not credentials). |
+| 5. Code Review | PASS | `safe-check` assessment: purely additive — `src/main.ts` untouched (build still 7 modules; `state/` not yet wired, so zero runtime regression surface), no dead code beyond the intentional Phase-3-facing API, no per-frame/GPU code. One rework (`P1-R1`, whitespace) from cycle 1; re-ran all five gates on `bd73b86..HEAD` after the fix. Non-blocking Info: starter-tank seeding and auto-save triggers are Phase 3 follow-ups recorded in the spec. |
 
 ## Completion
 
-- Status: in progress
-- Key commits: (recorded as tasks land)
-- Domain spec(s): `docs/specs/save-data.md` (created by this feature)
+- Status: done
+- Key commits: `6bf552d` [P1-T1], `6d2b36e` [P1-T2], `c4bc539` [P1-T3],
+  `a0d6f78` [P1-T4], `5abeda2` [P1-T5], `0a34634` [P1-R1 rework],
+  final gate record = this commit [P1-T6]
+- Domain spec(s): `docs/specs/save-data.md`
 - Follow-ups: Phase 3 wires auto-save triggers + store events + starter
-  tank contents against this contract.
+  tank contents against this contract. Phase 0 concept decision still
+  owed (UI language, currency model, candidate features) — not #6 scope.
