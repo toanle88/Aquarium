@@ -80,7 +80,7 @@ arrive with the systems that spawn those objects).
   idempotence/no-update-after-dispose, disposal traversal, WebGL detect);
   verify: `pnpm test`; commit:
   `test(core): cover render loop and entity lifecycle [P1-T3]`
-- [ ] `P1-T4` Wire demo entity into `main.ts` — deliverables:
+- [x] `P1-T4` Wire demo entity into `main.ts` — deliverables:
   `src/entities/demo-entity.ts` (spinning mesh, listener-free,
   idempotent dispose releasing GPU resources), `src/entities/index.ts`,
   `src/main.ts` (composition root: WebGL check + friendly fallback,
