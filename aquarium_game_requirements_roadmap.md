@@ -10,6 +10,7 @@
   2. **Tactile & Intuitive UI:** Icon-driven, large touch targets, minimal reading required.
   3. **Creative Expression:** Easy 3-layer 3D aquascaping (rocks, driftwood, swaying plants).
   4. **Playable Early:** Modular architecture designed to be playable and testable by kids from Milestone 1–2.
+* **Design Concepts:** UI mockups in [`docs/concepts/`](./docs/concepts/README.md) are the visual reference for this roadmap. They are reference only (not runtime assets) and include candidate features — labelled below as *concept-derived* — that must be approved in the Phase 0 concept decision before being scheduled.
 
 ---
 
@@ -30,7 +31,7 @@
 * **Atmosphere:**
   * Animated underwater light ripples (*caustics*) projected onto the sand.
   * Continuous rising air bubble particles.
-  * **Day / Night Lighting Toggle:** Soft, dim "Night Lamp" mode suitable for bedtime viewing.
+  * **Day / Night Lighting Toggle:** Soft, dim "Night Lamp" mode suitable for bedtime viewing. *(Concept-derived, `03_night_mode.png`): add a calm bedtime state — fish slow down / sleep with a small "Zzz" indicator and a gentle bedtime message — without punishing the player for using it.*
 * **Kid-Proof Camera:**
   * `OrbitControls` constrained to the front/side arc (preventing the camera from flipping under the tank or zooming into infinity).
   * `touch-action: none` on the canvas to stop accidental browser scrolling or pinch-zooming on tablets.
@@ -45,6 +46,7 @@
   * **Tap the Glass:** Gentle tap causes nearby fish to playfully dart away and return curiously.
   * **Hunger State (Non-Punishing):** If unfed for a long time, fish simply swim slower and show a cute food-bubble icon. No fish ever dies or gets sick.
 * **Customization:** Ability to assign custom nicknames to individual fish.
+* **Per-fish stats (concept-derived, candidate):** Track simple, positive-only stats per fish (e.g. times fed, happiness stars) to power a future Collection album (`05_collection_album.png`). Numbers only ever go up — no hunger/health penalties.
 
 ### 3.3. Aquascaping (3-Layer Decoration System)
 To keep placement simple and visually appealing, the tank floor is conceptually divided into **3 layers**:
@@ -57,17 +59,22 @@ To keep placement simple and visually appealing, the tank floor is conceptually 
   * Ghost preview mesh: **Green** when valid, **Red** when overlapping another item.
   * Simple circular radius collision detection around each object's base.
   * Click/hold placed items to **Move**, **Rotate (45°/90°)**, or **Store** back into inventory.
+  * **Inventory model (concept-derived, `04_decor_mode.png`):** Decorations are owned in an inventory with counts. Placing decrements the count, storing returns it; items with `x0` prompt to buy more. Until the shop exists (Phase 5), Phase 4 grants a small starter inventory.
+  * **Confirm-before-place flow (concept-derived):** Dragging/previewing shows a floor footprint highlight plus Place/Cancel actions, and rotation can be adjusted during preview (tap-to-rotate 45°) before confirming — the ghost preview stays non-destructive until confirmed.
 
 ### 3.4. Idle Economy & Progression
-* **Currency:** Pearls / Coins generated periodically by happy fish.
+* **Currency:** Pearls / Coins generated periodically by happy fish. *(Concept-derived, `01_main_tank.png` / `02_shop.png`: keep the two currencies distinct in the HUD — **Coins** are the main spendable currency (shop prices, species earn rates shown in the shop detail), **Pearls** are the collectible bubbles kids pop and save. Guardrail: **no real-money purchases / no "buy pearls" prompts** in this kids' open-source game unless that decision is explicitly revisited in Phase 0.)*
 * **Auto-Collect:** Kids can pop pearl bubbles by tapping them, *or* pearls automatically float into the wallet after a few seconds.
-* **Aquascape Bonus ("Happy Tank" Score):** Placing more plants, rocks, and driftwood increases the tank's happiness multiplier, speeding up pearl generation.
+* **Aquascape Bonus ("Happy Tank" Score):** Placing more plants, rocks, and driftwood increases the tank's happiness multiplier, speeding up pearl generation. *(Concept frames this as a top-center happiness meter; keep it positive-only — a "Happy Tank" bonus, never a health/sickness penalty.)*
 * **Progression:** Fast early unlocks (new fish species and decorations available within the first 5–10 minutes of play).
+* **Tank levels (concept-derived, candidate):** The concepts show a tank level badge (e.g. "Level 3") with species/decorations locked behind levels (e.g. unlock at Level 4/5). If approved in Phase 0, levels grant XP for feeding, decorating, and discovering species, gate only *new* unlocks, and never decrease or punish. Candidate for Phase 6 — decide after the Milestone 1 playtest.
 
 ### 3.5. UI & UX Requirements
 * **Minimal Text, Large Icons:** Primary bottom dock with clear icons: *Feed*, *Shop (Fish)*, *Decorate*, *Day/Night*, *Mute/Unmute*.
+  *(Concept layout, `01_main_tank.png`: level badge + coin/pearl counters top-left, Happy Tank meter top-center, Day/Night + Mute + Settings top-right, and a bottom dock of Feed / Shop / Decorate / Collection / Photo. Collection, Photo, and Settings are candidate features — see Phase 6.)*
 * **Visual Feedback:** Clear active-mode indicator (e.g., highlighted button when in Feeding or Decorating mode).
 * **Audio Controls:** Always-accessible, large mute button.
+* **UI language (concept-derived decision):** The concept mockups use Vietnamese labels, while this roadmap is written in English with an icon-first approach for pre-readers. The Phase 0 concept decision must pick the primary UI language (and whether a settings/language toggle for parents is in scope) before HUD copy is built in Phase 3.
 
 ### 3.6. Non-Functional Requirements
 * **Performance:** Smooth 60 FPS on modern laptops and mid-range tablets (iPad).
@@ -82,6 +89,7 @@ To keep placement simple and visually appealing, the tank floor is conceptually 
 {
   "version": 1,
   "coins": 120,
+  "pearls": 45,
   "theme": "day",
   "muted": false,
   "fish": [
@@ -106,6 +114,8 @@ To keep placement simple and visually appealing, the tank floor is conceptually 
 }
 ```
 
+Concept-derived save fields (tank `level`/`xp`, decor inventory counts, per-fish stats such as times fed) are **candidates, not yet in this draft** — add them to `SaveData` only for features approved in the Phase 0 concept decision, so the v1 schema stays minimal (see the save-data contract in Phase 0).
+
 ---
 
 ## 5. Development Roadmap
@@ -126,6 +136,7 @@ To keep placement simple and visually appealing, the tank floor is conceptually 
 - [ ] **Testing:** Vitest for pure logic only (save migration/validation, collision detection, economy math, fish steering); do not unit-test Three.js rendering.
 - [ ] **Accessibility & privacy (kids' app):** `aria-label` on all icon-only buttons, minimum ~48px touch targets, respect `prefers-reduced-motion`, and no trackers, analytics, or runtime external fonts/CDNs.
 - [ ] **Deploy target:** Decide GitHub Pages vs Vercel/Netlify now, since it affects the Vite `base` path configuration.
+- [ ] **Concept decisions (from `docs/concepts/`):** Before HUD/copy work, decide and record: (1) primary UI language — Vietnamese concept labels vs. English/icon-first (and whether a parent language toggle is in scope); (2) currency model — Coins vs. Pearls shown in the HUD, confirming no real-money purchases; (3) which concept-only features are in scope vs. dropped or deferred to the candidate Phase 6: tank levels/XP unlocks, Collection album, Photo snapshot, shop Upgrades tab, achievements, and a parent Settings menu (incl. reset-tank safety).
 - [ ] **Docs:** Lightweight `docs/ARCHITECTURE.md` (folder structure, dependency rules, save schema) and `CHANGELOG.md` following Keep a Changelog.
 
 ### Phase 1: Foundation & Glass Tank (Sessions 1–2)
@@ -138,22 +149,36 @@ To keep placement simple and visually appealing, the tank floor is conceptually 
 * [ ] Implement autonomous 3D swimming with soft tank-wall avoidance.
 * [ ] Add sinusoidal tail/body wag animation.
 * [ ] Implement **Tap to Feed** (sinking pellets, fish seek-and-eat behavior, heart particles).
+* [ ] Add a calm **night/sleeping state** for fish (slowed movement, small "Zzz" indicator) to pair with the Phase 3 night-mode toggle *(concept-derived, `03_night_mode.png`)*.
 * [ ] *Milestone 1:* First playtest with your kid! (Observe how they interact with feeding and camera.)
 
 ### Phase 3: Audio, Pearls & Idle Loop (Sessions 5–6)
 * [ ] Add Web Audio API sound effects (water plop, bubbles, happy chime) + Mute toggle.
 * [ ] Implement pearl/coin spawning from fish (tap to collect + auto-collect fallback).
-* [ ] Build the minimal icon-based HUD (coins display, Feed mode toggle, Day/Night toggle).
-* [ ] Implement `localStorage` auto-save and load system.
+* [ ] Build the minimal icon-based HUD following the concept layout (`01_main_tank.png`): coin + pearl counters top-left, Happy Tank meter top-center, Day/Night toggle + Mute top-right, and the bottom dock (Feed, Decorate; Shop button as a placeholder until Phase 5). Add Collection/Photo dock buttons and a level badge only if approved in the Phase 0 concept decision.
+* [ ] Wire the **bedtime/night mode**: dim "Night Lamp" lighting, sleeping-fish state, and a gentle bedtime message.
+* [ ] Implement `localStorage` auto-save and load system (coins + pearls included).
 
 ### Phase 4: 3D Aquascaping System (Sessions 7–9)
 * [ ] Create initial decoration assets (2 rocks, 1 driftwood, 2 swaying plants).
+* [ ] Add a decor **inventory with counts** and a small starter inventory (until the Phase 5 shop exists); placing/removing items updates counts *(concept-derived, `04_decor_mode.png`)*.
 * [ ] Implement floor raycasting, green/red ghost preview, and circular overlap check.
+* [ ] Add the non-destructive **confirm-before-place** flow: floor footprint highlight, tap-to-rotate (45°) during preview, Place/Cancel actions, and a Done action to exit decorate mode.
 * [ ] Add Move, Rotate (90°), and Store/Remove actions for placed items.
 * [ ] Connect decoration count to the "Happy Tank" pearl multiplier.
 
 ### Phase 5: Content Expansion & Polish (Sessions 10+)
-* [ ] Add a simple visual shop to buy new fish (Clownfish, Neon Tetra, Goldfish, Guppy).
+* [ ] Add a simple visual shop to buy new fish (Clownfish, Neon Tetra, Goldfish, Guppy) *(concept-derived layout, `02_shop.png`: category tabs, a featured-item detail panel with large preview, price, and earn rate, plus Owned / Buy / level-locked states)*.
+* [ ] Give each fish species catalog data for the shop/collection: price, pearl/coin earn rate, unlock level (if levels are approved), and a short kid-friendly fun fact.
 * [ ] Add fish nickname feature.
 * [ ] Add **Tap the Glass** playful reaction.
 * [ ] Polish mobile/tablet responsiveness, particle effects, and overall visual warmth.
+
+### Phase 6 (Candidate): Collection, Photo, Levels & More — Sessions 10+, decide after Milestone 1 playtest
+*Only schedule the items below that the Phase 0 concept decision approves; the rest stays dropped/backlog. Validate demand with playtesting before building meta-systems.*
+* [ ] **Collection album** *(concept-derived, `05_collection_album.png`): species progress (e.g. 5/12), owned/locked silhouette slots, selected-fish detail (nickname, times-fed/happiness stats, fun fact), Rename, and "View in tank" (highlight/focus that fish). Tabs for decorations/achievements only if those systems exist.
+* [ ] **Photo snapshot:** a Photo dock button that renders the current frame and saves/downloads a tank picture for families (note the `preserveDrawingBuffer` perf trade-off — render on demand just for capture instead of keeping it on).
+* [ ] **Tank levels & XP unlocks:** XP from feeding, decorating, and discovering species gates new fish/decorations; levels never decrease and never punish.
+* [ ] **Shop Upgrades tab** *(concept-derived, `02_shop.png`): simple, kid-legible upgrades only (e.g. bigger pearl bubbles, extra decor slot) — evaluate carefully so the economy stays zero-stress.*
+* [ ] **Achievements** *(concept-derived tab in `05_collection_album.png`): gentle milestones ("first castle placed") with celebratory feedback, no penalties for missing them.*
+* [ ] **Parent Settings:** sound on/off, reduced-motion respect, UI language (if decided), and a guarded reset-tank action (confirm dialog, ideally behind a parent gate so kids cannot wipe a tank by accident).
