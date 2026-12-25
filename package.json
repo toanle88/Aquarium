@@ -14,7 +14,7 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "node -e \"console.log('No tests configured yet (Vitest tracked in #8)')\"",
+    "test": "vitest run",
     "format": "prettier --check .",
     "format:write": "prettier --write ."
   },
@@ -30,6 +30,7 @@
     "prettier": "^3.10.3",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.77.0",
-    "vite": "^8.4.6"
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   }
 }
