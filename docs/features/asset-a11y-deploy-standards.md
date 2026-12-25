@@ -74,7 +74,7 @@ language toggle.
   a settle promise that resolves degraded instead of hanging/rejecting),
   `src/core/index.ts` exports; verify: `pnpm typecheck` + `pnpm lint`;
   commit: `feat(core): add asset loading manager with failure fallback [P1-T2]`
-- [ ] `P1-T3` Cover asset-loading fallback with tests — deliverable:
+- [x] `P1-T3` Cover asset-loading fallback with tests — deliverable:
   `src/core/asset-loading.test.ts` (load success, per-item error
   recorded + hook called, settle resolves degraded with failed URLs,
   progress hook); verify: `pnpm test`; commit:
