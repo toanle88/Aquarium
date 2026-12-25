@@ -78,7 +78,7 @@ content, prices, and live entity classes (Phases 2/4/5); tank rendering
   (`FISH_DEFS`, `DECOR_DEFS`); verify: `pnpm typecheck` (catalogs satisfy
   the def types) + `pnpm test`; commit:
   `feat(types): define SaveData FishDef and DecorDef core types [P1-T4]`
-- [ ] `P1-T5` Update living docs & roadmap — deliverable:
+- [x] `P1-T5` Update living docs & roadmap — deliverable:
   `docs/ARCHITECTURE.md` (folders/constants now exist; `data/` may import
   the `types/` foundation), ROADMAP Phase 0 folder/constants checkboxes
   ticked, `CHANGELOG.md` entry; verify: `pnpm format`, `git diff --check`,
@@ -99,10 +99,9 @@ content, prices, and live entity classes (Phases 2/4/5); tank rendering
 
 ## Spec updates
 
-- [ ] `docs/ARCHITECTURE.md` updated for implemented behaviour (folder map
+- [x] `docs/ARCHITECTURE.md` updated for implemented behaviour (folder map
   current-state, import matrix); metadata (`last_verified`,
-  `verified_at_commit`, `source_files`) bumped — or "N/A: <reason>" if the
-  architecture doc is not the right home, recorded here instead.
+  `verified_at_commit`, `source_files`) bumped.
 
 ## Quality gates
 

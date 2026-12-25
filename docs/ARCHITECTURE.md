@@ -1,9 +1,14 @@
 ---
 status: current
 last_verified: 2026-12-25
-verified_at_commit: 62293b4
+verified_at_commit: dada302
 source_files:
   - src/main.ts
+  - src/core/constants.ts
+  - src/types/save.ts
+  - src/types/catalog.ts
+  - src/data/fish-catalog.ts
+  - src/data/decor-catalog.ts
   - vite.config.ts
   - tsconfig.json
 ---
@@ -23,12 +28,15 @@ e.g. [`typescript.md`](./standards/typescript.md)).
 
 ## Current state vs. planned layout
 
-Only two files exist under `src/` today: `main.ts` (composition root: it
-creates the renderer/canvas and handles `resize`) and `style.css`. Every
-folder below marked *(planned)* is created by its owning issue —
-folder structure/constants (#4), save-data contract (#6),
-render-loop/entity lifecycle (#7) — so treat the planned map as the target
-other code will be written against, not as folders that exist yet.
+`main.ts` (composition root: it creates the renderer/canvas and handles
+`resize`) and `style.css` exist, plus the folder structure, tank
+constants, and core types from #4: every folder below now exists, with
+`core/constants.ts`, `types/` (`SaveData`, `FishDef`, `DecorDef`), and
+empty typed catalogs in `data/` carrying real content, while
+`entities/`, `systems/`, `world/`, `state/`, and `ui/` are compiling
+placeholders only. The save-data contract (#6) and render-loop/entity
+lifecycle (#7) will fill those placeholders in — treat their folder
+roles below as the target other code will be written against.
 
 ## Folder map
 
@@ -36,24 +44,29 @@ other code will be written against, not as folders that exist yet.
 src/
   main.ts        Composition root. Wires layers together; may import all.
   style.css      Global styles for the shell/canvas (exists today).
-  core/          (planned) Render loop, event bus, shared constants.
-  entities/      (planned) Live runtime objects (fish, decorations, food).
-  systems/       (planned) Behaviour rules over entities (steering,
-                             economy, collision, feeding).
-  world/         (planned) The tank itself: box, sand, camera, lighting,
-                             bubbles/caustics.
-  data/          (planned) Static catalogs: FishDef, DecorDef, prices,
+  core/          Render loop, event bus, shared constants
+                             (`constants.ts`: TANK_WIDTH/HEIGHT/DEPTH,
+                             SAFE_MARGIN). Loop/events arrive with #7.
+  entities/      Live runtime objects (fish, decorations, food).
+                             Placeholder until #7/Phase 2.
+  systems/       Behaviour rules over entities (steering,
+                             economy, collision, feeding). Placeholder.
+  world/         The tank itself: box, sand, camera, lighting,
+                             bubbles/caustics. Placeholder until Phase 1.
+  data/          Static catalogs: FishDef, DecorDef, prices,
                              unlocks, fun facts. Data only, no behaviour.
-  state/         (planned) Save store + persistence + migrations. Emits
-                             events; never renders.
-  ui/            (planned) DOM overlay on top of the canvas (HUD, dock,
-                             shop/decor panels).
-  types/         (planned) Shared types only (SaveData, catalog-def
+                             Empty typed catalogs until Phases 2/4/5.
+  state/         Save store + persistence + migrations. Emits
+                             events; never renders. Placeholder until #6.
+  ui/            DOM overlay on top of the canvas (HUD, dock,
+                             shop/decor panels). Placeholder until Phase 3.
+  types/         Shared types only (SaveData, catalog-def
                              shapes, event contracts). Co-locate
                              non-shared types with their module instead
                              of putting everything here.
-  assets/        (planned) Imported assets bundled by Vite (small
-                             textures/models/audio imported from code).
+  assets/        Imported assets bundled by Vite (small
+                             textures/models/audio imported from code);
+                             see src/assets/README.md.
 src/**/*.test.ts Vitest unit tests, co-located with the pure-logic
                  module they cover. Rendering is not unit-tested.
 public/          Large files Vite serves as-is (e.g. big .glb/textures/
@@ -75,9 +88,11 @@ sizes) inside entity classes.
 
 Dependency direction is one-way. An arrow `A → B` means "A may import B".
 
-- `types/` and `data/` depend on **nothing** (no imports from any other
-  `src/` layer, and no Three.js/DOM/store singletons). They are plain
-  types and plain data.
+- `types/` depends on **nothing** (no imports from any other `src/`
+  layer, and no Three.js/DOM/store singletons): plain types only.
+  `data/` depends only on the `types/` foundation (catalog entries are
+  typed `FishDef`/`DecorDef`); it imports no other layer and holds no
+  Three.js/DOM/store singletons. They are plain types and plain data.
 - `core/` depends only on `types/` (plus Three.js/browser APIs). It owns
   the render loop, the event bus, and shared constants other layers need.
 - `entities/` and `systems/` depend on `core/`, `types/`, and `data/`.
@@ -101,7 +116,7 @@ Dependency direction is one-way. An arrow `A → B` means "A may import B".
 | Importer ↓ may import → | types | data | core | state | world | entities | systems | ui | DOM |
 | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | `types/` | — | | | | | | | | |
-| `data/` | | — | | | | | | | |
+| `data/` | ✓ (types only) | — | | | | | | | |
 | `core/` | ✓ | | — | | | | | | ✓* |
 | `state/` | ✓ | ✓ | event types only | — | | | | | `localStorage` only |
 | `world/` | ✓ | ✓ | ✓ | | — | | via `main.ts` wiring | | |
