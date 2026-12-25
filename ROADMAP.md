@@ -27,7 +27,7 @@
 ## 3. Functional Requirements
 
 ### 3.1. 3D Tank Environment & Camera
-* **Tank Container:** Translucent glass box with soft borders, subtle sand bed, and top-down warm lighting.
+* **Tank Container:** Translucent glass box with soft borders on a plinth/base trim, a water surface at the tank top (`y = TANK_HEIGHT`), subtle sand bed, a warm room backdrop outside the tank, and top-down warm lighting. (Phase 1 decisions; the concept's above-water headroom/rim is mockup styling, not adopted.)
 * **Atmosphere:**
   * Animated underwater light ripples (*caustics*) projected onto the sand.
   * Continuous rising air bubble particles.
@@ -140,9 +140,14 @@ Concept-derived save fields (tank `level`/`xp`, decor inventory counts, per-fish
 - [x] **Docs:** Lightweight `docs/ARCHITECTURE.md` (folder structure, dependency rules, save schema) and `CHANGELOG.md` following Keep a Changelog.
 
 ### Phase 1: Foundation & Glass Tank (Sessions 1–2)
-* [ ] Build the 3D tank box, sand floor, background gradient, and top-down lighting.
-* [ ] Configure constrained `OrbitControls` and disable browser touch scrolling.
-* [ ] Add rising bubble particles and basic caustics texture animation.
+*Visual reference: the tank container, sand, waterline, and room backdrop in `docs/concepts/ui/01_main_tank.png` (the HUD, fish, and decor in the mockup are later phases). Out of scope here: the day/night toggle (Phase 3) and fish (Phase 2).*
+* [ ] **Tank scene in `world/`:** move scene/camera/lights out of `src/main.ts` into `world/` and remove the `DemoEntity` placeholder. Build the translucent glass box (with a plinth/base trim under it, per the concept), a water-surface plane at `y = TANK_HEIGHT` (the constants define the surface as the tank top — the concept's above-water headroom/rim is mockup styling, not adopted), and the sand floor at `y = 0` sized from the tank constants (its speckled texture is procedural or an asset within the budgets in `docs/standards/threejs.md`). Backgrounds are twofold: a warm room backdrop outside the tank and a teal-blue water gradient inside it.
+* [ ] **Lighting rig:** day-only warm top-down lighting built in `world/` and exposed so Phase 3 can dim it for night mode without a rewrite; decide the shadow policy up front (shadows are costly on iPad — prefer none or blob shadows).
+* [ ] **Kid-proof camera:** configure constrained `OrbitControls` — target at the water-volume centre `(0, TANK_HEIGHT / 2, 0)`, polar/azimuth limits keeping the front/side arc, `minDistance`/`maxDistance`, `enablePan: false`, damping updated per frame — and disable browser touch scrolling (`touch-action: none`, already in `style.css`). `minDistance` must keep the camera **outside the glass at every allowed azimuth** (the camera never enters the tank/water; an azimuth-aware limit is acceptable if the simple scalar bound — half-width — proves too restrictive, with the chosen numbers recorded in the spec). Frame the tank from the tank constants, leaving top/bottom margin for the Phase 3 HUD: fit the whole tank in landscape, fit by width in portrait (sides may crop slightly rather than shrinking the tank).
+* [ ] **Gesture arbitration:** decide the tap-vs-drag rule now (e.g. a tap threshold, and modes enabling/disabling controls) so `OrbitControls` does not swallow Phase 2 tap-to-feed and Phase 4 decor taps.
+* [ ] **Atmosphere:** add rising bubble particles (pooled — no per-frame allocations) and basic caustics animation on the sand only (procedural `CanvasTexture`, or an asset loaded via `createAssetLoading()` within the size budgets in `docs/standards/threejs.md`). Bubbles, caustics, and camera damping must respect `prefers-reduced-motion`.
+* [ ] **Definition of done:** camera cannot flip under or behind the tank and never enters the glass, even at closest zoom; no page scroll/pinch-zoom on tablet; both backgrounds hold up at maximum camera azimuth (no visible backdrop edges from any allowed angle); landscape + portrait framing verified per the fit rule above; resize and tab-hide produce no errors; WebGL fallback still works; smooth 60 FPS target on a mid-range iPad; `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` pass.
+* [ ] **Docs:** add a living spec for the tank scene (e.g. `docs/specs/tank-scene.md`) plus its row in the `docs/README.md` index, update `docs/ARCHITECTURE.md` (`world/` placeholder → implemented) and the Phase 1 wiring note in `docs/specs/render-loop.md`, add a `CHANGELOG.md` `[Unreleased]` entry, and tick these boxes in the same PR.
 
 ### Phase 2: Living Fish Prototype (Sessions 3–4)
 * [ ] Create 1–2 stylized fish meshes (or load lightweight `.glb` models).
