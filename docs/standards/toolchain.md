@@ -1,12 +1,14 @@
 ---
 status: current
 last_verified: 2026-12-25
-verified_at_commit: 48ba7f6
+verified_at_commit: b507dc6
 source_files:
   - .nvmrc
   - .vscode/extensions.json
+  - .github/workflows/ci.yml
   - package.json
   - vite.config.ts
+  - vitest.config.ts
   - eslint.config.js
   - .prettierrc.json
   - .prettierignore
@@ -38,9 +40,31 @@ Defined in [`package.json`](../../package.json):
 - `pnpm preview` — serve the built `dist/` bundle locally
 - `pnpm lint` — run ESLint flat config
 - `pnpm typecheck` — run `tsc --noEmit`
-- `pnpm test` — cross-platform placeholder until Vitest lands (issue #8)
+- `pnpm test` — run Vitest once (CI-safe, non-watching)
 - `pnpm format` — check formatting with Prettier (non-mutating)
 - `pnpm format:write` — apply Prettier formatting
+
+## Testing (Vitest)
+
+- Config lives in [`vitest.config.ts`](../../vitest.config.ts), merging
+  [`vite.config.ts`](../../vite.config.ts) so `@/` path aliases stay in sync.
+- Environment is `node` with `passWithNoTests: true`: **test pure logic only**
+  (save migration/validation, collision detection, economy math, fish steering
+  helpers). Do not unit-test Three.js rendering.
+- Co-locate unit tests alongside pure modules as `src/**/*.test.ts` and
+  import test helpers explicitly from `vitest`.
+
+## CI & branch protection
+
+- [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) runs on pull
+  requests to `main` and pushes to `main` with four separate checks: `lint`,
+  `typecheck`, `test`, and `build`.
+- Each job uses `permissions: contents: read`, concurrency cancellation,
+  Node pinned from `.nvmrc`, pnpm from `package.json`, and
+  `pnpm install --frozen-lockfile`.
+- Branch protection on `main` (require PR, block direct pushes, require
+  `lint`, `typecheck`, `test`, and `build` checks) is configured manually in
+  GitHub Settings.
 
 ## Linting & formatting
 

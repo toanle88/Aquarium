@@ -45,8 +45,8 @@ Out of scope: Unit tests for Three.js rendering (`src/main.ts`); dummy/placehold
 
 - [x] `P1-T1` Persist this feature plan — deliverable: `docs/features/ci-branch-protection-vitest.md`; verify: `git diff --check` + frontmatter/links present; commit: `docs(features): persist CI and Vitest plan [P1-T1]` (`5716615`)
 - [x] `P1-T2` Install Vitest, add `vitest.config.ts`, and replace `test` placeholder script — deliverable: `package.json`, `pnpm-lock.yaml`, `vitest.config.ts`; verify: `pnpm install --frozen-lockfile`, `pnpm test`, temporary failing test probe fails `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm format`, `pnpm build`; commit: `chore(test): add Vitest for pure logic [P1-T2]` (`aaeec87`)
-- [x] `P1-T3` Add GitHub Actions CI workflow with `lint`, `typecheck`, `test`, and `build` jobs — deliverable: `.github/workflows/ci.yml`; verify: YAML syntax check (via Python/Node parser or actionlint if available), `pnpm format`, `git diff --check`; commit: `ci(github): add PR workflow for lint, typecheck, test, and build [P1-T3]`
-- [ ] `P1-T4` Update `docs/standards/toolchain.md` and tick `ROADMAP.md` Phase 0 CI/testing checkboxes — deliverable: `docs/standards/toolchain.md`, `ROADMAP.md`; verify: `git diff --check`, links valid, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm format`, `pnpm build`; commit: `docs(standards): document CI workflow and Vitest setup [P1-T4]`
+- [x] `P1-T3` Add GitHub Actions CI workflow with `lint`, `typecheck`, `test`, and `build` jobs — deliverable: `.github/workflows/ci.yml`; verify: YAML syntax check (via Python/Node parser or actionlint if available), `pnpm format`, `git diff --check`; commit: `ci(github): add PR workflow for lint, typecheck, test, and build [P1-T3]` (`b507dc6`)
+- [x] `P1-T4` Update `docs/standards/toolchain.md` and tick `ROADMAP.md` Phase 0 CI/testing checkboxes — deliverable: `docs/standards/toolchain.md`, `ROADMAP.md`; verify: `git diff --check`, links valid, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm format`, `pnpm build`; commit: `docs(standards): document CI workflow and Vitest setup [P1-T4]`
 
 ## Decisions and changes
 
@@ -59,8 +59,8 @@ Out of scope: Unit tests for Three.js rendering (`src/main.ts`); dummy/placehold
 
 ## Spec updates
 
-- [ ] `docs/standards/toolchain.md` updated for CI workflow, `vitest.config.ts`, and `pnpm test`
-- [ ] N/A for `docs/specs/*.md`: no game/business behavior changed (tooling/CI only)
+- [x] `docs/standards/toolchain.md` updated for CI workflow, `vitest.config.ts`, and `pnpm test`
+- [x] N/A for `docs/specs/*.md`: no game/business behavior changed (tooling/CI only)
 
 ## Quality gates
 
