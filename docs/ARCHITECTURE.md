@@ -1,10 +1,14 @@
 ---
 status: current
 last_verified: 2026-12-25
-verified_at_commit: c4bc539
+verified_at_commit: 5ccc185
 source_files:
   - src/main.ts
   - src/core/constants.ts
+  - src/core/render-loop.ts
+  - src/core/entity.ts
+  - src/core/webgl.ts
+  - src/entities/demo-entity.ts
   - src/types/save.ts
   - src/state/save-data.ts
   - src/types/catalog.ts
@@ -29,17 +33,19 @@ e.g. [`typescript.md`](./standards/typescript.md)).
 
 ## Current state vs. planned layout
 
-`main.ts` (composition root: it creates the renderer/canvas and handles
-`resize`) and `style.css` exist, plus the folder structure, tank
-constants, and core types from #4: every folder below now exists, with
-`core/constants.ts`, `types/` (`SaveData`, `FishDef`, `DecorDef`), and
-empty typed catalogs in `data/` carrying real content, while
-`entities/`, `systems/`, `world/`, and `ui/` are compiling
-placeholders only, while `state/` carries the implemented save-data
-contract core (#6, pure logic; Phase 3 wires it into the game). The
-render-loop/entity lifecycle (#7) will fill the remaining placeholders
-— treat their folder roles below as the target other code will be
-written against.
+`main.ts` (composition root: it creates the renderer/canvas and wires
+the loop, resize, and visibility handling) and `style.css` exist, plus
+the folder structure, tank constants, and core types from #4: every
+folder below now exists, with `core/constants.ts`, `types/`
+(`SaveData`, `FishDef`, `DecorDef`), and empty typed catalogs in
+`data/` carrying real content, while `systems/`, `world/`, and `ui/`
+are compiling placeholders only, while `state/` carries the implemented
+save-data contract core (#6, pure logic; Phase 3 wires it into the
+game). The render loop + `Entity` lifecycle (#7,
+[`docs/specs/render-loop.md`](./specs/render-loop.md)) fills `core/`
+(`render-loop.ts`, `entity.ts`, `webgl.ts`) and adds a demo entity in
+`entities/` — real entities arrive in Phases 2/4 against that contract.
+`systems/` and `world/` remain placeholders until Phases 1–2.
 
 ## Folder map
 
@@ -49,9 +55,12 @@ src/
   style.css      Global styles for the shell/canvas (exists today).
   core/          Render loop, event bus, shared constants
                              (`constants.ts`: TANK_WIDTH/HEIGHT/DEPTH,
-                             SAFE_MARGIN). Loop/events arrive with #7.
+                             SAFE_MARGIN; `render-loop.ts`, `entity.ts`,
+                             `webgl.ts` from #7 — see
+                             specs/render-loop.md).
   entities/      Live runtime objects (fish, decorations, food).
-                             Placeholder until #7/Phase 2.
+                             Demo entity (#7) proves the lifecycle;
+                             real entities in Phases 2/4.
   systems/       Behaviour rules over entities (steering,
                              economy, collision, feeding). Placeholder.
   world/         The tank itself: box, sand, camera, lighting,
@@ -190,6 +199,32 @@ candidate fields (tank level/XP, decor inventory counts, per-fish
 fed-stats) are added to the schema only when approved in the Phase 0
 concept decision — keep `SaveData` minimal until then. Nothing is
 persisted anywhere except `localStorage` (no trackers/analytics).
+
+## Performance rules (#7)
+
+Binding rules for the hot loop; the loop mechanics they support are
+specified in [`docs/specs/render-loop.md`](./specs/render-loop.md)
+(clamped `dt` ≤ 0.05s, `pixelRatio` capped at 2, pause on tab-hide,
+WebGL2 fallback + support matrix).
+
+- **No per-frame allocations in the hot loop.** `update(dt)` and the
+  frame callback must not `new` objects (vectors, colors, arrays,
+  closures) per frame. Hold reusable temp objects (`THREE.Vector3`,
+  `THREE.Color`, …) as instance fields and write into them
+  (`temp.copy(...)`, `.set(...)`). Bound callbacks are created once
+  (e.g. in constructors), never inline per frame.
+- **Pool frequent short-lived objects.** Particles and food pellets
+  spawn/die constantly — keep a pool (arrays/stacks of reusable
+  instances with `acquire`/`release`) in `systems/`/`entities/` rather
+  than constructing and disposing meshes/geometries per spawn. Pooling
+  itself lands with the systems that need it (Phases 1–2); the rule for
+  writing those systems is binding now.
+- **Dispose GPU resources.** Every entity/system that creates
+  geometries, materials, or textures releases them in `dispose()`
+  (see `disposeObject3D` in `src/core/entity.ts`), removes listeners,
+  and unregisters from the loop on unmount (`pagehide` in `main.ts`).
+- **Cap pixel ratio** at `Math.min(devicePixelRatio, 2)` via
+  `applyResize` — never render at native augmented resolutions on iPad.
 
 ## Hard invariants this layout protects
 

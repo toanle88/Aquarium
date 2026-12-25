@@ -87,7 +87,7 @@ arrive with the systems that spawn those objects).
   loop, resize, visibility, demo entity, pagehide disposal);
   verify: `pnpm typecheck` + `pnpm lint` + `pnpm test` + `pnpm build`;
   commit: `feat(core): wire demo entity into render loop [P1-T4]`
-- [ ] `P1-T5` Docs: perf rules, spec, roadmap — deliverables:
+- [x] `P1-T5` Docs: perf rules, spec, roadmap — deliverables:
   perf + WebGL2 matrix sections in `docs/ARCHITECTURE.md`,
   `docs/specs/render-loop.md`, tick ROADMAP Phase 0 checkboxes (lines
   133–134), `docs/README.md` index row, `CHANGELOG.md` entry; verify:
@@ -102,7 +102,7 @@ arrive with the systems that spawn those objects).
 
 ## Spec updates
 
-- [ ] `docs/specs/render-loop.md` created for implemented behavior;
+- [x] `docs/specs/render-loop.md` created for implemented behavior;
   metadata (`last_verified`, `verified_at_commit`, `source_files`) set —
   or "N/A: <reason>"
 
