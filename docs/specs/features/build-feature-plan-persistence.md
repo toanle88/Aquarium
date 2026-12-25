@@ -20,10 +20,10 @@ implementation, instead of the plan living only in chat.
 
 ## Acceptance criteria
 
-- [ ] REQ-1: `docs/specs/features/TEMPLATE.md` exists with metadata placeholders, acceptance criteria, baseline, phased task checklist, decisions log, spec-update checklist, gate table, and completion sections.
-- [ ] REQ-2: `docs/specs/features/README.md` documents the lifecycle (create → resume → execute → gate → close) and the delivery-record vs. domain-spec split.
-- [ ] REQ-3: `.opencode/skills/build-feature/SKILL.md` requires: resume check (Step 1), persist-before-code (Step 2), tick-in-same-commit + change log + same-PR spec updates (Step 3), plan/spec consistency in gates (Step 4), and close-out linking domain specs (Step 6).
-- [ ] REQ-4: This feature is executed through its own persisted plan (this file), updated per task.
+- [x] REQ-1: `docs/specs/features/TEMPLATE.md` exists with metadata placeholders, acceptance criteria, baseline, phased task checklist, decisions log, spec-update checklist, gate table, and completion sections.
+- [x] REQ-2: `docs/specs/features/README.md` documents the lifecycle (create → resume → execute → gate → close) and the delivery-record vs. domain-spec split.
+- [x] REQ-3: `.opencode/skills/build-feature/SKILL.md` requires: resume check (Step 1), persist-before-code (Step 2), tick-in-same-commit + change log + same-PR spec updates (Step 3), plan/spec consistency in gates (Step 4), and close-out linking domain specs (Step 6).
+- [x] REQ-4: This feature is executed through its own persisted plan (this file), updated per task.
 - NFRs: docs-only change; no runtime behavior, dependencies, or code paths affected. Pre-scaffold repo: `pnpm` checks not runnable (no `package.json`) — docs-equivalent verification only.
 
 Out of scope: creating plans retroactively for already-completed features; changing the five-gate definitions themselves.
@@ -37,8 +37,8 @@ Out of scope: creating plans retroactively for already-completed features; chang
 
 ### Phase 1: Persisted feature plans + template — dogfood the new lifecycle
 
-- [ ] `P1-T1` Add template, features index, and this active plan — deliverable: `docs/specs/features/TEMPLATE.md`, `docs/specs/features/README.md`, `docs/specs/features/build-feature-plan-persistence.md`; verify: placeholders/frontmatter/links present; commit: `docs(specs): add feature plan template and index [P1-T1]`
-- [ ] `P1-T2` Amend build-feature skill Steps 1–4 & 6 + Gotchas for persisted plans; tick P1-T1 here — deliverable: `.opencode/skills/build-feature/SKILL.md`, this file; verify: required strings per step present, no stale ephemeral-plan wording; commit: `docs(skills): persist feature plans in build-feature workflow [P1-T2]`
+- [x] `P1-T1` Add template, features index, and this active plan — deliverable: `docs/specs/features/TEMPLATE.md`, `docs/specs/features/README.md`, `docs/specs/features/build-feature-plan-persistence.md`; verify: placeholders/frontmatter/links present; commit: `docs(specs): add feature plan template and index [P1-T1]` (`514391e`)
+- [x] `P1-T2` Amend build-feature skill Steps 1–4 & 6 + Gotchas for persisted plans; tick P1-T1 here — deliverable: `.opencode/skills/build-feature/SKILL.md`, this file; verify: required strings per step present, no stale ephemeral-plan wording; commit: `docs(skills): persist feature plans in build-feature workflow [P1-T2]`
 - [ ] `P1-T3` Append gate report to this file, mark done, tick remaining tasks — deliverable: this file; verify: five gates PASS with evidence; commit: `docs(specs): complete build-feature plan persistence [P1-T3]`
 
 ## Decisions and changes
@@ -49,7 +49,7 @@ Out of scope: creating plans retroactively for already-completed features; chang
 
 ## Spec updates
 
-- [ ] N/A for domain behavior specs (docs/tooling only); this feature file and `docs/specs/features/README.md` are the updated specs. `AGENTS.md` source-of-truth rules already cover same-PR spec updates.
+- [x] N/A for domain behavior specs (docs/tooling only); this feature file and `docs/specs/features/README.md` are the updated specs. `AGENTS.md` source-of-truth rules already cover same-PR spec updates.
 
 ## Quality gates
 
