@@ -66,8 +66,8 @@ ever punishes the player. Full requirements and phased plan:
   (see `.gitignore`).
 - Mockups in `docs/concepts/` are reference only — never import them into
   `src/` or copy them to `public/`.
-- Repo-local skills live in `.agents/skills/` (currently `build-feature`
-  and `fix-bug`, tailored to this repo). Project skills shadow global skills
-  with the same ID.
+- Repo-local skills live in `.agents/skills/` (currently `build-feature`,
+  `fix-bug`, and `create-pr`, tailored to this repo). Project skills shadow
+  global skills with the same ID.
 - Before opening a PR run the project's checks (once scaffolded):
   `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`.
