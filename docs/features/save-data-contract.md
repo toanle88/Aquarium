@@ -135,3 +135,5 @@ stay out until the Phase 0 concept decision approves them.
 - Follow-ups: Phase 3 wires auto-save triggers + store events + starter
   tank contents against this contract. Phase 0 concept decision still
   owed (UI language, currency model, candidate features) — not #6 scope.
+  PR #16 opened against `main`
+  (https://github.com/toanle88/Aquarium/pull/16)
