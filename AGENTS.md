@@ -61,6 +61,16 @@ ever punishes the player. Full requirements and phased plan:
 
 - Branch from `main` (`feat/…`, `fix/…`, `docs/…`, …); PRs target `main`.
   Follow the PR checklist in [`CONTRIBUTING.md`](./CONTRIBUTING.md).
+- **When creating a PR, always use
+  [`.github/pull_request_template.md`](./.github/pull_request_template.md).**
+  GitHub only auto-fills that template in the web UI — `gh pr create`, APIs,
+  and MCP tools bypass it, so it is never applied automatically. Read the
+  template, fill in every section (keep its headings and checklists, tick
+  only items actually done), and pass the filled text as the PR body (e.g.
+  `gh pr create --body-file <filled-template-file>`); do not use `--fill` or
+  an ad-hoc body. After creating the PR, verify the body with
+  `gh pr view --json body` and fix it (`gh pr edit --body-file …`) if any
+  section is missing.
 - Conventional, imperative commit messages (see CONTRIBUTING.md).
 - Never commit `node_modules/`, `dist/`, secrets, or `.env*` files
   (see `.gitignore`).
