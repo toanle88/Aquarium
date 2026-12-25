@@ -39,9 +39,9 @@ Planned:
 > the standard workflow will be:
 
 ```bash
-npm install
-npm run dev      # start the development server
-npm run build    # production build
+pnpm install
+pnpm dev      # start the development server
+pnpm build    # production build
 ```
 
 ## Roadmap

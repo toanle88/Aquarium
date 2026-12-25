@@ -55,8 +55,7 @@ ever punishes the player. Full requirements and phased plan:
 - **Performance:** smooth 60 FPS target on mid-range tablets/iPad — cap
   `pixelRatio`, avoid per-frame allocations, dispose GPU resources.
 - **Package manager is pnpm** (`pnpm-lock.yaml`; never commit
-  `package-lock.json`). Note: the ROADMAP Phase 0 toolchain bullet may still
-  mention npm pending sync — pnpm is the decision (issue #2).
+  `package-lock.json`).
 
 ## Workflow
 

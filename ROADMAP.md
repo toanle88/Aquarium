@@ -122,7 +122,7 @@ Concept-derived save fields (tank `level`/`xp`, decor inventory counts, per-fish
 ### Phase 0: Project Architecture & Code Standards (Session 0)
 - [x] Initialize Git repository on `main`, pushed to GitHub (`toanle88/Aquarium`), with MIT license and open-source standards (`.gitignore`, `.editorconfig`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, GitHub templates).
 - [ ] Scaffold Vite + TypeScript + Three.js template.
-- [ ] **Toolchain:** Pin Node version (`.nvmrc` + `engines` in `package.json`), use npm only and commit `package-lock.json`; add `.vscode/extensions.json` (ESLint, Prettier, EditorConfig); define standard scripts (`dev`, `build`, `preview`, `lint`, `typecheck`, `test`, `format`).
+- [ ] **Toolchain:** Pin Node version (`.nvmrc` + `engines` in `package.json`), use pnpm only and commit `pnpm-lock.yaml`; add `.vscode/extensions.json` (ESLint, Prettier, EditorConfig); define standard scripts (`dev`, `build`, `preview`, `lint`, `typecheck`, `test`, `format`).
 - [ ] **TypeScript:** Enable `strict: true` plus `noUnusedLocals` / `noUnusedParameters`; enforce `import type` for type-only imports; decide on a path alias (e.g. `@/`) configured in both `tsconfig` and Vite.
 - [ ] **Lint/format:** Set up ESLint (flat config + `typescript-eslint`) and Prettier rules; optionally add `lint-staged` + pre-commit hook.
 - [ ] **CI:** GitHub Actions workflow on pull requests running `lint` + `typecheck` + `test` + `build`; protect `main` in GitHub settings (require PR, no direct pushes).

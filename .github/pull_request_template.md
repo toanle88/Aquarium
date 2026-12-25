@@ -9,9 +9,9 @@
 
 ## Testing
 
-<!-- How was this tested? e.g. npm run build, manual playtest steps. -->
+<!-- How was this tested? e.g. pnpm build, manual playtest steps. -->
 
-- [ ] Build passes (`npm run build`)
+- [ ] Build passes (`pnpm build`)
 - [ ] Manually tested in browser / on tablet viewport
 
 ## Checklist

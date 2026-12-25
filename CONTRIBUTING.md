@@ -23,8 +23,8 @@ By participating, you agree to abide by it.
 3. Install dependencies and run the dev server:
 
    ```bash
-   npm install
-   npm run dev
+   pnpm install
+   pnpm dev
    ```
 
 ## Making Changes
@@ -36,7 +36,7 @@ By participating, you agree to abide by it.
 - Add or update tests where applicable, and make sure the build passes:
 
   ```bash
-  npm run build
+  pnpm build
   ```
 
 ## Commits
