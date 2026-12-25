@@ -1,0 +1,30 @@
+# Changelog
+
+All notable changes to Little Reef are documented here, following
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html) once the first
+release is tagged; until then everything lands under `Unreleased`.
+
+## [Unreleased]
+
+### Added
+
+- Architecture rules in [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md):
+  folder map (current vs. planned), dependency direction between layers
+  (`types/`/`data/` depend on nothing; `entities/`/`systems/` depend on
+  `core/`; `state/` emits events entities/UI subscribe to; entities never
+  import DOM UI), a "where does a new file belong" guide, and a save
+  schema summary. (#5)
+- This `CHANGELOG.md`, seeded with an `Unreleased` section. (#5)
+- Vite + TypeScript + Three.js scaffold: minimal entry point rendering an
+  empty Three.js canvas with a capped `pixelRatio`, `resize` handling,
+  and a WebGL-unavailable fallback message. (#2)
+- Toolchain pinning (Node via `.nvmrc`/`engines`, pnpm only with
+  committed `pnpm-lock.yaml`), strict TypeScript with the `@/` path
+  alias, ESLint (flat config) + Prettier, and VS Code extension
+  recommendations. (#3)
+- CI: GitHub Actions workflow running `pnpm lint`, `pnpm typecheck`,
+  `pnpm test`, and `pnpm build` on pull requests; Vitest for pure logic
+  only (no unit tests for Three.js rendering). (#8)
+
+[Unreleased]: https://github.com/toanle88/Aquarium/commits/main
