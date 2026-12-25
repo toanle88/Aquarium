@@ -67,7 +67,7 @@ arrive with the systems that spawn those objects).
   `docs/features/render-loop-entity-lifecycle.md`; verify:
   `git diff --check` + frontmatter present; commit:
   `docs(features): persist render-loop entity lifecycle plan [P1-T1]`
-- [ ] `P1-T2` Core loop + Entity contract — deliverables:
+- [x] `P1-T2` Core loop + Entity contract — deliverables:
   `src/core/render-loop.ts` (clamped delta, capped pixel ratio, RAF loop
   with injectable frame/clock sources, pause/resume, entity registry),
   `src/core/entity.ts` (`Entity` interface, `disposeObject3D` traversal),
