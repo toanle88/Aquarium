@@ -6,7 +6,7 @@ pearls, and enjoy a calm underwater scene — no fish ever dies, gets sick, or
 is punished.
 
 > **Status:** Planning / early development. Requirements and roadmap:
-> [`aquarium_game_requirements_roadmap.md`](./aquarium_game_requirements_roadmap.md)
+> [`ROADMAP.md`](./ROADMAP.md)
 
 ## Features
 
@@ -46,7 +46,7 @@ npm run build    # production build
 
 ## Roadmap
 
-See [`aquarium_game_requirements_roadmap.md`](./aquarium_game_requirements_roadmap.md)
+See [`ROADMAP.md`](./ROADMAP.md)
 for the functional requirements and phased development plan.
 
 ## Design Concepts

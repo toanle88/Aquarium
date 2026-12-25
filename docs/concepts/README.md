@@ -2,7 +2,7 @@
 
 Reference mockups for **Little Reef** — visual direction for screens and
 interactions described in
-[`aquarium_game_requirements_roadmap.md`](../../aquarium_game_requirements_roadmap.md).
+[`ROADMAP.md`](../../ROADMAP.md).
 
 > **Concept/reference only.** These images are not runtime assets: do not
 > import them from `src/` or copy them into `public/`. Recreate the layouts in
