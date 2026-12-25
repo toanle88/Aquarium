@@ -61,7 +61,7 @@ ROADMAP line 140; domain behaviour specs remain per-feature).
   `docs/features/architecture-rules-changelog.md`; verify: `git diff --check`
   + frontmatter/links present; commit:
   `docs(features): persist architecture rules plan [P1-T1]`
-- [ ] `P1-T2` Write architecture rules — deliverable: `docs/ARCHITECTURE.md`
+- [x] `P1-T2` Write architecture rules — deliverable: `docs/ARCHITECTURE.md`
   (current vs. planned folder map, dependency/import matrix, "where does a
   new file belong" decision table with examples, event flow via `state/`,
   save-schema summary linked to ROADMAP §4, hard invariants pointer);

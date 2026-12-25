@@ -1,0 +1,197 @@
+---
+status: current
+last_verified: 2026-12-25
+verified_at_commit: 62293b4
+source_files:
+  - src/main.ts
+  - vite.config.ts
+  - tsconfig.json
+---
+
+# Architecture — Little Reef
+
+This doc is the answer to two questions before you create any new file:
+**where does it belong, and what may it import?** If a change would break a
+rule here, update this doc in the same PR (and say why) — do not silently
+add a cross-layer shortcut.
+
+Related truth, in reading order: [`AGENTS.md`](../AGENTS.md) (hard
+invariants) → [`ROADMAP.md`](../ROADMAP.md) (planned intent) →
+[`docs/specs/`](./specs/README.md) (implemented behaviour) →
+[`docs/standards/`](./standards/README.md) (how to use each technology,
+e.g. [`typescript.md`](./standards/typescript.md)).
+
+## Current state vs. planned layout
+
+Only two files exist under `src/` today: `main.ts` (composition root: it
+creates the renderer/canvas and handles `resize`) and `style.css`. Every
+folder below marked *(planned)* is created by its owning issue —
+folder structure/constants (#4), save-data contract (#6),
+render-loop/entity lifecycle (#7) — so treat the planned map as the target
+other code will be written against, not as folders that exist yet.
+
+## Folder map
+
+```text
+src/
+  main.ts        Composition root. Wires layers together; may import all.
+  style.css      Global styles for the shell/canvas (exists today).
+  core/          (planned) Render loop, event bus, shared constants.
+  entities/      (planned) Live runtime objects (fish, decorations, food).
+  systems/       (planned) Behaviour rules over entities (steering,
+                             economy, collision, feeding).
+  world/         (planned) The tank itself: box, sand, camera, lighting,
+                             bubbles/caustics.
+  data/          (planned) Static catalogs: FishDef, DecorDef, prices,
+                             unlocks, fun facts. Data only, no behaviour.
+  state/         (planned) Save store + persistence + migrations. Emits
+                             events; never renders.
+  ui/            (planned) DOM overlay on top of the canvas (HUD, dock,
+                             shop/decor panels).
+  types/         (planned) Shared types only (SaveData, catalog-def
+                             shapes, event contracts). Co-locate
+                             non-shared types with their module instead
+                             of putting everything here.
+  assets/        (planned) Imported assets bundled by Vite (small
+                             textures/models/audio imported from code).
+src/**/*.test.ts Vitest unit tests, co-located with the pure-logic
+                 module they cover. Rendering is not unit-tested.
+public/          Large files Vite serves as-is (e.g. big .glb/textures/
+                 audio); reference them by URL, never import them.
+```
+
+Asset rule: small/imported assets go in `src/assets/`; large files that
+should be copied verbatim go in `public/`. Mockups in
+[`docs/concepts/`](./concepts/README.md) are reference only — never import
+them into `src/` or copy them to `public/`.
+
+Catalog vs. runtime: a `FishDef`/`DecorDef` in `data/` is a static
+definition (species, price, earn rate, size); a live fish/decoration in
+`entities/` is a runtime instance referencing its def. Never store live
+Three.js objects in `data/`, and never hard-code catalog values (prices,
+sizes) inside entity classes.
+
+## Dependency rules
+
+Dependency direction is one-way. An arrow `A → B` means "A may import B".
+
+- `types/` and `data/` depend on **nothing** (no imports from any other
+  `src/` layer, and no Three.js/DOM/store singletons). They are plain
+  types and plain data.
+- `core/` depends only on `types/` (plus Three.js/browser APIs). It owns
+  the render loop, the event bus, and shared constants other layers need.
+- `entities/` and `systems/` depend on `core/`, `types/`, and `data/`.
+  They may use Three.js for their own meshes/geometry.
+- `world/` depends on `core/`, `types/`, and `data/`. It builds the tank
+  scene; it does not own game rules or UI.
+- `state/` depends on `types/` and `data/` (schema + defs it validates
+  against). It persists to `localStorage`, runs migrations, and **emits
+  events**; entities and UI subscribe to those events (through the event
+  contracts in `types/`/`core/`, so `state/` never cycles back into them).
+- `ui/` depends on `state/`, `types/`, `data/`, and `core/` event types.
+  It may use the DOM freely. It must not reach into entity internals —
+  it talks to the world through `state/` events and public entity APIs.
+- **Entities never import DOM UI directly** — not `ui/` modules, not
+  `document` HUD elements. If a fish needs to tell the player something,
+  it emits an event (or mutates `state/`); `ui/` decides how to show it.
+- `main.ts` is the only composition root: it may import every layer to
+  wire loop, world, entities, systems, state, and UI together. Nothing
+  else wires layers together.
+
+| Importer ↓ may import → | types | data | core | state | world | entities | systems | ui | DOM |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `types/` | — | | | | | | | | |
+| `data/` | | — | | | | | | | |
+| `core/` | ✓ | | — | | | | | | ✓* |
+| `state/` | ✓ | ✓ | event types only | — | | | | | `localStorage` only |
+| `world/` | ✓ | ✓ | ✓ | | — | | via `main.ts` wiring | | |
+| `entities/` | ✓ | ✓ | ✓ | event contracts only | types/constants only | same layer | | **never** | |
+| `systems/` | ✓ | ✓ | ✓ | event contracts only | types/constants only | public entity APIs | same layer | **never** | |
+| `ui/` | ✓ | ✓ | event types | ✓ | | public APIs only | | — | ✓ |
+| `main.ts` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+
+\* `core/` touches browser APIs only at the edges it owns (canvas
+sizing, `visibilitychange`, the RAF loop) — never HUD/DOM-overlay markup,
+which belongs to `ui/`. "Event contracts only" means subscribing to typed
+events, not importing the concrete store implementation into game logic.
+
+When in doubt, the test is: _could this file be unit-tested in Node with
+only its imports mocked at the `state/`/`core/` boundary?_ If it needs a
+DOM element or a Three.js scene to test pure rules, the rules belong in
+`systems/` (pure, Vitest-covered) and the rendering in `entities/`/`world/`.
+
+## Where does a new file belong?
+
+| You are adding… | Put it in | Because |
+| --- | --- | --- |
+| A shared type used by 2+ layers (`SaveData`, a def shape, an event payload) | `types/` | Shared types only; single-use types stay with their module |
+| A species/decor catalog entry, price, earn rate, fun fact | `data/` | Static definitions; no behaviour, no Three.js objects |
+| A live fish/decor/food object with a mesh and `update(dt)` | `entities/` | Runtime instances; must implement the entity lifecycle in #7 |
+| A steering/economy/collision/feeding rule (pure math over state) | `systems/` (+ co-located `*.test.ts`) | Pure logic is exactly what Vitest covers |
+| Tank box, sand, camera, lights, bubbles, caustics | `world/` | The scene environment, not a game rule |
+| Render loop, resize/visibility handling, event bus, cross-layer constants | `core/` | Low-level plumbing everything else may depend on |
+| Saving/loading/migrating the tank; "what changed" announcements | `state/` | Owns `localStorage` and emits the events others subscribe to |
+| A HUD counter, dock button, shop/decor panel, dialog | `ui/` | DOM overlay only; ≥48px targets, `aria-label`s (see AGENTS.md) |
+| A new fish mesh behaviour (tail wag) | `entities/` (visual) with timing constants from its def in `data/` | Rendering in entities, tuning data in catalogs |
+| A rename/feed action triggered from a button | `ui/` emits the intent; `state/`/`systems/` apply it; `entities/` react | UI never mutates entity internals directly |
+
+Worked examples:
+
+- _"Clownfish costs 50 coins and earns 2/min"_ → fields on the clownfish
+  `FishDef` in `data/`. _"A clownfish instance exists at position X with
+  name Nemo"_ → a `Fish` entity instance created from that def.
+- _"Fish steer away from walls"_ → pure steering math in `systems/`
+  (unit-tested); the fish mesh applying that velocity lives in `entities/`.
+- _"Pearl count went up, refresh the counter"_ → `state/` emits an event;
+  the `ui/` counter subscribes. Neither the economy system nor the fish
+  entity touches the counter's DOM node.
+
+## Event flow
+
+```text
+ui/ (tap Feed) ──intent──▶ state/ ──event──▶ entities/ react (turn, swim)
+     ▲                         │
+     └────── event ────────────┘   (state emits; ui/ + entities subscribe)
+systems/ read/write state and entity APIs; they never touch the DOM.
+main.ts wires loop ⇄ core ⇄ {world, entities, systems, state, ui}.
+```
+
+## Save schema (summary)
+
+The draft schema lives in [`ROADMAP.md`](../ROADMAP.md) §4; the binding
+contract (schema `version` field, migration path, corrupt-save fallback
+to a fresh tank, `crypto.randomUUID()` IDs, storage key) is issue #6 —
+this section is a summary, not a second copy of the rules. In short:
+one JSON object in browser `localStorage` holding `version`, `coins`,
+`pearls`, `theme`, `muted`, `fish[]` (id/species/name/size/happiness),
+`decorations[]` (id/type/position/rotationY/scale), and `lastSavedAt`.
+Auto-save on purchase/placement/rename and periodically (~30s). Concept
+candidate fields (tank level/XP, decor inventory counts, per-fish
+fed-stats) are added to the schema only when approved in the Phase 0
+concept decision — keep `SaveData` minimal until then. Nothing is
+persisted anywhere except `localStorage` (no trackers/analytics).
+
+## Hard invariants this layout protects
+
+Zero-stress for kids, no real-money purchases, icon-first UI with ≥48px
+touch targets and `aria-label`s, `prefers-reduced-motion`, no runtime
+external fonts/CDNs, 60 FPS on mid-range tablets (cap `pixelRatio`, no
+per-frame allocations in the hot loop, `dispose()` GPU resources and
+listeners). The full list is in [`AGENTS.md`](../AGENTS.md); per-technology
+detail is in [`docs/standards/`](./standards/README.md). This doc decides
+*where code goes and what it may import*; those docs decide *how the code
+behaves*.
+
+## Adding a feature (checklist)
+
+1. Pick the layer from the table above; create the folder/file there
+   (creating a planned folder is fine — say so in the PR).
+2. Check the import matrix before adding any import; if a needed import
+   is forbidden, route the communication through a `state/` event or a
+   `types/` contract instead of adding the exception.
+3. Pure rules → `systems/`/`state/`/`data/` with a co-located Vitest
+   test (pure logic only; never unit-test Three.js rendering).
+4. If behaviour changes, update the relevant `docs/specs/<domain>.md`
+   and tick the `ROADMAP.md` checkbox in the same PR; if *this* doc's
+   rules change, update this doc in the same PR.
+5. Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`.
