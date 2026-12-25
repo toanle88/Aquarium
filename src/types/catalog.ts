@@ -1,0 +1,44 @@
+// Static catalog definition shapes — the ONE obvious location for
+// FishDef/DecorDef (issue #4). Catalog *entries* (the actual prices, earn
+// rates, sizes) live in src/data/; these interfaces only describe their
+// shape, so data/ may import the types/ foundation without a cycle
+// (types/ itself imports nothing).
+//
+// A FishDef/DecorDef is a static definition. It is distinct from a live
+// runtime fish/decoration entity (src/entities/, issue #7), which
+// references its def by id and holds position/velocity/mesh state.
+
+/** The 3 aquascaping layers from ROADMAP §3.3. */
+export type DecorLayer = 'foreground' | 'midground' | 'background';
+
+/** Static definition of one purchasable fish species. */
+export interface FishDef {
+  /** Stable catalog id; saved fish reference it as `species`. */
+  id: string;
+  /** Kid/parent-facing label shown in the shop (Phase 5). */
+  displayName: string;
+  /** Price in coins. Never a real-money price. */
+  priceCoins: number;
+  /** Positive-only pearl/coin generation this species contributes, per minute. */
+  earnRatePerMinute: number;
+  /** Default overall scale of the live fish mesh relative to 1. */
+  defaultSize: number;
+  /** Optional kid-friendly fun fact for the shop/collection (Phase 5/6). */
+  funFact?: string;
+}
+
+/** Static definition of one decoration item. */
+export interface DecorDef {
+  /** Stable catalog id; saved decorations reference it as `type`. */
+  id: string;
+  /** Kid/parent-facing label shown in decorate mode (Phase 4). */
+  displayName: string;
+  /** Price in coins. Never a real-money price. */
+  priceCoins: number;
+  /** Which of the 3 aquascaping layers this item belongs to. */
+  layer: DecorLayer;
+  /** Circular floor-collision radius around the item's base. */
+  collisionRadius: number;
+  /** Default overall scale when first placed. */
+  defaultScale: number;
+}

@@ -9,6 +9,11 @@ release is tagged; until then everything lands under `Unreleased`.
 
 ### Added
 
+- Modular `src/` folder structure (`core/`, `entities/`, `systems/`,
+  `world/`, `data/`, `state/`, `ui/`, `types/`, `assets/`) with compiling
+  placeholders, the `src/assets/` vs `public/` convention, shared tank
+  constants in `src/core/constants.ts`, and core types (`SaveData`,
+  `FishDef`, `DecorDef`) in `src/types/`. (#4)
 - Architecture rules in [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md):
   folder map (current vs. planned), dependency direction between layers
   (`types/`/`data/` depend on nothing; `entities/`/`systems/` depend on

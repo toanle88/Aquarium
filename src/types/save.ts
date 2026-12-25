@@ -1,0 +1,50 @@
+// Persisted save shape — the ONE obvious location for SaveData (issue #4).
+// This is the type only; the binding contract (schema `version` values,
+// migration path, corrupt-save fallback, storage key, ID generation) is
+// implemented by issue #6 in src/state/. Shape follows ROADMAP.md §4 (v1
+// draft): keep it minimal until concept-derived fields are approved.
+//
+// Saved fish/decorations are plain serialisable records referencing a
+// catalog definition by id. They are NOT live runtime entities — a live
+// Fish/decoration instance (issue #7, src/entities/) is created from its
+// FishDef/DecorDef and mirrors one of these records.
+
+/** Day/night theme stored in the save. */
+export type TankTheme = 'day' | 'night';
+
+/** A position in tank coordinates (see src/core/constants.ts frame). */
+export interface TankPosition {
+  x: number;
+  y: number;
+  z: number;
+}
+
+/** One saved fish. `species` is a FishDef id from src/data/. */
+export interface SavedFish {
+  id: string;
+  species: string;
+  name: string;
+  size: number;
+  happiness: number;
+}
+
+/** One saved decoration. `type` is a DecorDef id from src/data/. */
+export interface SavedDecoration {
+  id: string;
+  type: string;
+  position: TankPosition;
+  rotationY: number;
+  scale: number;
+}
+
+/** The full tank state persisted to localStorage as JSON. */
+export interface SaveData {
+  version: number;
+  coins: number;
+  pearls: number;
+  theme: TankTheme;
+  muted: boolean;
+  fish: SavedFish[];
+  decorations: SavedDecoration[];
+  lastSavedAt: string;
+}

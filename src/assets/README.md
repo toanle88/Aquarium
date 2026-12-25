@@ -1,0 +1,12 @@
+# Imported assets (`src/assets/`)
+
+Convention (issue #4, recorded per `docs/ARCHITECTURE.md`):
+
+- **Small assets imported from code** (small textures, models, audio
+  snippets) go in `src/assets/` and are imported through Vite so they are
+  fingerprinted and bundled.
+- **Large files served as-is** (big `.glb` models, large textures/audio)
+  go in `public/` at the repo root and are referenced by URL, never
+  imported.
+- Mockups in `docs/concepts/` are reference only — never import them here
+  or copy them to `public/`.
