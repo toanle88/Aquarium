@@ -1,9 +1,9 @@
 ---
-status: in-progress
+status: done
 feature: build-feature-plan-persistence
 roadmap_ref: Tooling/source-of-truth (AGENTS.md, docs/README.md); no ROADMAP phase
 last_verified: 2026-12-25
-verified_at_commit: 245fb47
+verified_at_commit: a33fec8
 source_files:
   - .opencode/skills/build-feature/SKILL.md
   - docs/specs/features/
@@ -39,7 +39,7 @@ Out of scope: creating plans retroactively for already-completed features; chang
 
 - [x] `P1-T1` Add template, features index, and this active plan — deliverable: `docs/specs/features/TEMPLATE.md`, `docs/specs/features/README.md`, `docs/specs/features/build-feature-plan-persistence.md`; verify: placeholders/frontmatter/links present; commit: `docs(specs): add feature plan template and index [P1-T1]` (`514391e`)
 - [x] `P1-T2` Amend build-feature skill Steps 1–4 & 6 + Gotchas for persisted plans; tick P1-T1 here — deliverable: `.opencode/skills/build-feature/SKILL.md`, this file; verify: required strings per step present, no stale ephemeral-plan wording; commit: `docs(skills): persist feature plans in build-feature workflow [P1-T2]`
-- [ ] `P1-T3` Append gate report to this file, mark done, tick remaining tasks — deliverable: this file; verify: five gates PASS with evidence; commit: `docs(specs): complete build-feature plan persistence [P1-T3]`
+- [x] `P1-T3` Append gate report to this file, mark done, tick remaining tasks — deliverable: this file; verify: five gates PASS with evidence; commit: `docs(specs): complete build-feature plan persistence [P1-T3]`
 
 ## Decisions and changes
 
@@ -55,15 +55,15 @@ Out of scope: creating plans retroactively for already-completed features; chang
 
 | Gate | Status | Evidence / Findings |
 | --- | --- | --- |
-| 1. Requirement Check | NEEDS MANUAL CHECK | Pending phase-end run |
-| 2. Test Quality Check | NEEDS MANUAL CHECK | Pending phase-end run |
-| 3. Standard Quality Check | NEEDS MANUAL CHECK | Pending phase-end run |
-| 4. Security Review | NEEDS MANUAL CHECK | Pending phase-end run |
-| 5. Code Review | NEEDS MANUAL CHECK | Pending phase-end run |
+| 1. Requirement Check | PASS | REQ-1–REQ-4 ticked with file evidence: `TEMPLATE.md` (frontmatter first line `---`, placeholders, decisions/gates sections), `features/README.md` lifecycle, skill Steps 1–4/6 amendments verified by grep, this plan updated per task. Required gate skills (`quality-gates`, `requirement-check`, `safe-check`) loaded for this run. |
+| 2. Test Quality Check | PASS | Docs-only phase; no `package.json`/test suite exists pre-scaffold, so no suite was claimed. Docs-equivalent checks run: frontmatter/placeholder grep, relative-link resolution both directions (features→skill, skill→template), REQ tick count, CR count 0. |
+| 3. Standard Quality Check | PASS | `git diff --check 245fb47..HEAD` clean; LF endings; metadata convention followed (frontmatter first). `pnpm lint/typecheck/test/build` not runnable pre-scaffold (no `package.json`) — recorded as future commands, not faked. |
+| 4. Security Review | PASS | Diff is 4 Markdown files only; credential-assignment scan of the diff: no matches. No dependencies, secrets, network, or persistence changes. |
+| 5. Code Review | PASS | Full diff reviewed; two defects caught and fixed pre-commit (template frontmatter ordering, skill relative-link depth). No behavior duplicated between feature files and domain specs by design. |
 
 ## Completion
 
-- Status: in progress
-- Key commits: pending
+- Status: done
+- Key commits: `514391e` [P1-T1], `a33fec8` [P1-T2], P1-T3 = this commit
 - Domain spec(s): `docs/specs/features/README.md` (this feature's spec surface)
-- Follow-ups: none known
+- Follow-ups: none known; first real feature should exercise resume-from-plan in a fresh session
