@@ -123,4 +123,5 @@ content, prices, and live entity classes (Phases 2/4/5); tank rendering
 - Domain spec(s): `docs/ARCHITECTURE.md` (see Spec updates)
 - Follow-ups: #6 save-data contract (version/migration/corrupt fallback/IDs)
   and #7 render loop + entity lifecycle remain open and will fill the
-  `state/`/`entities/` placeholders; PR for #4 to be opened against `main`
+  `state/`/`entities/` placeholders; PR #15 opened against `main`
+  (https://github.com/toanle88/Aquarium/pull/15)
