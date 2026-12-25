@@ -66,5 +66,7 @@ ever punishes the player. Full requirements and phased plan:
   (see `.gitignore`).
 - Mockups in `docs/concepts/` are reference only — never import them into
   `src/` or copy them to `public/`.
+- Repo-local skills live in `.opencode/skills/` (currently `build-feature`,
+  tailored to this repo). Project skills shadow global skills with the same ID.
 - Before opening a PR run the project's checks (once scaffolded):
   `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`.
