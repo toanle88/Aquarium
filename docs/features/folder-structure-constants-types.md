@@ -71,7 +71,7 @@ content, prices, and live entity classes (Phases 2/4/5); tank rendering
   origin contract), `src/core/index.ts`, `src/core/constants.test.ts`;
   verify: `pnpm test` + `pnpm typecheck`; commit:
   `feat(core): define tank constants and safe bounds [P1-T3]`
-- [ ] `P1-T4` Define core types — deliverable: `src/types/save.ts`
+- [x] `P1-T4` Define core types — deliverable: `src/types/save.ts`
   (`SaveData` per ROADMAP §4, `TankTheme`, saved fish/decor shapes),
   `src/types/catalog.ts` (`FishDef`, `DecorDef`, `DecorLayer`),
   `src/types/index.ts`, empty typed catalogs in `src/data/`
