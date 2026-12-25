@@ -61,7 +61,7 @@ content, prices, and live entity classes (Phases 2/4/5); tank rendering
   `docs/features/folder-structure-constants-types.md`; verify:
   `git diff --check` + frontmatter/links present; commit:
   `docs(features): persist folder structure plan [P1-T1]`
-- [ ] `P1-T2` Create folder placeholders & asset convention — deliverable:
+- [x] `P1-T2` Create folder placeholders & asset convention — deliverable:
   `src/{entities,systems,world,state,ui}/index.ts` placeholders,
   `src/assets/README.md` (small/imported vs large/`public/` rule);
   verify: `pnpm typecheck` + `pnpm lint`; commit:
