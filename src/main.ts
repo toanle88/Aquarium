@@ -17,7 +17,8 @@ function init(): void {
   } catch {
     const message = document.createElement('p');
     message.className = 'webgl-fallback';
-    message.textContent = 'WebGL is unavailable in this browser. Please try a newer browser or device.';
+    message.textContent =
+      'WebGL is unavailable in this browser. Please try a newer browser or device.';
     canvas.replaceWith(message);
     return;
   }
