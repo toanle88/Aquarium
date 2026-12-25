@@ -68,7 +68,7 @@ stay out until the Phase 0 concept decision approves them.
   `docs/features/save-data-contract.md`; verify: `git diff --check` +
   frontmatter present; commit:
   `docs(features): persist save-data contract plan [P1-T1]`
-- [ ] `P1-T2` Implement save contract core — deliverable:
+- [x] `P1-T2` Implement save contract core — deliverable:
   `src/state/save-data.ts` (`SAVE_STORAGE_KEY`, `CURRENT_SAVE_VERSION`,
   `createFreshSave`, `generateSaveId`, validation, migration chain,
   `parseSaveData` never-throws fallback, `serializeSaveData`,
