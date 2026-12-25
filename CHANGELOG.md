@@ -9,6 +9,13 @@ release is tagged; until then everything lands under `Unreleased`.
 
 ### Added
 
+- Render loop + `Entity` lifecycle contract (`src/core/render-loop.ts`,
+  `src/core/entity.ts`, `src/core/webgl.ts`, spec in
+  [`docs/specs/render-loop.md`](./docs/specs/render-loop.md)): clamped
+  delta (max 0.05s), resize with `pixelRatio` capped at 2, pause on
+  tab-hide, friendly WebGL2 fallback with support matrix, demo entity
+  proving leak-free `update(dt)`/`dispose()`, and hot-loop performance
+  rules in [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md). (#7)
 - Save-data contract (`src/state/save-data.ts`, spec in
   [`docs/specs/save-data.md`](./docs/specs/save-data.md)): schema
   versioning with a step-by-step migration chain, corrupt-save fallback

@@ -1,0 +1,104 @@
+---
+status: current
+last_verified: 2026-12-25
+verified_at_commit: 5ccc185
+source_files:
+  - src/core/render-loop.ts
+  - src/core/render-loop.test.ts
+  - src/core/entity.ts
+  - src/core/entity.test.ts
+  - src/core/webgl.ts
+  - src/entities/demo-entity.ts
+  - src/main.ts
+---
+
+# Render Loop & Entity Lifecycle
+
+Present truth for the frame loop every other system builds on
+(issue #7, Phase 0). The executable forms are `src/core/render-loop.ts`,
+the `Entity` contract in `src/core/entity.ts`, and WebGL detection in
+`src/core/webgl.ts`; `src/main.ts` is the composition root that wires
+them together. Performance rules live in
+[`docs/ARCHITECTURE.md`](../ARCHITECTURE.md) ("Performance rules").
+
+## Frame loop
+
+- One `requestAnimationFrame` loop (`RenderLoop.start()`) drives every
+  registered `Entity.update(dt)` in registration order, then calls the
+  frame callback (rendering in `main.ts`). The next frame is scheduled
+  before entities update, so `pause()`/`dispose()` from inside an
+  update cleanly cancels it.
+- `dt` is **seconds, clamped to `MAX_DELTA_SECONDS` (0.05s)** via
+  `clampDeltaSeconds`: a stalled tab steps the simulation at most 50ms
+  instead of lurching. Non-finite or negative deltas become 0. The
+  first frame after start/resume has `dt = 0` (clock reset, no spike).
+- The hot loop allocates nothing per frame: loop state (timestamps,
+  bound callbacks) lives on the instance. Entities must likewise reuse
+  temp objects instead of allocating in `update()`.
+
+## Resize & pixel ratio
+
+- `applyResize(renderer, camera, width, height, devicePixelRatio)`
+  updates camera aspect, then sets renderer size with
+  `updateStyle = false` (layout is CSS-driven via `#aquarium`).
+- `pixelRatio` is always capped: `cappedPixelRatio` =
+  `Math.min(devicePixelRatio, 2)` (`MAX_PIXEL_RATIO`), for the 60 FPS
+  iPad target. Degenerate sizes/DPRs fall back to 1 so aspect can never
+  become NaN/Infinity.
+
+## Tab visibility (pause)
+
+- The loop attaches to `document` (`attachVisibility`): on
+  `visibilitychange` with the tab hidden it pauses — pending RAF is
+  cancelled and no entity updates or renders run. On visible it
+  resumes with the clock reset (first `dt = 0`).
+- `dispose()` detaches the visibility listener; `removeEventListener`
+  is always paired with `addEventListener`.
+
+## Entity contract
+
+- `Entity` (`src/core/entity.ts`): `update(dt)` (dt already clamped,
+  `0 <= dt <= 0.05`) and `dispose()`.
+- `dispose()` must release everything the entity owns — geometries,
+  materials, textures, listeners, timers — and remove its meshes from
+  the scene graph. It must be **idempotent**, and `update()` after
+  `dispose()` must be a no-op. `disposeObject3D(root)` traverses a
+  subtree disposing geometries, materials (incl. arrays), and any
+  textures referenced by materials.
+- `RenderLoop.dispose()` disposes each registered entity exactly once
+  and cancels RAF; an entity added to an already-disposed loop is
+  disposed immediately (never leaked). `removeEntity()` unregisters
+  **without** disposing — ownership stays with the caller.
+- The demo entity (`src/entities/demo-entity.ts`) proves the contract:
+  it spins a mesh in `update(dt)` (`spinScale: 0` freezes it for
+  `prefers-reduced-motion`, wired in `main.ts`) and on `dispose()`
+  removes itself from its parent and releases geometry/material.
+  `main.ts` disposes the loop on `pagehide` so unmount leaks nothing.
+
+## WebGL fallback & support matrix
+
+- Requirement: **WebGL2** (current Three.js needs it). Detection is a
+  runtime probe (`isWebGL2Available()` tries `getContext('webgl2')`),
+  never user-agent sniffing; any failure — no WebGL2, creation throws —
+  shows the friendly fallback (`WEBGL_FALLBACK_MESSAGE`, `role="alert"`)
+  instead of crashing. No error details are shown to kids/parents.
+
+| Browser / platform | Target | Without WebGL2 |
+| --- | --- | --- |
+| Chrome / Edge (desktop & Android), recent of each major | Supported | n/a |
+| Firefox (desktop & Android), recent | Supported | n/a |
+| Safari on macOS, 15+ | Supported | Fallback message |
+| Safari on iOS / iPadOS, 15+ | Supported (primary tablet target) | Fallback message |
+| Any browser without WebGL2 (older Safari/iPadOS, legacy WebGL1-only) | Not supported | Friendly fallback message |
+
+This is a *target* matrix: the runtime probe above is the source of
+truth for any given device, and the fallback keeps unsupported devices
+calm rather than broken.
+
+## Wiring (Phase 1, not yet implemented)
+
+The tank scene, camera controls, bubbles/caustics (Phase 1) and real
+fish/decorations (Phases 2/4) register as entities/systems on this
+loop unchanged. Frequent spawns (particles, pellets) must be pooled
+per the performance rules in `docs/ARCHITECTURE.md` — pooling itself
+arrives with those systems.

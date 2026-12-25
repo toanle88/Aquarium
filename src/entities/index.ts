@@ -1,4 +1,5 @@
 // Live runtime entities (fish, decorations, food) will live here.
-// Placeholder only — entity lifecycle contract is issue #7.
+// The Entity lifecycle contract is in src/core/entity.ts (#7).
 // Dependency rules: see docs/ARCHITECTURE.md (entities never import ui/).
-export {};
+export { DemoEntity } from './demo-entity.ts';
+export type { DemoEntityOptions } from './demo-entity.ts';
