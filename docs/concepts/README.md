@@ -1,3 +1,11 @@
+---
+status: reference
+last_verified: 2026-12-25
+verified_at_commit: bbbb2e0
+source_files:
+  - docs/concepts/ui/*.png
+---
+
 # Design Concepts
 
 Reference mockups for **Little Reef** — visual direction for screens and

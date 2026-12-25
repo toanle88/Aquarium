@@ -1,0 +1,55 @@
+# Docs Index — Source of Truth
+
+This folder is the living source of truth for **implemented** behavior:
+business rules, invariants, and decisions, written so humans and AI agents
+can quickly understand what is true *now* and where it lives in code.
+
+| Doc | Tense | Meaning |
+| --- | --- | --- |
+| [`ROADMAP.md`](../ROADMAP.md) (repo root) | Future | Requirements and phased plan — what is *intended*, not necessarily built |
+| `docs/specs/<domain>.md` | Present | Living specs — business rules/invariants for *implemented* features, each mapped to its source files |
+| [`concepts/`](./concepts/README.md) | Inspiration | UI mockups — visual reference only, never runtime assets or proof of behavior |
+
+Agents: start at [`AGENTS.md`](../AGENTS.md), which defines reading order and
+conflict rules.
+
+## Living-doc metadata (required header)
+
+Every living/reference doc starts with YAML frontmatter:
+
+```markdown
+---
+status: current            # current | draft | reference | stale
+last_verified: 2026-12-25  # date the doc was last checked against code
+verified_at_commit: bbbb2e0
+source_files:
+  - src/state/
+  - src/systems/economy.ts
+---
+```
+
+- `status: current` — verified against code at `verified_at_commit`.
+- `status: draft` — work in progress; not yet verified.
+- `status: reference` — inspiration/background (e.g. `concepts/`), not behavior truth.
+- `status: stale` — known to lag the code; verify before relying on it.
+
+**Staleness check:** a doc may be stale if its source files changed after
+verification:
+
+```bash
+git log --oneline <verified_at_commit>..HEAD -- <source_files...>
+```
+
+Any output means: re-verify the doc against current code before trusting it.
+
+**Update rule:** change behavior/business logic → update the doc in the same
+PR and bump `last_verified` + `verified_at_commit`. One doc per *domain*
+(not per source file); keep function-level detail in code, intent in docs.
+
+## Index
+
+| Document | Status | Last verified | Covers |
+| --- | --- | --- | --- |
+| [`concepts/README.md`](./concepts/README.md) | reference | 2026-12-25 | UI mockups: main tank, shop, night mode, decor mode, collection album |
+| `specs/architecture.md` *(planned, Phase 0 issue #5)* | — | — | Folder structure, dependency rules, layering |
+| `specs/<domain>.md` *(created per-feature as code lands)* | — | — | Candidates: economy & progression, fish behavior, aquascaping/decor, save data & migrations, UI/HUD rules |
