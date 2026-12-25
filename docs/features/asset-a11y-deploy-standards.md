@@ -93,6 +93,12 @@ language toggle.
   links/frontmatter; commit:
   `docs(standards): document asset a11y deploy and concept decisions [P1-T5]`
 
+### Rework
+
+- [x] `P1-R1` Settle before invoking `onLoad` hook — deliverables:
+  `src/core/asset-loading.ts`, `src/core/asset-loading.test.ts`; verify:
+  `pnpm test`; commit: `fix(core): settle asset load before onLoad hook [P1-R1]`
+
 ## Decisions and changes
 
 | Date | Change | Reason | Impact (tasks / specs / gates) |

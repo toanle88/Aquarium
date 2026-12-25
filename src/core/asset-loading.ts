@@ -45,8 +45,10 @@ export function createAssetLoading(hooks: AssetLoadingHooks = {}): AssetLoading 
   const manager = new THREE.LoadingManager();
   manager.onLoad = () => {
     const outcome: AssetLoadOutcome = { failedUrls: [...failedUrls] };
-    hooks.onLoad?.(outcome);
+    // Resolve first: a throwing caller hook must never hang `settled`
+    // (the failure-fallback guarantee is that this always settles).
     resolveSettled?.(outcome);
+    hooks.onLoad?.(outcome);
   };
   manager.onError = (url) => {
     failedUrls.push(url);

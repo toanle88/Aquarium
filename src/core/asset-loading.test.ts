@@ -49,6 +49,19 @@ describe('createAssetLoading', () => {
     });
   });
 
+  it('still settles when the onLoad hook throws', async () => {
+    const loading = createAssetLoading({
+      onLoad: () => {
+        throw new Error('hook boom');
+      },
+    });
+
+    loading.manager.itemStart('fish.glb');
+    expect(() => loading.manager.itemEnd('fish.glb')).toThrow('hook boom');
+
+    await expect(loading.settled).resolves.toEqual({ failedUrls: [] });
+  });
+
   it('forwards progress (url, loadedItems, totalItems) to the hook', () => {
     const onProgress = vi.fn();
     const loading = createAssetLoading({ onProgress });
