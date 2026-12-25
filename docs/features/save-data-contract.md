@@ -88,7 +88,7 @@ stay out until the Phase 0 concept decision approves them.
   comment updated to point at the contract, specs index row in
   `docs/README.md`; verify: `pnpm format`, `git diff --check`, links
   resolve; commit: `docs(state): document save-data contract [P1-T4]`
-- [ ] `P1-T5` Tick roadmap & changelog — deliverable: `ROADMAP.md` Phase 0
+- [x] `P1-T5` Tick roadmap & changelog — deliverable: `ROADMAP.md` Phase 0
   save-data checkbox ticked, `CHANGELOG.md` Unreleased entry; verify:
   `git diff --check`; commit:
   `docs(roadmap): tick save-data contract and note changelog [P1-T5]`
