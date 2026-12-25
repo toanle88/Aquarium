@@ -68,7 +68,7 @@ language toggle.
   `docs/features/asset-a11y-deploy-standards.md`; verify:
   `git diff --check` + frontmatter present; commit:
   `docs(features): persist asset a11y deploy standards plan [P1-T1]`
-- [ ] `P1-T2` Asset loading helper with failure fallback —
+- [x] `P1-T2` Asset loading helper with failure fallback —
   deliverables: `src/core/asset-loading.ts` (`THREE.LoadingManager`
   factory recording failed URLs, invoking caller error/load hooks, and
   a settle promise that resolves degraded instead of hanging/rejecting),

@@ -11,6 +11,8 @@ export {
   TANK_HEIGHT,
   TANK_WIDTH,
 } from './constants.ts';
+export { createAssetLoading } from './asset-loading.ts';
+export type { AssetLoadOutcome, AssetLoading, AssetLoadingHooks } from './asset-loading.ts';
 export { disposeObject3D } from './entity.ts';
 export type { Entity } from './entity.ts';
 export {
