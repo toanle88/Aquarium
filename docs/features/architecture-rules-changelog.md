@@ -68,7 +68,7 @@ ROADMAP line 140; domain behaviour specs remain per-feature).
   verify: every required rule phrase present via `grep`, internal links
   resolve, `pnpm format` on the file; commit:
   `docs(architecture): document folder map and dependency rules [P1-T2]`
-- [ ] `P1-T3` Seed changelog, index & roadmap ticks — deliverable:
+- [x] `P1-T3` Seed changelog, index & roadmap ticks — deliverable:
   `CHANGELOG.md` (Keep a Changelog, `Unreleased` seeded), `docs/README.md`
   index row updated, ROADMAP Phase 0 architecture/docs checkboxes ticked;
   verify: Keep a Changelog headings present, `git diff --check`,

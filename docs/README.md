@@ -56,5 +56,5 @@ PR and bump `last_verified` + `verified_at_commit`. One doc per *domain*
 | [`features/README.md`](./features/README.md) | current | 2026-12-25 | Persisted feature plans (template + lifecycle); delivery records linking to domain specs |
 | [`bugs/README.md`](./bugs/README.md) | current | 2026-12-25 | Persisted bug records (template + lifecycle); repair records linking to domain specs |
 | [`standards/README.md`](./standards/README.md) | draft | — | Per-technology coding standards index (TypeScript, Three.js, DOM UI, Web Audio, toolchain) |
-| `specs/architecture.md` *(planned, Phase 0 issue #5)* | — | — | Folder structure, dependency rules, layering |
+| [`ARCHITECTURE.md`](./ARCHITECTURE.md) | current | 2026-12-25 | Folder map (current vs. planned), dependency rules, layering, save schema summary (Phase 0 issue #5) |
 | `specs/<domain>.md` *(created per-feature as code lands)* | — | — | Candidates: economy & progression, fish behavior, aquascaping/decor, save data & migrations, UI/HUD rules |
