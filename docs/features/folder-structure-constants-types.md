@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 feature: folder-structure-constants-types
 roadmap_ref: "Phase 0, https://github.com/toanle88/Aquarium/issues/4"
 last_verified: 2026-12-25
@@ -21,20 +21,20 @@ runtime entities.
 
 ## Acceptance criteria
 
-- [ ] REQ-1: `src/` folders exist: `core/`, `entities/`, `systems/`,
+- [x] REQ-1: `src/` folders exist: `core/`, `entities/`, `systems/`,
   `world/`, `data/`, `state/`, `ui/`, `types/`, `assets/`; empty module
   placeholders compile with no circular imports.
-- [ ] REQ-2: The `src/assets/` vs `public/` convention for larger
+- [x] REQ-2: The `src/assets/` vs `public/` convention for larger
   `.glb`/texture/audio files is recorded in the repo.
-- [ ] REQ-3: Tank constants `TANK_WIDTH`, `TANK_HEIGHT`, `TANK_DEPTH`,
+- [x] REQ-3: Tank constants `TANK_WIDTH`, `TANK_HEIGHT`, `TANK_DEPTH`,
   `SAFE_MARGIN` are defined in one obvious location (`src/core/`), separate
   from tunable/catalog values in `src/data/`; invariants (positive dims,
   margin inside the tank) are Vitest-covered.
-- [ ] REQ-4: Core interfaces `SaveData`, `FishDef`, `DecorDef` are defined
+- [x] REQ-4: Core interfaces `SaveData`, `FishDef`, `DecorDef` are defined
   in one obvious location (`src/types/`, shared types only; non-shared
   types stay co-located with their module), aligned with ROADMAP §4 and
   distinct from live `Fish`/decor runtime entities (issue #7).
-- [ ] REQ-5: Roadmap Phase 0 "Folder structure" and "Constants & types"
+- [x] REQ-5: Roadmap Phase 0 "Folder structure" and "Constants & types"
   checkboxes are ticked in this feature.
 - NFRs: No behaviour, rendering, persistence logic, tracker/analytics,
   external font/CDN, or new dependency is added. `types/` and `data/`
@@ -84,7 +84,7 @@ content, prices, and live entity classes (Phases 2/4/5); tank rendering
   ticked, `CHANGELOG.md` entry; verify: `pnpm format`, `git diff --check`,
   internal links resolve; commit:
   `docs(architecture): record folder structure and tick roadmap [P1-T5]`
-- [ ] `P1-T6` Record phase quality gates & completion — deliverable: this
+- [x] `P1-T6` Record phase quality gates & completion — deliverable: this
   file's Quality gates + Completion sections, `status: done`; verify: all
   five gates run with evidence; commit:
   `docs(features): complete folder structure plan after all 5 gates pass [P1-T6]`
@@ -109,15 +109,18 @@ content, prices, and live entity classes (Phases 2/4/5); tank rendering
 
 | Gate | Status | Evidence / Findings |
 | --- | --- | --- |
-| 1. Requirement Check | PASS / FAIL / NEEDS MANUAL CHECK | |
-| 2. Test Quality Check | PASS / FAIL / NEEDS MANUAL CHECK | |
-| 3. Standard Quality Check | PASS / FAIL / NEEDS MANUAL CHECK | |
-| 4. Security Review | PASS / FAIL / NEEDS MANUAL CHECK | |
-| 5. Code Review | PASS / FAIL / NEEDS MANUAL CHECK | |
+| 1. Requirement Check | PASS | Evidence script over `aa0b782..HEAD`: all 9 `src/` folders exist; `TANK_WIDTH/HEIGHT/DEPTH` + `SAFE_MARGIN` in `src/core/constants.ts`; `SaveData` (coins/pearls/theme/muted/fish/decorations/lastSavedAt) in `src/types/save.ts`, `FishDef`/`DecorDef` in `src/types/catalog.ts`; `src/assets/README.md` records the `public/` rule; ROADMAP folder/constants boxes ticked (`ROADMAP.md:129,131`). Import-graph listing shows no cycles (`types/` imports nothing; `data/` → `types/` only). No scope creep: diff is placeholders/constants/types/tests/docs only, `src/main.ts` untouched. |
+| 2. Test Quality Check | PASS | `pnpm test` exit 0: 1 file, 4 tests passed. `src/core/constants.test.ts` asserts positive dims, floor `y=0`, safe region strictly inside tank, and margin derivations — boundary invariants the constants exist to guarantee. No `.skip`/suppressions (`grep` clean). Types are compile-time only, exercised by `pnpm typecheck` over the typed empty catalogs. |
+| 3. Standard Quality Check | PASS | `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm format`, `pnpm build` all exit 0 (build 591ms; pre-existing three.js >500kB chunk warning only). `git diff --check aa0b782..HEAD` clean; internal links in touched docs resolve (`bad links: []`). Plan ticked per-task in its own commits; `docs/ARCHITECTURE.md` metadata bumped (`verified_at_commit: dada302`). Node engine warning (env v22 vs `>=24`) is pre-existing. |
+| 4. Security Review | PASS | No issues found. Diff touches no dependencies (`package.json`/`pnpm-lock.yaml` diff = 0 lines), no runtime code paths, no secrets. Scan of `src/**/*.ts` for `fetch/http/eval/innerHTML/trackers`: only hits are pre-existing `document.` in untouched `src/main.ts` and the word `localStorage` in comments — no new storage, network, or external font/CDN loads. No real-money fields: prices are integer coins only. |
+| 5. Code Review | PASS | `safe-check` assessment: purely additive — `main.ts` untouched, placeholders are `export {}`, constants/types are unreferenced by runtime code yet, so zero regression surface (build output unchanged except module count). No dead code beyond intentional placeholders, no per-frame code, no GPU resources. Atomic commits `43994fa`, `c577977`, `42ec02c`, `dada302`, `b15bb96`. Non-blocking Info: catalog contents and entity classes land with #6/#7/Phases 2/4/5. |
 
 ## Completion
 
-- Status: <in progress / done / blocked>
-- Key commits: <short hashes per task>
-- Domain spec(s): <links to docs/specs/<domain>.md>
-- Follow-ups: <deferred items, or "None">
+- Status: done
+- Key commits: `43994fa` [P1-T1], `c577977` [P1-T2], `42ec02c` [P1-T3],
+  `dada302` [P1-T4], `b15bb96` [P1-T5], final gate record = this commit [P1-T6]
+- Domain spec(s): `docs/ARCHITECTURE.md` (see Spec updates)
+- Follow-ups: #6 save-data contract (version/migration/corrupt fallback/IDs)
+  and #7 render loop + entity lifecycle remain open and will fill the
+  `state/`/`entities/` placeholders; PR for #4 to be opened against `main`
