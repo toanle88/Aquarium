@@ -62,7 +62,7 @@ arbitration (#23), bubbles/caustics (#24), Phase 1 verification gate
 
 - [x] `P1-T1` Persist this plan — deliverable: `docs/features/lighting-rig.md`;
   verify: `git diff --check`; commit: `docs(features): persist lighting rig plan [P1-T1]`
-- [ ] `P1-T2` Build the lighting rig — deliverable: `src/world/lighting.ts`,
+- [x] `P1-T2` Build the lighting rig — deliverable: `src/world/lighting.ts`,
   `src/world/lighting.test.ts`; verify: `pnpm vitest run src/world/lighting.test.ts` + typecheck;
   commit: `feat(world): add warm top-down lighting rig with day/night presets [P1-T2]`
 - [ ] `P1-T3` Wire the rig into TankScene — deliverable: `src/world/tank-scene.ts`,
