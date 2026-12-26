@@ -18,3 +18,20 @@ export {
   fishWagFrequency,
 } from './fish-wag.ts';
 export type { FishMovementBounds, FishSteeringState, FishSteeringTuning } from './fish-steering.ts';
+export {
+  FEED_EAT_RADIUS,
+  FEED_PARTICLE_POOL_SIZE,
+  FEED_PELLET_POOL_SIZE,
+  FEED_PELLETS_PER_TAP,
+  FEED_PELLET_SINK_SPEED,
+  FEED_SEEK_RADIUS,
+  activateFeedingPellet,
+  advanceFeedingPellet,
+  claimFeedingPellet,
+  completeFeedingEat,
+  createFeedingPelletState,
+  findNearestAvailablePellet,
+  isWithinFeedingEatRadius,
+  releaseFeedingPellet,
+} from './fish-feeding.ts';
+export type { FeedingFishState, FeedingPelletState } from './fish-feeding.ts';

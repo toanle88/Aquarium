@@ -3,7 +3,7 @@ status: in-progress
 feature: tap-to-feed
 roadmap_ref: "Phase 2, GitHub #40 (parent #36; depends on #37, #38)"
 last_verified: 2026-12-26
-verified_at_commit: 63a518d
+verified_at_commit: 6a2f559
 source_files:
   - src/systems/fish-feeding.ts
   - src/systems/fish-feeding.test.ts
@@ -64,7 +64,7 @@ persistence, currency, Tap the Glass, and the Phase 2 playtest record.
 ### Phase 1: Pure feeding rules — deterministic pellet claims, seeking, eating, and expiry
 
 - [x] `P1-T0` Persist this feature plan — deliverable: `docs/features/tap-to-feed.md`; verify: `git diff --check`; commit: `docs(features): persist tap-to-feed plan [P1-T0]`
-- [ ] `P1-T1` Add pure feeding state and rules — deliverable: `src/systems/fish-feeding.ts`, `src/systems/fish-feeding.test.ts`, `src/systems/index.ts`; verify: targeted Vitest tests and typecheck; commit: `feat(fish): add pure feeding and pellet rules [P1-T1]`
+- [x] `P1-T1` Add pure feeding state and rules — deliverable: `src/systems/fish-feeding.ts`, `src/systems/fish-feeding.test.ts`, `src/systems/index.ts`; verify: targeted Vitest tests and typecheck; commit: `feat(fish): add pure feeding and pellet rules [P1-T1]`
 - [ ] `P1-T2` Persist phase-1 task completion and feeding decisions — deliverable: this plan; verify: `git diff --check` and plan/task/commit consistency; commit: `docs(features): record feeding rules plan progress [P1-T2]`
 
 ### Phase 2: Pooled runtime feeding — pellet/celebration pools and fish integration
