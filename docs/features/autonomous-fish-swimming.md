@@ -87,7 +87,20 @@ Phase 2 issues).
 
 ## Quality gates
 
-<!-- Phase-end five-gate reports are appended here. -->
+### Cycle 1 (before rework)
+
+| Gate | Status | Evidence / Findings |
+| --- | --- | --- |
+| 1. Requirement Check | PASS | The issue acceptance criteria map to `src/systems/fish-steering.ts`, `src/entities/fish.ts`, targeted tests, and the updated fish spec/roadmap. The exact phase diff is scoped to #38 plus its persisted plan. |
+| 2. Test Quality Check | PASS | `pnpm test` passed: 12 files, 142 tests. Steering tests cover body-aware bounds, target reselection, hard clamps on x/y/z, speed caps, turn caps, invalid dt, and entity movement/disposal. No skipped tests or uncontrolled network/clock behavior. |
+| 3. Standard Quality Check | FAIL | `pnpm format` failed because Prettier reported `src/entities/fish.test.ts`, `src/systems/fish-steering.ts`, and `src/systems/index.ts`. `pnpm lint`, `pnpm typecheck`, and `pnpm build` passed; build emitted only the existing chunk-size warning. |
+| 4. Security Review | PASS | No dependencies, network loads, persistence, DOM injection, secrets, trackers, external fonts/CDNs, or monetization were added. Randomness is local wander targeting only. |
+| 5. Code Review | PASS | The phase diff uses scalar steering state, reusable entity scratch objects, bounded targets, body-aware clamps, idempotent disposal, and no schooling behavior. No blocking correctness or regression issue found. |
+
+## Rework tasks
+
+- [x] `P1-R1` Format the three files reported by Prettier — verify: `pnpm
+  format`; commit: `fix(fish): format steering implementation [P1-R1]`
 
 ## Completion
 

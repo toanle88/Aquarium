@@ -51,7 +51,9 @@ export const DEFAULT_FISH_STEERING_TUNING: Readonly<FishSteeringTuning> = {
  * Derive centre-position bounds from the shared safe volume and a fish's
  * conservative half-extents. This is called at spawn time, not per frame.
  */
-export function getFishMovementBounds(bodyExtent: FishSwimProfile['bodyExtent']): FishMovementBounds {
+export function getFishMovementBounds(
+  bodyExtent: FishSwimProfile['bodyExtent'],
+): FishMovementBounds {
   return {
     minX: -SAFE_HALF_WIDTH + bodyExtent.x,
     maxX: SAFE_HALF_WIDTH - bodyExtent.x,
@@ -169,9 +171,27 @@ export function updateFishSteering(
   }
 
   const wallDistance = Math.max(tuning.wallAvoidanceDistance, EPSILON);
-  desiredX += wallAvoidance(state.x, bounds.minX, bounds.maxX, wallDistance, tuning.wallAvoidanceStrength);
-  desiredY += wallAvoidance(state.y, bounds.minY, bounds.maxY, wallDistance, tuning.wallAvoidanceStrength);
-  desiredZ += wallAvoidance(state.z, bounds.minZ, bounds.maxZ, wallDistance, tuning.wallAvoidanceStrength);
+  desiredX += wallAvoidance(
+    state.x,
+    bounds.minX,
+    bounds.maxX,
+    wallDistance,
+    tuning.wallAvoidanceStrength,
+  );
+  desiredY += wallAvoidance(
+    state.y,
+    bounds.minY,
+    bounds.maxY,
+    wallDistance,
+    tuning.wallAvoidanceStrength,
+  );
+  desiredZ += wallAvoidance(
+    state.z,
+    bounds.minZ,
+    bounds.maxZ,
+    wallDistance,
+    tuning.wallAvoidanceStrength,
+  );
 
   const desiredLength = Math.sqrt(desiredX * desiredX + desiredY * desiredY + desiredZ * desiredZ);
   if (desiredLength > profile.maxSpeed) {
@@ -216,7 +236,9 @@ export function updateFishSteering(
     let directionX = currentDirectionX + (desiredDirectionX - currentDirectionX) * blend;
     let directionY = currentDirectionY + (desiredDirectionY - currentDirectionY) * blend;
     let directionZ = currentDirectionZ + (desiredDirectionZ - currentDirectionZ) * blend;
-    const directionLength = Math.sqrt(directionX * directionX + directionY * directionY + directionZ * directionZ);
+    const directionLength = Math.sqrt(
+      directionX * directionX + directionY * directionY + directionZ * directionZ,
+    );
     if (directionLength > EPSILON) {
       directionX /= directionLength;
       directionY /= directionLength;

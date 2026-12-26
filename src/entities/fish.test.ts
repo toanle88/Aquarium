@@ -68,7 +68,12 @@ describe('prototype fish catalog and entities', () => {
   });
 
   it('moves inside body-aware bounds and smoothly turns toward velocity', () => {
-    const fish = new FishEntity(FISH_DEFS[0], new FishMeshFactory(), { x: 0, y: 2, z: 0 }, () => 0.99);
+    const fish = new FishEntity(
+      FISH_DEFS[0],
+      new FishMeshFactory(),
+      { x: 0, y: 2, z: 0 },
+      () => 0.99,
+    );
     const start = fish.object.position.clone();
 
     fish.update(0.05);
