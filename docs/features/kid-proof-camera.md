@@ -79,7 +79,7 @@ Phase 3 HUD and Day/Night toggle, fish/decor (Phases 2/4).
 
 - [ ] `P1-T1` Persist this plan — deliverable: `docs/features/kid-proof-camera.md`;
   verify: `git diff --check`; commit: `docs(features): persist kid-proof camera plan [P1-T1]`
-- [ ] `P1-T2` Add pure camera math — deliverable: `src/world/camera.ts`
+- [x] `P1-T2` Add pure camera math — deliverable: `src/world/camera.ts`
   (target/arc/margin constants, `glassExitDistance`,
   `minimumOutsideGlassDistance`, `isCameraOutsideGlass`,
   `fitCameraDistance`, `maxCameraDistanceForAspect`), `src/world/camera.test.ts`;
@@ -112,6 +112,7 @@ Phase 3 HUD and Day/Night toggle, fish/decor (Phases 2/4).
 | 2026-12-26 | Scoped to sub-issue #22 only; single feature Phase 1 | #23–#26 are separate sub-issues of #19 with their own criteria | Gesture arbitration stays #23; manual iPad/60 FPS verification stays #25 |
 | 2026-12-26 | Direction-aware minDistance (per-frame exit distance + margin, enforced after `controls.update()`) instead of a scalar bound | Scalar half-width (5) does not guarantee outside-glass on corner rays (corner distance ≈6.55); a scalar ≥ max-exit over the arc would over-restrict front zoom. Issue #22 explicitly allows azimuth-aware limits | REQ-3; numbers recorded in spec (P1-T5) |
 | 2026-12-26 | `TankScene.camera` kept as the plain starting camera; rig attaches controls to it in `main.ts` | Smallest diff; `TankScene` stays DOM-free and testable in Node, rig owns the canvas listeners | P1-T3/P1-T4; tank-scene spec notes the split |
+| 2026-12-26 | `fitCameraDistance` is orientation-specific (defaults to start azimuth/polar); resize re-fits from the camera's current orientation | Worst-case-over-the-arc fit framed the start view at ≈19.7 units (tank tiny); the fit rule is about the view on screen, and each orientation has an exact fit distance (verified by frustum projection in tests) | REQ-4; `maxDistance` = 1.45 × start-view fit |
 
 ## Spec updates
 
