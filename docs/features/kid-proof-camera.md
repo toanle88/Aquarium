@@ -85,7 +85,7 @@ Phase 3 HUD and Day/Night toggle, fish/decor (Phases 2/4).
   `fitCameraDistance`, `maxCameraDistanceForAspect`), `src/world/camera.test.ts`;
   verify: `pnpm vitest run src/world/camera.test.ts` + typecheck;
   commit: `feat(world): add kid-proof camera arc, exit-distance and framing math [P1-T2]`
-- [ ] `P1-T3` Build the OrbitControls rig — deliverable: `src/world/camera.ts`
+- [x] `P1-T3` Build the OrbitControls rig — deliverable: `src/world/camera.ts`
   (`TankCameraRig` Entity: dynamic per-frame minDistance, post-update
   outside-glass clamp, reduced-motion damping toggle, `frameTank` /
   `setViewportAspect`, idempotent `dispose`), rig tests in

@@ -5,8 +5,10 @@
 // frame. Limits recorded in docs/specs/tank-scene.md.
 
 import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 import { SAFE_MARGIN, TANK_DEPTH, TANK_HEIGHT, TANK_WIDTH } from '../core/constants.ts';
+import type { Entity } from '../core/entity.ts';
 
 /** Vertical field of view (degrees) of the tank camera (matches TankScene). */
 export const CAMERA_FOV_DEGREES = 50;
@@ -283,4 +285,146 @@ export function ensureCameraFitDistance(
   const scale = fit / length;
   position.set(target.x + dx * scale, target.y + dy * scale, target.z + dz * scale);
   return true;
+}
+
+/** Structural `matchMedia('(prefers-reduced-motion: reduce)')` surface. */
+export interface ReducedMotionQueryLike {
+  readonly matches: boolean;
+  addEventListener(type: 'change', listener: (event: { matches: boolean }) => void): void;
+  removeEventListener(type: 'change', listener: (event: { matches: boolean }) => void): void;
+}
+
+export interface TankCameraRigOptions {
+  /** Initial viewport aspect (width / height); defaults to the camera's. */
+  aspect?: number;
+  /** Reduced-motion query; live-updates damping on change. */
+  reducedMotionQuery?: ReducedMotionQueryLike;
+  /** One-shot reduced-motion flag when no query is supplied. */
+  initialReducedMotion?: boolean;
+}
+
+/**
+ * Constrained OrbitControls rig for the tank camera (#22). Implements
+ * `Entity`: the render loop calls `update()` every frame (damping
+ * applied before render), and `dispose()` removes every listener
+ * OrbitControls attached. The per-frame minimum distance is
+ * direction-aware — recomputed from the current camera direction as
+ * glass-exit + CAMERA_GLASS_MARGIN — and re-asserted after
+ * `controls.update()` so no frame can render from inside the glass.
+ */
+export class TankCameraRig implements Entity {
+  readonly camera: THREE.PerspectiveCamera;
+  readonly controls: OrbitControls;
+  /** Orbit target: the water-volume centre. */
+  readonly target: THREE.Vector3 = tankCameraTarget(new THREE.Vector3());
+  readonly #scratch = new THREE.Vector3();
+  readonly #reducedMotionQuery: ReducedMotionQueryLike | undefined;
+  #aspect: number;
+  #disposed = false;
+
+  readonly #handleReducedMotionChange = (event: { matches: boolean }): void => {
+    this.controls.enableDamping = !event.matches;
+  };
+
+  constructor(
+    camera: THREE.PerspectiveCamera,
+    domElement: HTMLElement,
+    options: TankCameraRigOptions = {},
+  ) {
+    this.camera = camera;
+    this.camera.fov = CAMERA_FOV_DEGREES;
+    this.#aspect = safeAspect(options.aspect ?? camera.aspect);
+    this.camera.aspect = this.#aspect;
+    this.camera.updateProjectionMatrix();
+
+    this.controls = new OrbitControls(camera, domElement);
+    this.controls.target.copy(this.target);
+    this.controls.enablePan = false;
+    this.controls.minAzimuthAngle = toRadians(CAMERA_MIN_AZIMUTH_DEGREES);
+    this.controls.maxAzimuthAngle = toRadians(CAMERA_MAX_AZIMUTH_DEGREES);
+    this.controls.minPolarAngle = toRadians(CAMERA_MIN_POLAR_DEGREES);
+    this.controls.maxPolarAngle = toRadians(CAMERA_MAX_POLAR_DEGREES);
+    this.controls.maxDistance = maxCameraDistanceForAspect(this.#aspect);
+    this.#syncMinimumDistance();
+
+    const reduced = options.reducedMotionQuery?.matches ?? options.initialReducedMotion;
+    this.controls.enableDamping = !reduced;
+    this.#reducedMotionQuery = options.reducedMotionQuery;
+    this.#reducedMotionQuery?.addEventListener('change', this.#handleReducedMotionChange);
+
+    this.frameTank(this.#aspect);
+  }
+
+  get isDisposed(): boolean {
+    return this.#disposed;
+  }
+
+  /** Current viewport aspect last applied to the rig. */
+  get aspect(): number {
+    return this.#aspect;
+  }
+
+  /** Recompute the direction-aware minimum distance from the current
+   *  camera direction (scratch vector reused — no allocation). */
+  readonly #syncMinimumDistance = (): void => {
+    this.#scratch.copy(this.camera.position).sub(this.target);
+    if (this.#scratch.lengthSq() > 0) {
+      this.controls.minDistance = minimumOutsideGlassDistance(this.#scratch);
+    }
+  };
+
+  /** Frame the whole tank for `aspect` from the starting view. */
+  frameTank(aspect: number = this.#aspect): void {
+    if (this.#disposed) {
+      return;
+    }
+    this.#aspect = safeAspect(aspect);
+    this.camera.aspect = this.#aspect;
+    this.camera.fov = CAMERA_FOV_DEGREES;
+    this.camera.updateProjectionMatrix();
+    this.controls.maxDistance = maxCameraDistanceForAspect(this.#aspect);
+    cameraStartPosition(this.#aspect, CAMERA_FOV_DEGREES, this.target, this.camera.position);
+    this.camera.lookAt(this.target);
+    this.#syncMinimumDistance();
+    this.controls.update();
+  }
+
+  /** Apply a new viewport aspect (resize): update projection and the
+   *  zoom-out bound, and push the camera out to the new fit distance
+   *  along its current direction if the narrower aspect no longer
+   *  fits. The next `update()` enforces all bounds before render. */
+  setViewportAspect(aspect: number): void {
+    if (this.#disposed) {
+      return;
+    }
+    this.#aspect = safeAspect(aspect);
+    this.camera.aspect = this.#aspect;
+    this.camera.updateProjectionMatrix();
+    this.controls.maxDistance = maxCameraDistanceForAspect(this.#aspect);
+    ensureCameraFitDistance(this.camera.position, this.target, this.#aspect, CAMERA_FOV_DEGREES);
+  }
+
+  /** Enable/disable damping explicitly (Phase 1 reduced-motion path
+   *  when no live media query is supplied). */
+  setReducedMotion(reduced: boolean): void {
+    this.controls.enableDamping = !reduced;
+  }
+
+  update(): void {
+    if (this.#disposed) {
+      return;
+    }
+    this.#syncMinimumDistance();
+    this.controls.update();
+    ensureCameraOutsideGlass(this.camera.position, this.target);
+  }
+
+  dispose(): void {
+    if (this.#disposed) {
+      return;
+    }
+    this.#disposed = true;
+    this.#reducedMotionQuery?.removeEventListener('change', this.#handleReducedMotionChange);
+    this.controls.dispose();
+  }
 }

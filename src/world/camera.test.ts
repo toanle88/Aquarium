@@ -2,7 +2,7 @@
 // direction-aware outside-glass distance, and aspect framing. Vector
 // math on data holders only — no rendering, no DOM.
 import * as THREE from 'three';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { TANK_DEPTH, TANK_HEIGHT, TANK_WIDTH } from '../core/constants.ts';
 import {
@@ -20,9 +20,11 @@ import {
   glassExitDistance,
   isCameraOutsideGlass,
   maxCameraDistanceForAspect,
+  TankCameraRig,
   minimumOutsideGlassDistance,
   tankCameraTarget,
 } from './camera.ts';
+import type { ReducedMotionQueryLike } from './camera.ts';
 
 const target = tankCameraTarget(new THREE.Vector3());
 /** Point at `distance` from the target along azimuth/polar (degrees). */
@@ -198,5 +200,146 @@ describe('fitCameraDistance / framing', () => {
     const before = far.clone();
     expect(ensureCameraFitDistance(far, target, 1 / 2)).toBe(false);
     expect(far.equals(before)).toBe(true);
+  });
+});
+
+// --- TankCameraRig (structure only; fake DOM element, no rendering) ---
+
+function fakeDomElement(): HTMLElement {
+  const element = {
+    style: {},
+    clientHeight: 600,
+    ownerDocument: {
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    },
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+    getBoundingClientRect: () => ({
+      width: 800,
+      height: 600,
+      left: 0,
+      top: 0,
+      right: 800,
+      bottom: 600,
+      x: 0,
+      y: 0,
+    }),
+  };
+  return element as unknown as HTMLElement;
+}
+
+function fakeReducedMotionQuery(initial: boolean) {
+  let listener: ((event: { matches: boolean }) => void) | undefined;
+  const query = {
+    matches: initial,
+    addEventListener: vi.fn((_type: 'change', cb: (e: { matches: boolean }) => void) => {
+      listener = cb;
+    }),
+    removeEventListener: vi.fn((_type: 'change', _cb: (e: { matches: boolean }) => void) => {
+      listener = undefined;
+    }),
+    fire(matches: boolean): void {
+      query.matches = matches;
+      listener?.({ matches });
+    },
+  };
+  return query;
+}
+
+function makeRig(options: ConstructorParameters<typeof TankCameraRig>[2] = {}) {
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 500);
+  const rig = new TankCameraRig(camera, fakeDomElement(), options);
+  return { camera, rig };
+}
+
+describe('TankCameraRig', () => {
+  it('constrains OrbitControls to the kid-proof arc with pan off', () => {
+    const { rig } = makeRig({ aspect: 16 / 9 });
+    expect(rig.target.y).toBe(TANK_HEIGHT / 2);
+    expect(rig.controls.target.equals(rig.target)).toBe(true);
+    expect(rig.controls.enablePan).toBe(false);
+    expect(rig.controls.minAzimuthAngle).toBeCloseTo((-60 * Math.PI) / 180);
+    expect(rig.controls.maxAzimuthAngle).toBeCloseTo((60 * Math.PI) / 180);
+    expect(rig.controls.minPolarAngle).toBeCloseTo((55 * Math.PI) / 180);
+    expect(rig.controls.maxPolarAngle).toBeCloseTo((90 * Math.PI) / 180);
+    expect(rig.controls.maxDistance).toBeCloseTo(maxCameraDistanceForAspect(16 / 9));
+    expect(Number.isFinite(rig.controls.maxDistance)).toBe(true);
+    rig.dispose();
+  });
+
+  it('frames the tank for the initial aspect, outside the glass', () => {
+    const { camera, rig } = makeRig({ aspect: 3 / 4 });
+    expect(camera.aspect).toBeCloseTo(3 / 4);
+    expect(camera.position.distanceTo(rig.target)).toBeCloseTo(fitCameraDistance(3 / 4));
+    expect(isCameraOutsideGlass(camera.position, rig.target)).toBe(true);
+    rig.dispose();
+  });
+
+  it('sets a direction-aware minDistance for the start view', () => {
+    const { rig } = makeRig({ aspect: 16 / 9 });
+    // Start view azimuth 0°, polar 82°: exit ≈3.03 + 0.6 margin.
+    expect(rig.controls.minDistance).toBeCloseTo(
+      minimumOutsideGlassDistance(
+        new THREE.Vector3(0, Math.cos((82 * Math.PI) / 180), Math.sin((82 * Math.PI) / 180)),
+      ),
+    );
+    rig.dispose();
+  });
+
+  it('update() pushes a camera that ended up inside the glass back out', () => {
+    const { camera, rig } = makeRig({ aspect: 16 / 9 });
+    camera.position.set(rig.target.x, rig.target.y, rig.target.z + 1);
+    rig.update();
+    expect(isCameraOutsideGlass(camera.position, rig.target)).toBe(true);
+    rig.dispose();
+  });
+
+  it('setViewportAspect() pushes the camera out when the aspect narrows', () => {
+    const { camera, rig } = makeRig({ aspect: 16 / 9 });
+    rig.setViewportAspect(1 / 2);
+    rig.update();
+    expect(camera.aspect).toBeCloseTo(1 / 2);
+    expect(camera.position.distanceTo(rig.target)).toBeGreaterThanOrEqual(
+      fitCameraDistance(1 / 2) - 1e-6,
+    );
+    expect(rig.controls.maxDistance).toBeCloseTo(maxCameraDistanceForAspect(1 / 2));
+    rig.dispose();
+  });
+
+  it('disables damping for reduced motion and follows live changes', () => {
+    const query = fakeReducedMotionQuery(true);
+    const asQuery: ReducedMotionQueryLike = query;
+    const { rig } = makeRig({ aspect: 1, reducedMotionQuery: asQuery });
+    expect(rig.controls.enableDamping).toBe(false);
+    query.fire(false);
+    expect(rig.controls.enableDamping).toBe(true);
+    query.fire(true);
+    expect(rig.controls.enableDamping).toBe(false);
+    rig.dispose();
+  });
+
+  it('setReducedMotion toggles damping without a media query', () => {
+    const { rig } = makeRig({ aspect: 1, initialReducedMotion: true });
+    expect(rig.controls.enableDamping).toBe(false);
+    rig.setReducedMotion(false);
+    expect(rig.controls.enableDamping).toBe(true);
+    rig.dispose();
+  });
+
+  it('dispose() is idempotent, unsubscribes the query, update() becomes a no-op', () => {
+    const query = fakeReducedMotionQuery(false);
+    const asQuery: ReducedMotionQueryLike = query;
+    const { camera, rig } = makeRig({ aspect: 1, reducedMotionQuery: asQuery });
+    const controlsDispose = vi.spyOn(rig.controls, 'dispose');
+    rig.dispose();
+    rig.dispose();
+    expect(rig.isDisposed).toBe(true);
+    expect(controlsDispose).toHaveBeenCalledTimes(1);
+    expect(query.removeEventListener).toHaveBeenCalledTimes(1);
+    camera.position.set(rig.target.x, rig.target.y, rig.target.z + 1);
+    expect(() => rig.update()).not.toThrow();
+    // No clamp after dispose: the inside position is left alone.
+    expect(isCameraOutsideGlass(camera.position, rig.target)).toBe(false);
   });
 });
