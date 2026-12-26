@@ -77,7 +77,7 @@ Phase 3 HUD and Day/Night toggle, fish/decor (Phases 2/4).
 
 ### Phase 1: Kid-proof camera in world/ — pure arc/exit/fit math, OrbitControls rig, main wiring, spec
 
-- [ ] `P1-T1` Persist this plan — deliverable: `docs/features/kid-proof-camera.md`;
+- [x] `P1-T1` Persist this plan — deliverable: `docs/features/kid-proof-camera.md`;
   verify: `git diff --check`; commit: `docs(features): persist kid-proof camera plan [P1-T1]`
 - [x] `P1-T2` Add pure camera math — deliverable: `src/world/camera.ts`
   (target/arc/margin constants, `glassExitDistance`,
@@ -139,6 +139,6 @@ Phase 3 HUD and Day/Night toggle, fish/decor (Phases 2/4).
 ## Completion
 
 - Status: done
-- Key commits: P1-T1 15d692b, P1-T2 931c294, P1-T3 1a17fbb, P1-T4 5e329aa, P1-T5 da4482f, P1-R1 2863342, P1-T6 this commit
+- Key commits: P1-T1 15d692b, P1-T2 931c294, P1-T3 1a17fbb, P1-T4 5e329aa, P1-T5 da4482f, P1-R1 2863342, P1-T6 d493d9c
 - Domain spec(s): [`docs/specs/tank-scene.md`](../specs/tank-scene.md)
 - Follow-ups: #23 gesture arbitration, #24 atmosphere, #25 verification gate (incl. real-iPad framing/60 FPS — manual visual check still outstanding by design), #26 docs sweep. Non-blocking review notes: fake-DOM tests do not exercise real pointer/wheel input; fit-box plinth dimensions duplicate `tank-scene.ts` geometry (drift would silently affect framing — cross-check test worth adding in #26); at arc extremes landscape fit (≈19.7) exceeds `maxDistance` (≈18.9) so corners may crop slightly (documented in spec).
