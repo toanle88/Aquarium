@@ -62,7 +62,7 @@ mode UI, and real-device/iPad performance verification (#25).
 
 - [ ] `P1-T1` Persist this plan — deliverable: `docs/features/atmosphere.md`;
   verify: `git diff --check`; commit: `docs(features): persist atmosphere plan [P1-T1]`
-- [ ] `P1-T2` Add pure atmosphere motion rules — deliverable:
+- [x] `P1-T2` Add pure atmosphere motion rules — deliverable:
   `src/world/atmosphere.ts`, `src/world/atmosphere.test.ts`; verify:
   `pnpm vitest run src/world/atmosphere.test.ts`; commit:
   `test(world): cover atmosphere motion rules [P1-T2]`
