@@ -9,6 +9,16 @@ release is tagged; until then everything lands under `Unreleased`.
 
 ### Added
 
+- Gesture arbitration in `src/world/gestures.ts` (`GestureArbiter` +
+  pure `classifyPointerGesture`, spec in
+  [`docs/specs/tank-scene.md`](./docs/specs/tank-scene.md)): the
+  tap-vs-drag rule decided before Phase 2/4 taps exist — a
+  single-pointer press within 16 CSS px drift and 600 ms is a tap,
+  farther is a drag, longer is a long-press; `view` mode leaves
+  `OrbitControls` enabled while `interact` mode disables it so
+  tap-to-feed/decor gestures are never swallowed by the camera; a
+  second pointer, `pointercancel`, or a mode switch cancels a pending
+  tap. Wired in `main.ts` (default `view` mode, no tap consumer yet). (#23)
 - Kid-proof camera rig in `src/world/camera.ts` (`TankCameraRig`, spec in
   [`docs/specs/tank-scene.md`](./docs/specs/tank-scene.md)): constrained
   `OrbitControls` targeting the water-volume centre — azimuth ±60°,
