@@ -46,7 +46,7 @@ function init(): void {
   // Phase 2 prototypes are code-spawned, not save-loaded. Fish entities are
   // registered before the tank so pagehide disposes their shared GPU handles
   // before TankScene traverses its remaining scene resources.
-  const prototypeFish = createPrototypeFish();
+  const prototypeFish = createPrototypeFish(reducedMotionQuery);
   for (const fish of prototypeFish) {
     tank.object.add(fish.object);
   }

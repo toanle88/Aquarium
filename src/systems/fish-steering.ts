@@ -136,8 +136,11 @@ export function updateFishSteering(
   profile: FishSwimProfile,
   tuning: FishSteeringTuning = DEFAULT_FISH_STEERING_TUNING,
   random: () => number = Math.random,
+  speedScale = 1,
 ): void {
   const step = clampDeltaSeconds(dt);
+  const safeSpeedScale = Number.isFinite(speedScale) ? Math.min(Math.max(speedScale, 0), 1) : 1;
+  const maxSpeed = profile.maxSpeed * safeSpeedScale;
   state.targetAgeSeconds += step;
 
   const targetDeltaX = state.targetX - state.x;
@@ -165,9 +168,9 @@ export function updateFishSteering(
   let desiredY = 0;
   let desiredZ = 0;
   if (nextTargetDistance > EPSILON) {
-    desiredX = (nextTargetDeltaX / nextTargetDistance) * profile.maxSpeed;
-    desiredY = (nextTargetDeltaY / nextTargetDistance) * profile.maxSpeed;
-    desiredZ = (nextTargetDeltaZ / nextTargetDistance) * profile.maxSpeed;
+    desiredX = (nextTargetDeltaX / nextTargetDistance) * maxSpeed;
+    desiredY = (nextTargetDeltaY / nextTargetDistance) * maxSpeed;
+    desiredZ = (nextTargetDeltaZ / nextTargetDistance) * maxSpeed;
   }
 
   const wallDistance = Math.max(tuning.wallAvoidanceDistance, EPSILON);
@@ -194,11 +197,11 @@ export function updateFishSteering(
   );
 
   const desiredLength = Math.sqrt(desiredX * desiredX + desiredY * desiredY + desiredZ * desiredZ);
-  if (desiredLength > profile.maxSpeed) {
-    const speedScale = profile.maxSpeed / desiredLength;
-    desiredX *= speedScale;
-    desiredY *= speedScale;
-    desiredZ *= speedScale;
+  if (desiredLength > maxSpeed) {
+    const desiredScale = maxSpeed / desiredLength;
+    desiredX *= desiredScale;
+    desiredY *= desiredScale;
+    desiredZ *= desiredScale;
   }
 
   const currentSpeed = Math.sqrt(

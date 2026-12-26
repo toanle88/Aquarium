@@ -12,6 +12,11 @@ release is tagged; until then everything lands under `Unreleased`.
 
 ### Added
 
+- Added speed-responsive sinusoidal tail/body wag for the two Phase 2
+  prototype fish (#39). Wag cadence follows swim speed, and the live
+  `prefers-reduced-motion` preference measurably calms both wag and movement
+  without stopping the fish or affecting progress.
+
 - Added autonomous swimming for the two Phase 2 prototype fish (#38): pure
   Vitest-covered steering with reselected wander targets, speed/turn limits,
   soft wall avoidance, body-aware safe-volume bounds, hard clamping, and

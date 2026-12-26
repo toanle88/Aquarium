@@ -6,6 +6,8 @@ import {
   createFishSteeringState,
   getFishMovementBounds,
   updateFishSteering,
+  fishMotionSpeedScale,
+  fishWagAngle,
 } from '@/systems/index.ts';
 import type { Entity } from '@/core/index.ts';
 import type { FishMovementBounds, FishSteeringState } from '@/systems/index.ts';
@@ -29,7 +31,21 @@ interface FishMaterialSet {
 
 export interface FishMeshHandle {
   readonly object: THREE.Group;
+  readonly body: THREE.Mesh;
+  readonly tail: THREE.Mesh;
   release(): void;
+}
+
+/** Structural `matchMedia('(prefers-reduced-motion: reduce)')` surface. */
+export interface FishReducedMotionQueryLike {
+  readonly matches: boolean;
+  addEventListener(type: 'change', listener: (event: { matches: boolean }) => void): void;
+  removeEventListener(type: 'change', listener: (event: { matches: boolean }) => void): void;
+}
+
+export interface FishEntityOptions {
+  reducedMotionQuery?: FishReducedMotionQueryLike;
+  initialReducedMotion?: boolean;
 }
 
 export interface FishSpawnPosition {
@@ -133,6 +149,8 @@ export class FishMeshFactory {
     let released = false;
     return {
       object,
+      body,
+      tail,
       release: (): void => {
         if (released) {
           return;
@@ -176,6 +194,9 @@ export class FishEntity implements Entity {
   readonly #bounds: FishMovementBounds;
   readonly #steeringState: FishSteeringState;
   readonly #random: () => number;
+  readonly #reducedMotionQuery: FishReducedMotionQueryLike | undefined;
+  #reducedMotion: boolean;
+  #wagTimeSeconds = 0;
   readonly #heading = new THREE.Vector3();
   readonly #forward = new THREE.Vector3(1, 0, 0);
   readonly #targetQuaternion = new THREE.Quaternion();
@@ -185,6 +206,7 @@ export class FishEntity implements Entity {
     factory: FishMeshFactory = new FishMeshFactory(),
     spawnPosition: FishSpawnPosition = { x: 0, y: 2, z: 0 },
     random: () => number = Math.random,
+    options: FishEntityOptions = {},
   ) {
     this.definition = definition;
     this.#mesh = factory.create(definition);
@@ -196,6 +218,9 @@ export class FishEntity implements Entity {
       z: definition.swim.bodyExtent.z * definition.defaultSize,
     });
     this.#random = random;
+    this.#reducedMotion =
+      options.reducedMotionQuery?.matches ?? options.initialReducedMotion ?? false;
+    this.#reducedMotionQuery = options.reducedMotionQuery;
     this.#steeringState = createFishSteeringState(
       this.object.position.x,
       this.object.position.y,
@@ -203,10 +228,19 @@ export class FishEntity implements Entity {
       this.#bounds,
       this.#random,
     );
+    this.#reducedMotionQuery?.addEventListener('change', this.#handleReducedMotionChange);
   }
+
+  readonly #handleReducedMotionChange = (event: { matches: boolean }): void => {
+    this.#reducedMotion = event.matches;
+  };
 
   get isDisposed(): boolean {
     return this.#disposed;
+  }
+
+  get isReducedMotion(): boolean {
+    return this.#reducedMotion;
   }
 
   update(deltaSeconds: number): void {
@@ -214,13 +248,15 @@ export class FishEntity implements Entity {
       return;
     }
 
+    const step = clampDeltaSeconds(deltaSeconds);
     updateFishSteering(
       this.#steeringState,
-      deltaSeconds,
+      step,
       this.#bounds,
       this.definition.swim,
       undefined,
       this.#random,
+      fishMotionSpeedScale(this.#reducedMotion),
     );
     this.object.position.set(this.#steeringState.x, this.#steeringState.y, this.#steeringState.z);
 
@@ -241,6 +277,17 @@ export class FishEntity implements Entity {
         this.definition.swim.maxTurnRate * clampDeltaSeconds(deltaSeconds),
       );
     }
+
+    this.#wagTimeSeconds += step;
+    const speed = Math.sqrt(speedSquared);
+    const wag = fishWagAngle(
+      this.#wagTimeSeconds,
+      speed,
+      this.definition.swim.maxSpeed,
+      this.#reducedMotion,
+    );
+    this.#mesh.tail.rotation.y = wag;
+    this.#mesh.body.rotation.y = wag * 0.14;
   }
 
   dispose(): void {
@@ -248,13 +295,14 @@ export class FishEntity implements Entity {
       return;
     }
     this.#disposed = true;
+    this.#reducedMotionQuery?.removeEventListener('change', this.#handleReducedMotionChange);
     this.#mesh.release();
     this.object.parent?.remove(this.object);
   }
 }
 
 /** Build the two code-spawned prototype fish required by issue #37. */
-export function createPrototypeFish(): FishEntity[] {
+export function createPrototypeFish(reducedMotionQuery?: FishReducedMotionQueryLike): FishEntity[] {
   if (PROTOTYPE_FISH_DEFS.length !== 2) {
     throw new Error('The prototype tank requires exactly two fish definitions.');
   }
@@ -264,7 +312,10 @@ export function createPrototypeFish(): FishEntity[] {
     { x: 2, y: 3.5, z: -0.5 },
   ];
   return PROTOTYPE_FISH_DEFS.map(
-    (definition, index) => new FishEntity(definition, factory, spawnPositions[index]),
+    (definition, index) =>
+      new FishEntity(definition, factory, spawnPositions[index], Math.random, {
+        reducedMotionQuery,
+      }),
   );
 }
 
