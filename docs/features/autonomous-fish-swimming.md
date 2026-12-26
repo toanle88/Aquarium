@@ -63,7 +63,7 @@ Phase 2 issues).
   `src/systems/fish-steering.ts`, `src/systems/fish-steering.test.ts`, and
   exports; verify: targeted Vitest tests and typecheck; commit:
   `feat(steering): add pure bounded fish steering [P1-T1]`
-- [ ] `P1-T2` Apply steering and smooth facing in live fish entities —
+- [x] `P1-T2` Apply steering and smooth facing in live fish entities —
   deliverable: `src/entities/fish.ts`, `src/entities/fish.test.ts`,
   `src/entities/index.ts`, `src/main.ts`; verify: fish/steering tests plus
   typecheck; commit: `feat(fish): apply autonomous steering to prototypes [P1-T2]`

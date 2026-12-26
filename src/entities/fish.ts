@@ -1,7 +1,14 @@
 import * as THREE from 'three';
 
+import { clampDeltaSeconds } from '@/core/render-loop.ts';
 import { PROTOTYPE_FISH_DEFS } from '@/data/fish-catalog.ts';
+import {
+  createFishSteeringState,
+  getFishMovementBounds,
+  updateFishSteering,
+} from '@/systems/index.ts';
 import type { Entity } from '@/core/index.ts';
+import type { FishMovementBounds, FishSteeringState } from '@/systems/index.ts';
 import type { FishDef, FishMeshStyle } from '@/types/index.ts';
 
 interface FishGeometrySet {
@@ -23,6 +30,12 @@ interface FishMaterialSet {
 export interface FishMeshHandle {
   readonly object: THREE.Group;
   release(): void;
+}
+
+export interface FishSpawnPosition {
+  x: number;
+  y: number;
+  z: number;
 }
 
 function createGeometrySet(): FishGeometrySet {
@@ -160,20 +173,74 @@ export class FishEntity implements Entity {
   readonly definition: FishDef;
   #disposed = false;
   readonly #mesh: FishMeshHandle;
+  readonly #bounds: FishMovementBounds;
+  readonly #steeringState: FishSteeringState;
+  readonly #random: () => number;
+  readonly #heading = new THREE.Vector3();
+  readonly #forward = new THREE.Vector3(1, 0, 0);
+  readonly #targetQuaternion = new THREE.Quaternion();
 
-  constructor(definition: FishDef, factory: FishMeshFactory = new FishMeshFactory()) {
+  constructor(
+    definition: FishDef,
+    factory: FishMeshFactory = new FishMeshFactory(),
+    spawnPosition: FishSpawnPosition = { x: 0, y: 2, z: 0 },
+    random: () => number = Math.random,
+  ) {
     this.definition = definition;
     this.#mesh = factory.create(definition);
     this.object = this.#mesh.object;
+    this.object.position.set(spawnPosition.x, spawnPosition.y, spawnPosition.z);
+    this.#bounds = getFishMovementBounds({
+      x: definition.swim.bodyExtent.x * definition.defaultSize,
+      y: definition.swim.bodyExtent.y * definition.defaultSize,
+      z: definition.swim.bodyExtent.z * definition.defaultSize,
+    });
+    this.#random = random;
+    this.#steeringState = createFishSteeringState(
+      this.object.position.x,
+      this.object.position.y,
+      this.object.position.z,
+      this.#bounds,
+      this.#random,
+    );
   }
 
   get isDisposed(): boolean {
     return this.#disposed;
   }
 
-  /** Steering will apply movement in issue #38; this entity owns the mesh now. */
-  update(_deltaSeconds: number): void {
-    // Intentionally stationary until the steering system is added.
+  update(deltaSeconds: number): void {
+    if (this.#disposed) {
+      return;
+    }
+
+    updateFishSteering(
+      this.#steeringState,
+      deltaSeconds,
+      this.#bounds,
+      this.definition.swim,
+      undefined,
+      this.#random,
+    );
+    this.object.position.set(this.#steeringState.x, this.#steeringState.y, this.#steeringState.z);
+
+    const speedSquared =
+      this.#steeringState.velocityX * this.#steeringState.velocityX +
+      this.#steeringState.velocityY * this.#steeringState.velocityY +
+      this.#steeringState.velocityZ * this.#steeringState.velocityZ;
+    if (speedSquared > 0.000001) {
+      this.#heading.set(
+        this.#steeringState.velocityX,
+        this.#steeringState.velocityY,
+        this.#steeringState.velocityZ,
+      );
+      this.#heading.normalize();
+      this.#targetQuaternion.setFromUnitVectors(this.#forward, this.#heading);
+      this.object.quaternion.rotateTowards(
+        this.#targetQuaternion,
+        this.definition.swim.maxTurnRate * clampDeltaSeconds(deltaSeconds),
+      );
+    }
   }
 
   dispose(): void {
@@ -192,7 +259,13 @@ export function createPrototypeFish(): FishEntity[] {
     throw new Error('The prototype tank requires exactly two fish definitions.');
   }
   const factory = new FishMeshFactory();
-  return PROTOTYPE_FISH_DEFS.map((definition) => new FishEntity(definition, factory));
+  const spawnPositions: readonly FishSpawnPosition[] = [
+    { x: -2, y: 2.6, z: 0.5 },
+    { x: 2, y: 3.5, z: -0.5 },
+  ];
+  return PROTOTYPE_FISH_DEFS.map(
+    (definition, index) => new FishEntity(definition, factory, spawnPositions[index]),
+  );
 }
 
 export const PROTOTYPE_FISH_COUNT = 2;

@@ -60,8 +60,37 @@ describe('prototype fish catalog and entities', () => {
     const fish = createPrototypeFish();
     expect(fish).toHaveLength(PROTOTYPE_FISH_COUNT);
     expect(fish.map((entity) => entity.definition.id)).toEqual(['clownfish', 'neon-tetra']);
+    expect(fish[0].object.position.x).toBeLessThan(0);
+    expect(fish[1].object.position.x).toBeGreaterThan(0);
     for (const entity of fish) {
       entity.dispose();
     }
+  });
+
+  it('moves inside body-aware bounds and smoothly turns toward velocity', () => {
+    const fish = new FishEntity(FISH_DEFS[0], new FishMeshFactory(), { x: 0, y: 2, z: 0 }, () => 0.99);
+    const start = fish.object.position.clone();
+
+    fish.update(0.05);
+
+    expect(fish.object.position.distanceTo(start)).toBeGreaterThan(0);
+    expect(fish.object.position.x).toBeGreaterThanOrEqual(-2.95);
+    expect(fish.object.position.x).toBeLessThanOrEqual(2.95);
+    expect(fish.object.position.y).toBeGreaterThanOrEqual(1.32);
+    expect(fish.object.position.y).toBeLessThanOrEqual(4.68);
+    expect(fish.object.position.z).toBeGreaterThanOrEqual(-1.8);
+    expect(fish.object.position.z).toBeLessThanOrEqual(1.8);
+    expect(fish.object.quaternion.angleTo(new THREE.Quaternion())).toBeGreaterThan(0);
+    fish.dispose();
+  });
+
+  it('does not update after disposal', () => {
+    const fish = new FishEntity(FISH_DEFS[0]);
+    const position = fish.object.position.clone();
+    fish.dispose();
+
+    fish.update(0.05);
+
+    expect(fish.object.position).toEqual(position);
   });
 });
