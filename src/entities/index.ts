@@ -3,3 +3,4 @@
 // see docs/ARCHITECTURE.md (entities never import ui/).
 export { FishEntity, FishMeshFactory, PROTOTYPE_FISH_COUNT, createPrototypeFish } from './fish.ts';
 export type { FishEntityOptions, FishMeshHandle, FishReducedMotionQueryLike } from './fish.ts';
+export { FoodPelletPool } from './food-pellets.ts';
