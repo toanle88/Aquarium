@@ -1,7 +1,7 @@
 ---
 status: current
 last_verified: 2026-12-26
-verified_at_commit: f8b5265
+verified_at_commit: 28f1c6f
 source_files:
   - src/main.ts
   - src/core/constants.ts
@@ -9,6 +9,8 @@ source_files:
   - src/core/entity.ts
   - src/core/webgl.ts
   - src/world/tank-scene.ts
+  - src/world/atmosphere.ts
+  - src/world/atmosphere.test.ts
   - src/types/save.ts
   - src/state/save-data.ts
   - src/types/catalog.ts
@@ -46,7 +48,7 @@ game). The render loop + `Entity` lifecycle (#7,
 (`render-loop.ts`, `entity.ts`, `webgl.ts`). The tank scene (#20,
 [`docs/specs/tank-scene.md`](./specs/tank-scene.md)) fills `world/`
 (glass box, plinth, water surface, sand, backdrops, starting camera,
-day lights); the Phase 0 demo entity was removed once it landed, and
+day lights, pooled bubbles, and sand caustics); the Phase 0 demo entity was removed once it landed, and
 real fish/decor entities arrive in Phases 2/4 against the same
 contract. `systems/` remains a placeholder until Phase 2.
 

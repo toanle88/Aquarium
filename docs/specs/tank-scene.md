@@ -1,7 +1,7 @@
 ---
 status: current
 last_verified: 2026-12-26
-verified_at_commit: 145246a
+verified_at_commit: 28f1c6f
 source_files:
   - src/world/tank-scene.ts
   - src/world/lighting.ts
@@ -9,6 +9,8 @@ source_files:
   - src/world/camera.test.ts
   - src/world/gestures.ts
   - src/world/gestures.test.ts
+  - src/world/atmosphere.ts
+  - src/world/atmosphere.test.ts
   - src/world/index.ts
   - src/main.ts
   - src/core/constants.ts
@@ -16,10 +18,10 @@ source_files:
 
 # Tank Scene
 
-Present truth for the static tank environment (issues #20/#21/#23, Phase 1). The
+Present truth for the Phase 1 tank environment (issues #20/#21/#23/#24). The
 executable forms are `TankScene` in `src/world/tank-scene.ts`, the
-lighting rig in `src/world/lighting.ts`, and gesture arbitration in
-`src/world/gestures.ts`; `src/main.ts`
+lighting rig in `src/world/lighting.ts`, gesture arbitration in
+`src/world/gestures.ts`, and atmosphere in `src/world/atmosphere.ts`; `src/main.ts`
 is only the composition root (renderer, loop, resize, visibility) and
 adds the scene/camera the world layer builds. Sized from the shared
 constants in `src/core/constants.ts` — never magic numbers per file.
@@ -154,15 +156,36 @@ backdrop edge can appear at any camera azimuth:
   shadows (radial-gradient sprites); revisit only with measured 60 FPS
   evidence on a mid-range iPad.
 
+## Atmosphere: bubbles and sand caustics (#24)
+
+- **Bubbles:** `TankAtmosphere` owns a fixed pool of 24 low-poly bubble meshes
+  using one shared geometry and material. Each bubble rises within the safe
+  water bounds and wraps to a deterministic lower position at the surface;
+  `update(dt)` only mutates existing bubble state and mesh positions, with no
+  per-frame mesh or array allocations.
+- **Caustics:** a 128 × 128 procedural `DataTexture` drives one transparent,
+  additive plane at `y = TANK_FLOOR_Y + 0.006`, exactly the tank floor footprint.
+  Only this plane receives the moving pattern; the glass, water gradient,
+  water surface, backdrop, and plinth are not modified by the effect. Texture
+  offsets advance in the render loop without allocating vectors or textures.
+- **Reduced motion:** `prefers-reduced-motion: reduce` hides the bubbles and
+  freezes the caustics at their current frame. A live media-query change
+  toggles the existing pool/texture behavior without rebuilding the entity.
+  When no query is supplied, normal motion is the default.
+- **Lifecycle:** `TankScene` delegates its `update(dt)` to the atmosphere and
+  disposes it before scene traversal. `TankAtmosphere.dispose()` is idempotent,
+  removes the media-query listener, releases shared GPU resources, removes its
+  group, and makes later updates no-ops.
+
 ## Lifecycle
 
-`TankScene` implements `Entity`: `update()` is a deliberate no-op (the
-tank animates only when bubbles/caustics land in #24), and `dispose()`
+`TankScene` implements `Entity`: `update(dt)` delegates pooled atmosphere
+animation (#24), and `dispose()`
 is idempotent — it disposes every geometry/material/texture under the
 scene via `disposeObject3D` **while still attached** (detaching first
 would skip the traversal), then removes the group, lights, and room
 backdrop. Registered on the render loop in `main.ts`, so `pagehide`
 teardown releases everything.
 
-Not yet true (later issues): fish/decor inside the tank (#24+ / Phases
+Not yet true (later issues): fish/decor inside the tank (Phases
 2/4), save-state load of tank contents (Phase 3), HUD (Phase 3).
