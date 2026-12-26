@@ -58,7 +58,8 @@ PR and bump `last_verified` + `verified_at_commit`. One doc per *domain*
 | [`standards/README.md`](./standards/README.md) | draft | — | Per-technology coding standards index (TypeScript, Three.js, DOM UI, Web Audio, toolchain) |
 | [`ARCHITECTURE.md`](./ARCHITECTURE.md) | current | 2026-12-25 | Folder map (current vs. planned), dependency rules, layering, save schema summary (Phase 0 issue #5) |
 | [`specs/save-data.md`](./specs/save-data.md) | current | 2026-12-25 | Save-data contract: versions, migrations, corrupt fallback, validation, IDs (Phase 0 issue #6) |
-| [`specs/render-loop.md`](./specs/render-loop.md) | current | 2026-12-25 | Render loop (clamped dt, resize/pixel-ratio cap, visibility pause), Entity lifecycle, WebGL2 fallback + support matrix (Phase 0 issue #7) |
+| [`specs/render-loop.md`](./specs/render-loop.md) | current | 2026-12-26 | Render loop (clamped dt, resize/pixel-ratio cap, visibility pause), Entity lifecycle, WebGL2 fallback + support matrix (Phase 0 issue #7) |
+| [`specs/tank-scene.md`](./specs/tank-scene.md) | current | 2026-12-26 | Tank scene: glass box/plinth, water surface, procedural sand, room + water-gradient backdrops, starting camera/lights (Phase 1 issue #20) |
 | [`specs/concept-decisions.md`](./specs/concept-decisions.md) | current | 2026-12-25 | Phase 0 concept decisions: English icon-first UI, Coins+Pearls/no-IAP, concept features deferred to Phase 6, GitHub Pages deploy (issue #9) |
 | [`standards/threejs.md`](./standards/threejs.md) | current | 2026-12-25 | Asset pipeline (`LoadingManager` failure fallback), size budgets, naming/compression for `.glb`/textures/audio (issue #9) |
 | [`standards/dom-ui.md`](./standards/dom-ui.md) | current | 2026-12-25 | Accessibility/privacy for DOM UI: `aria-label`s, ≥48px targets, reduced motion, no trackers/external fonts (issue #9) |

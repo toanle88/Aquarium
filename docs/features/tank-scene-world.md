@@ -67,7 +67,7 @@ docs sweep beyond this slice (#26), fish/decor/HUD/save wiring.
   `src/main.ts`, `src/entities/index.ts`, delete `src/entities/demo-entity.ts`
   and `src/entities/demo-entity.test.ts`; verify: `pnpm lint && pnpm typecheck && pnpm test`;
   commit: `feat(world): wire tank scene into main and remove demo entity [P1-T3]`
-- [ ] `P1-T4` Docs/spec for tank scene — deliverable: `docs/specs/tank-scene.md`,
+- [x] `P1-T4` Docs/spec for tank scene — deliverable: `docs/specs/tank-scene.md`,
   `docs/specs/render-loop.md`, `docs/ARCHITECTURE.md`, `docs/README.md`,
   `ROADMAP.md`, `CHANGELOG.md`; verify: `pnpm format` + link/frontmatter check;
   commit: `docs(specs): document tank scene present truth [P1-T4]`
