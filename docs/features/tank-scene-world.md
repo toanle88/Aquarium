@@ -63,7 +63,7 @@ docs sweep beyond this slice (#26), fish/decor/HUD/save wiring.
   `src/world/tank-scene.ts`, `src/world/index.ts`, `src/world/tank-scene.test.ts`;
   verify: `pnpm vitest run src/world/tank-scene.test.ts` + typecheck;
   commit: `feat(world): add glass tank scene with sand and backdrops [P1-T2]`
-- [ ] `P1-T3` Wire `main.ts` to world, remove DemoEntity — deliverable:
+- [x] `P1-T3` Wire `main.ts` to world, remove DemoEntity — deliverable:
   `src/main.ts`, `src/entities/index.ts`, delete `src/entities/demo-entity.ts`
   and `src/entities/demo-entity.test.ts`; verify: `pnpm lint && pnpm typecheck && pnpm test`;
   commit: `feat(world): wire tank scene into main and remove demo entity [P1-T3]`

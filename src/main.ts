@@ -6,10 +6,8 @@ import {
   applyResize,
   isWebGL2Available,
 } from './core/index.ts';
-import { DemoEntity } from './entities/index.ts';
+import { TankScene } from './world/index.ts';
 import './style.css';
-
-const CLEAR_COLOR = 0xd8f0f6;
 
 /** Calm, kid/parent-friendly message instead of a crash (issue #7). */
 function showWebGLFallback(canvas: HTMLCanvasElement): void {
@@ -40,28 +38,17 @@ function init(): void {
     return;
   }
 
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(CLEAR_COLOR);
-
-  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
-  camera.position.set(0, 1.5, 5);
-  camera.lookAt(0, 1.5, 0);
-
-  scene.add(new THREE.AmbientLight(0xffffff, 1.2));
-  const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
-  keyLight.position.set(2, 4, 3);
-  scene.add(keyLight);
-
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const demoEntity = new DemoEntity({ spinScale: reducedMotion ? 0 : 1 });
-  scene.add(demoEntity.object);
+  // Scene, camera, and lights are built in world/ (#20); main.ts is only
+  // the composition root wiring renderer + loop + resize + visibility.
+  const tank = new TankScene();
+  const { scene, camera } = tank;
 
   const loop = new RenderLoop({
     onFrame: () => {
       renderer.render(scene, camera);
     },
   });
-  loop.addEntity(demoEntity);
+  loop.addEntity(tank);
   loop.attachVisibility(document);
 
   function handleResize(): void {
@@ -79,7 +66,7 @@ function init(): void {
 
   function handlePageHide(): void {
     window.removeEventListener('resize', handleResize);
-    // Disposes the demo entity (GPU resources) and detaches the
+    // Disposes the tank scene (GPU resources) and detaches the
     // visibility listener; nothing leaks on unmount.
     loop.dispose();
     renderer.dispose();
