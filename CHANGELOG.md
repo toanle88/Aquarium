@@ -9,6 +9,13 @@ release is tagged; until then everything lands under `Unreleased`.
 
 ### Added
 
+- Lighting rig in `src/world/lighting.ts` (`TankLightingRig`, spec in
+  [`docs/specs/tank-scene.md`](./docs/specs/tank-scene.md)): warm
+  top-down day key + ambient fill (the #20 look), exposed as
+  `TankScene.lighting` with day/night presets via `setMode` so Phase 3's
+  Night Lamp toggle needs no rewiring. Shadow policy decided up front:
+  no shadow maps (iPad cost); blob shadows preferred if grounding is
+  needed later. (#21)
 - Tank scene in `src/world/` (`src/world/tank-scene.ts`, spec in
   [`docs/specs/tank-scene.md`](./docs/specs/tank-scene.md)): translucent
   glass box on a plinth, water surface at `y = TANK_HEIGHT`, procedural

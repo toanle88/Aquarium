@@ -5,15 +5,17 @@
 // lives here so `main.ts` only wires renderer + loop + world together.
 //
 // Out of scope here (later Phase 1 sub-issues): constrained kid-proof
-// camera/framing (#22), the dimmable night lighting rig (#21), bubbles
-// and caustics (#24). The camera below is a plain outside-the-glass
-// starting view; `OrbitControls` constraints arrive with #22.
+// camera/framing (#22), bubbles and caustics (#24). The camera below is
+// a plain outside-the-glass starting view; `OrbitControls` constraints
+// arrive with #22. Lighting is the dimmable rig from #21 (`lighting.ts`):
+// Phase 3's Night Lamp toggle calls `TankScene.lighting.setMode(...)`.
 
 import * as THREE from 'three';
 
 import { disposeObject3D } from '../core/entity.ts';
 import type { Entity } from '../core/entity.ts';
 import { TANK_DEPTH, TANK_HEIGHT, TANK_FLOOR_Y, TANK_WIDTH } from '../core/constants.ts';
+import { TankLightingRig } from './lighting.ts';
 
 /** Warm room colours for the outside backdrop (top → bottom). */
 const ROOM_TOP = new THREE.Color(0xfff1d6);
@@ -124,8 +126,10 @@ export class TankScene implements Entity {
   readonly camera: THREE.PerspectiveCamera;
   /** Tank group (glass, plinth, sand, water) added to `scene`. */
   readonly object = new THREE.Group();
-  /** Lights group added to `scene`; #21 extends this into the day/night rig. */
-  readonly lights = new THREE.Group();
+  /** Dimmable day/night lighting rig (#21); Phase 3 drives `setMode`. */
+  readonly lighting: TankLightingRig;
+  /** The rig's group, added to `scene` (kept for #20 callers/tests). */
+  readonly lights: THREE.Group;
   readonly parts: TankSceneParts;
   #disposed = false;
 
@@ -138,14 +142,11 @@ export class TankScene implements Entity {
     this.camera.position.set(0, TANK_HEIGHT / 2 + 0.4, TANK_DEPTH / 2 + 8);
     this.camera.lookAt(0, TANK_HEIGHT / 2, 0);
 
-    // --- Day lights (moved from main.ts; dimming rig is #21) ---
-    // No shadows: shadow maps are costly on iPad; the #21 policy decides
-    // blob shadows vs none. Warm top-down key + soft ambient fill.
-    const ambient = new THREE.AmbientLight(0xfff2df, 1.1);
-    const key = new THREE.DirectionalLight(0xffe9c4, 1.6);
-    key.position.set(2, TANK_HEIGHT + 4, 3);
-    this.lights.add(ambient, key);
-    this.lights.name = 'tank-lights';
+    // --- Lighting rig (#21): warm top-down day key + ambient fill,
+    // exposed as `lighting` so Phase 3 can dim to Night Lamp via
+    // `setMode` without rewiring. No shadow maps (policy in lighting.ts).
+    this.lighting = new TankLightingRig();
+    this.lights = this.lighting.group;
     this.scene.add(this.lights);
 
     // --- Room backdrop: enclosing warm sphere, BackSide only ---

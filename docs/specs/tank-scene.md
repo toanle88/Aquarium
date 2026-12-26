@@ -1,9 +1,10 @@
 ---
 status: current
 last_verified: 2026-12-26
-verified_at_commit: f8b5265
+verified_at_commit: 3fc6fbd
 source_files:
   - src/world/tank-scene.ts
+  - src/world/lighting.ts
   - src/world/index.ts
   - src/main.ts
   - src/core/constants.ts
@@ -11,8 +12,9 @@ source_files:
 
 # Tank Scene
 
-Present truth for the static tank environment (issue #20, Phase 1). The
-executable form is `TankScene` in `src/world/tank-scene.ts`; `src/main.ts`
+Present truth for the static tank environment (issues #20/#21, Phase 1). The
+executable forms are `TankScene` in `src/world/tank-scene.ts` and the
+lighting rig in `src/world/lighting.ts`; `src/main.ts`
 is only the composition root (renderer, loop, resize, visibility) and
 adds the scene/camera the world layer builds. Sized from the shared
 constants in `src/core/constants.ts` — never magic numbers per file.
@@ -44,16 +46,33 @@ backdrop edge can appear at any camera azimuth:
   deep at the floor). Front faces are culled, so looking through the
   glass shows the far inner walls.
 
-## Camera & lights (starting point, refined by #21/#22)
+## Camera (starting point, refined by #22)
 
 - Camera: plain front starting view at
   `(0, TANK_HEIGHT / 2 + 0.4, TANK_DEPTH / 2 + 8)` looking at the tank
   centre — safely outside the glass. Constrained `OrbitControls`,
   framing fit rules, and HUD margins are issue #22.
-- Lights: warm ambient + top-down directional key, exposed as
-  `TankScene.lights` so the Phase 3 night rig (#21) can dim them without
-  rewiring. **No shadows** (castShadow off) — shadow maps are costly on
-  iPad; #21 records the final policy.
+
+## Lighting rig & shadow policy (#21)
+
+- **Rig:** `TankLightingRig` in `src/world/lighting.ts` — warm ambient
+  fill plus a warm top-down directional key at `(2, TANK_HEIGHT + 4, 3)`
+  aimed at the tank centre `(0, TANK_FLOOR_Y, 0)`. Exposed two ways,
+  both in the scene graph: `TankScene.lighting` (the rig, with
+  `ambient`/`key`/`mode`/`setMode`) and `TankScene.lights` (the rig's
+  group, kept for #20 callers). Day preset values are the #20 look
+  (ambient `0xfff2df` @ 1.1, key `0xffe9c4` @ 1.6).
+- **Night dimming (for Phase 3):** `setMode('night')` applies the dim
+  cool preset (ambient `0x8fa8d8` @ 0.35, key `0xaac4ff` @ 0.45) so the
+  Phase 3 "Night Lamp" toggle needs no rewiring; `setMode('day')`
+  restores. The toggle UI itself is Phase 3, not this rig.
+- **Shadow policy: no shadow maps.** Every light ships with
+  `castShadow = false`, and `applyPreset` re-asserts it even for custom
+  presets — shadow maps cost a second render pass plus memory, against
+  the 60 FPS mid-range-iPad target, and the flat friendly look does not
+  need them. If fish/decor later need grounding, prefer cheap blob
+  shadows (radial-gradient sprites); revisit only with measured 60 FPS
+  evidence on a mid-range iPad.
 
 ## Lifecycle
 
