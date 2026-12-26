@@ -60,7 +60,7 @@ sleeping/night presentation, HUD, persistence, audio, and playtest verification
   `src/data/fish-catalog.ts`, `src/entities/fish.ts`, related tests and
   exports; verify: targeted Vitest tests plus typecheck; commit:
   `feat(fish): add catalog-backed procedural fish entities [P1-T1]`
-- [ ] `P1-T2` Spawn exactly two prototypes and register them with tank teardown
+- [x] `P1-T2` Spawn exactly two prototypes and register them with tank teardown
   — deliverable: `src/main.ts`, `src/world/tank-scene.ts`, related tests;
   verify: targeted tests plus manual source/diff inspection; commit:
   `feat(fish): wire two prototype fish into the tank [P1-T2]`
