@@ -74,6 +74,7 @@ persistence, currency, Tap the Glass, and the Phase 2 playtest record.
 - [x] `P2-T1` Build pooled pellet and heart/star entities — deliverable: `src/entities/food-pellets.ts`, `src/entities/index.ts`; verify: typecheck, targeted pure tests, and lifecycle inspection; commit: `feat(entities): add pooled feeding particles and pellets [P2-T1]`
 - [x] `P2-T2` Integrate claimed food with fish steering and wake/feed reset APIs — deliverable: `src/entities/fish.ts`, `src/entities/fish.test.ts`, `src/systems/fish-steering.ts`, `src/systems/fish-steering.test.ts`, `src/systems/index.ts`; verify: targeted tests, typecheck, and no-allocation code review; commit: `feat(fish): make prototype fish seek and eat pellets [P2-T2]`
 - [x] `P2-T3` Verify pool caps and lifecycle — deliverable: `src/entities/food-pellets.test.ts`; verify: targeted Vitest test and typecheck; commit: `test(entities): cover feeding pool caps [P2-T3]`
+- [x] `P2-T4` Run and record the five phase gates — deliverable: this plan; verify: `pnpm format`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, and diff review; commit: `docs(features): record phase two feeding gates [P2-T4]`
 
 ### Phase 3: Tap wiring and documented contract — interior raycast, composition root, and Phase 2 records
 
@@ -108,9 +109,19 @@ persistence, currency, Tap the Glass, and the Phase 2 playtest record.
 | 4. Security Review | PASS | No dependencies, network calls, DOM sinks, persistence, deserialization, secrets, trackers, external assets, or monetization were added. Inputs are numeric gameplay values; frame time is clamped through `clampDeltaSeconds`; state is bounded by explicit pure rules. No issues found. |
 | 5. Code Review | PASS | Phase diff `6a2f559..50e22f0` is atomic by task (`3bd4942`, `50e22f0`), keeps the hot feeding loop scalar and array-allocation-free, resets claimed IDs on release, and leaves existing fish/render behavior untouched. No blocking correctness, lifecycle, compatibility, or performance issues found. |
 
+### Cycle 2 — Phase 2 (`00878bf..2e1846a`)
+
+| Gate | Status | Evidence / Findings |
+| --- | --- | --- |
+| 1. Requirement Check | PASS | Phase 2 delivers fixed-cap runtime pellet and celebration pools in `src/entities/food-pellets.ts`, exclusive claim/eat integration through `FoodPelletPool.update()`, public fish wake/feed-reset APIs in `src/entities/fish.ts`, and external-target steering in `src/systems/fish-steering.ts`. `food-pellets.test.ts`, `fish-feeding.test.ts`, `fish-steering.test.ts`, and `fish.test.ts` cover caps, lifecycle, claims, seeking, waking, and positive feed reset. Tap raycasting and composition wiring remain assigned to Phase 3; no unrequested UI/persistence/audio work was added. |
+| 2. Test Quality Check | PASS | `pnpm test` exited 0: 15 test files and 156 tests passed, with no skipped tests. New assertions cover pool exhaustion/idempotent disposal, external target steering without replacing wander state, fish wake/seek/feed reset, plus the existing pure claim/expiry cases. Rendering itself remains untested per repo standards. |
+| 3. Standard Quality Check | PASS | `pnpm format`, `pnpm lint`, `pnpm typecheck`, and `pnpm build` all exited 0. The build has the existing Vite >500 kB chunk warning; pnpm reports the existing Node v22.22.1 vs manifest Node >=24 warning. No formatting, type, plan, or dependency drift was found. |
+| 4. Security Review | PASS | No dependencies, network calls, DOM sinks, persistence, deserialization, secrets, trackers, external assets, or monetization were added. The pool has fixed caps, clamps spawn coordinates to the safe volume, clamps frame time, and disposes its owned GPU resources idempotently. No issues found. |
+| 5. Code Review | PASS | Phase diff `00878bf..2e1846a` is atomic by task (`4009970`, `f624a07`, `2e1846a`). Pool arrays and Three.js resources are constructed once; update paths mutate existing scalar state/meshes and use no per-frame collection allocations. Claimed pellets are cleared on expiry/eat and fish targets are cleared on disposal. No blocking correctness, lifecycle, compatibility, or performance issues found. |
+
 ## Completion
 
 - Status: in progress
-- Key commits: plan `6a2f559`, pure rules `3bd4942`, phase record `50e22f0`; gate-record commit pending
+- Key commits: plan `6a2f559`, pure rules `3bd4942`, phase 1 gates `00878bf`, pools `4009970`, fish integration `f624a07`, pool tests `2e1846a`; phase 2 gate-record commit pending
 - Domain spec(s): [`docs/specs/fish-behavior.md`](../specs/fish-behavior.md), [`docs/specs/render-loop.md`](../specs/render-loop.md)
 - Follow-ups: Phase 2/3 issue #41 hunger cue and #42 sleeping presentation remain separate unless their APIs are required for feeding integration.
