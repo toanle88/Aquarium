@@ -108,15 +108,15 @@ changes need user confirmation.
 
 | Gate | Status | Evidence / Findings |
 | --- | --- | --- |
-| 1. Requirement Check | PASS | `4a1d75e..28f1c6f` satisfies REQ-1 via fixed 24-mesh pool, deterministic safe-volume state and allocation-free `update`; REQ-2 via the floor-only caustics plane at `TANK_FLOOR_Y + 0.006`; REQ-3 via live reduced-motion query, hidden bubbles, and frozen texture offsets; REQ-4 via `TankScene` delegation and shared query in `main.ts`; REQ-5 via idempotent disposal/listener removal and resource cleanup; REQ-6 via `src/world/atmosphere.test.ts` (5 focused tests) plus full suite; REQ-7 via tank-scene/render-loop specs, docs index, architecture, roadmap, and changelog. No dependency, asset, UI, economy, or fish scope creep. |
+| 1. Requirement Check | PASS | `4a1d75e..40f55c4` satisfies REQ-1 via fixed 24-mesh pool, deterministic safe-volume state and allocation-free `update`; REQ-2 via the floor-only caustics plane at `TANK_FLOOR_Y + 0.006`; REQ-3 via live reduced-motion query, hidden bubbles, and frozen texture offsets; REQ-4 via `TankScene` delegation and shared query in `main.ts`; REQ-5 via idempotent disposal/listener removal and resource cleanup; REQ-6 via `src/world/atmosphere.test.ts` (5 focused tests) plus full suite; REQ-7 via tank-scene/render-loop specs, docs index, architecture, roadmap, and changelog. No dependency, asset, UI, economy, or fish scope creep. |
 | 2. Test Quality Check | PASS | `pnpm test` exited 0: 10 test files, 130 tests passed, none skipped. New tests cover deterministic pool bounds, invalid counts, wrapping boundary, invalid delta, reduced-motion freeze/resume, and listener disposal. Tests use pure helpers/fake media query and do not render Three.js. |
-| 3. Standard Quality Check | PASS | `pnpm format`, `pnpm lint`, `pnpm typecheck`, `pnpm build`, and `git diff --check 4a1d75e..28f1c6f` all exited 0. Existing warnings only: Node v22.22.1 is below the repository's pinned >=24 engine, and Vite reports the existing >500 kB bundle warning. |
+| 3. Standard Quality Check | PASS | `pnpm format`, `pnpm lint`, `pnpm typecheck`, `pnpm build`, and `git diff --check 4a1d75e..40f55c4` all exited 0. Existing warnings only: Node v22.22.1 is below the repository's pinned >=24 engine, and Vite reports the existing >500 kB bundle warning. |
 | 4. Security Review | PASS | No injection, network, storage, tracker, external asset/font/CDN, secret, purchase, or dependency changes. Procedural texture and deterministic local state stay in client memory; reduced-motion listeners are removed on disposal. No issues found. |
 | 5. Code Review | PASS | Fixed pool/shared resources, no per-frame allocations, reduced-motion lifecycle, scene-only caustics placement, and idempotent disposal reviewed in `src/world/atmosphere.ts` and `src/world/tank-scene.ts`. Stale lifecycle comment was corrected in `28f1c6f`; no blocking correctness or maintainability issues remain. |
 
 ## Completion
 
 - Status: done
-- Key commits: P1-T1 `f65e40d`, P1-T2 `c182896`, P1-T3 implementation in `c182896`, P1-T4 `703eb5a`, P1-T5 `fd5076e`, P1-R1 `28f1c6f`
+- Key commits: P1-T1 `f65e40d`, P1-T2 `c182896`, P1-T3 implementation in `c182896`, P1-T4 `703eb5a`, P1-T5 `fd5076e`, P1-R1 `28f1c6f`, completion report `40f55c4`
 - Domain spec(s): [`docs/specs/tank-scene.md`](../specs/tank-scene.md)
 - Follow-ups: #25 real-device/iPad verification remains separate.
