@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 feature: autonomous-fish-swimming
 roadmap_ref: Phase 2, GitHub #38 (parent #36; depends on #37)
 last_verified: 2026-12-26
@@ -118,7 +118,7 @@ Phase 2 issues).
 ## Completion
 
 - Status: done
-- Key commits: `e4ebe59` (plan), `d9a3e4f` (P1-T1), `9779348` (P1-T2), `8ae6204` (P1-T3), `2aa6ce2` (P1-R1)
+- Key commits: `e4ebe59` (plan), `d9a3e4f` (P1-T1), `9779348` (P1-T2), `8ae6204` (P1-T3), `2bc3a23` (baseline correction), `2aa6ce2` (P1-R1), `05280c8` (gate report)
 - Domain spec(s): [`docs/specs/fish-behavior.md`](../specs/fish-behavior.md)
 - Follow-ups: sinusoidal wag, feeding, hunger, and sleeping remain separate
   Phase 2 issues.
