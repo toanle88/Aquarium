@@ -101,11 +101,13 @@ calm rather than broken.
 ## Wiring (Phase 1+)
 
 The composition root in `src/main.ts` creates the `TankScene`, constructs its
-camera/gesture wiring, and registers the scene on this loop. The scene's
-`update(dt)` delegates the pooled bubbles/caustics atmosphere (#24); on
-`pagehide`, the loop disposes the scene and its world-owned GPU resources.
-Camera controls (#22) are updated by their own rig, while real
-fish/decorations (Phases 2/4) follow the same entity/lifecycle pattern.
+camera/gesture wiring, creates the two code-spawned prototype fish (#37), and
+registers fish before the scene on this loop. The scene's `update(dt)`
+delegates the pooled bubbles/caustics atmosphere (#24); on `pagehide`, the
+loop disposes fish handles before the scene's remaining world-owned GPU
+resources. Camera controls (#22) are updated by their own rig. Fish steering
+and other behavior systems extend these registered fish in the remaining
+Phase 2 issues.
 Frequent spawns (particles, pellets) must be pooled per the performance
 rules in `docs/ARCHITECTURE.md` — pooling itself arrives with those
 systems.

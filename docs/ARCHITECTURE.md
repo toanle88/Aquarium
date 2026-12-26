@@ -47,8 +47,8 @@ e.g. [`typescript.md`](./standards/typescript.md)).
 the loop, resize, and visibility handling) and `style.css` exist, plus
 the folder structure, tank constants, and core types from #4: every
 folder below now exists, with `core/constants.ts`, `types/`
-(`SaveData`, `FishDef`, `DecorDef`), and empty typed catalogs in
-`data/` carrying real content, while `systems/` and `ui/` are
+(`SaveData`, `FishDef`, `DecorDef`), and typed catalogs in
+`data/` carrying fish content, while `systems/` and `ui/` are
 compiling placeholders only, while `state/` carries the implemented
 save-data contract core (#6, pure logic; Phase 3 wires it into the
 game). The render loop + `Entity` lifecycle (#7,
@@ -58,9 +58,10 @@ game). The render loop + `Entity` lifecycle (#7,
 implemented `tank-scene.ts`, `lighting.ts`, `camera.ts`, `gestures.ts`, and
 `atmosphere.ts` modules (glass box, plinth, water surface, sand, backdrops,
 constrained camera, day/night-ready lights, pooled bubbles, and sand
-caustics). The Phase 0 demo entity was removed once the tank scene landed;
-real fish/decor entities arrive in Phases 2/4 against the same contract.
-`systems/` remains a placeholder until Phase 2.
+caustics). The Phase 0 demo entity was removed once the tank scene landed.
+Catalog-backed procedural fish entities now live in `entities/` (#37) against
+the same contract; steering and additional fish behavior arrive in the
+remaining Phase 2 issues. `systems/` remains a placeholder until #38.
 
 ## Folder map
 
@@ -73,9 +74,9 @@ src/
                              SAFE_MARGIN; `render-loop.ts`, `entity.ts`,
                              `webgl.ts` from #7 — see
                              specs/render-loop.md).
-  entities/      Live runtime objects (fish, decorations, food).
-                             Placeholder until Phases 2/4 (demo removed
-                             in #20; lifecycle contract in core/).
+  entities/      Live runtime objects (prototype fish now implemented in
+                             `fish.ts`; decorations and food arrive in
+                             Phases 4/2; lifecycle contract in core/).
   systems/       Behaviour rules over entities (steering,
                              economy, collision, feeding). Placeholder.
   world/         The tank itself: glass box, plinth, water surface,
@@ -84,8 +85,8 @@ src/
                              with day/night presets in `lighting.ts`,
                              #21); bubbles/caustics arrive in #24.
   data/          Static catalogs: FishDef, DecorDef, prices,
-                             unlocks, fun facts. Data only, no behaviour.
-                             Empty typed catalogs until Phases 2/4/5.
+                             unlocks, fun facts. Data only, no behaviour;
+                             fish entries now live in `fish-catalog.ts`.
   state/         Save store + persistence + migrations. Emits
                              events; never renders. Contract core in
                              `save-data.ts` (#6); store wiring is Phase 3.

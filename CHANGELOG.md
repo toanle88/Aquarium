@@ -12,6 +12,12 @@ release is tagged; until then everything lands under `Unreleased`.
 
 ### Added
 
+- Added the Phase 2 fish foundation (#37): stable Clownfish and Neon Tetra
+  catalog entries, two procedural rounded prototype fish with expressive eyes,
+  catalog-backed `FishEntity` lifecycle/resource ownership, and code-spawned
+  render-loop wiring. Steering and interaction behaviors remain in the linked
+  Phase 2 sub-issues.
+
 - Completed the Phase 1 tank-scene documentation sweep (#26): the living
   spec/index, implemented `world/` architecture map, render-loop wiring note,
   and roadmap completion state now describe the current tank-scene modules.

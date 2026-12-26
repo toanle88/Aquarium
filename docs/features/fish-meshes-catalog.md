@@ -64,7 +64,7 @@ sleeping/night presentation, HUD, persistence, audio, and playtest verification
   — deliverable: `src/main.ts`, `src/world/tank-scene.ts`, related tests;
   verify: targeted tests plus manual source/diff inspection; commit:
   `feat(fish): wire two prototype fish into the tank [P1-T2]`
-- [ ] `P1-T3` Record the implemented fish contract and roadmap/documentation
+- [x] `P1-T3` Record the implemented fish contract and roadmap/documentation
   state — deliverable: `docs/specs/fish-behavior.md`, `docs/README.md`,
   `docs/ARCHITECTURE.md`, `docs/specs/render-loop.md`, `CHANGELOG.md`,
   `ROADMAP.md`, and this plan; verify: link/frontmatter/diff checks; commit:
@@ -78,7 +78,7 @@ sleeping/night presentation, HUD, persistence, audio, and playtest verification
 
 ## Spec updates
 
-- [ ] `docs/specs/fish-behavior.md` created/updated for the implemented mesh,
+- [x] `docs/specs/fish-behavior.md` created/updated for the implemented mesh,
   catalog, instance-count, and lifecycle behavior; metadata bumped.
 
 ## Quality gates
@@ -95,5 +95,5 @@ sleeping/night presentation, HUD, persistence, audio, and playtest verification
 
 - Status: in progress
 - Key commits: pending
-- Domain spec(s): `docs/specs/fish-behavior.md` (pending)
+- Domain spec(s): `docs/specs/fish-behavior.md`
 - Follow-ups: steering and other Phase 2 fish behavior remain in issues #38–#42.
