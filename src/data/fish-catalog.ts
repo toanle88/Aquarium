@@ -1,6 +1,29 @@
 import type { FishDef } from '@/types/index.ts';
 
-// Static fish catalog entries. Empty placeholder for issue #4 — species,
-// prices, and earn rates are catalog content added with the shop/fish
-// work (Phases 2/5), never hard-coded inside entity classes.
-export const FISH_DEFS: readonly FishDef[] = [];
+// These are real catalog entries, not temporary entity constants. Prices and
+// earn rates are provisional until the Phase 5 economy/shop pass; the stable
+// ids are already safe for the Phase 3 starter-tank save data.
+export const FISH_DEFS: readonly FishDef[] = [
+  {
+    id: 'clownfish',
+    displayName: 'Clownfish',
+    priceCoins: 50,
+    earnRatePerMinute: 2,
+    defaultSize: 1,
+    meshStyle: 'round',
+    bodyColor: 0xf47a45,
+    accentColor: 0xf8e8d0,
+    funFact: 'Clownfish can make a cosy home among sea anemones.',
+  },
+  {
+    id: 'neon-tetra',
+    displayName: 'Neon Tetra',
+    priceCoins: 35,
+    earnRatePerMinute: 1,
+    defaultSize: 0.85,
+    meshStyle: 'slender',
+    bodyColor: 0x4ec7d8,
+    accentColor: 0xf2d45c,
+    funFact: 'Neon tetras like to sparkle and explore together.',
+  },
+];
