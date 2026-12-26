@@ -10,7 +10,12 @@ import {
   fishWagAngle,
 } from '@/systems/index.ts';
 import type { Entity } from '@/core/index.ts';
-import type { FishMovementBounds, FishSteeringState } from '@/systems/index.ts';
+import type {
+  FeedingFishState,
+  FeedingPelletState,
+  FishMovementBounds,
+  FishSteeringState,
+} from '@/systems/index.ts';
 import type { FishDef, FishMeshStyle } from '@/types/index.ts';
 
 interface FishGeometrySet {
@@ -44,6 +49,7 @@ export interface FishReducedMotionQueryLike {
 }
 
 export interface FishEntityOptions {
+  id?: string;
   reducedMotionQuery?: FishReducedMotionQueryLike;
   initialReducedMotion?: boolean;
 }
@@ -189,6 +195,7 @@ export class FishMeshFactory {
 export class FishEntity implements Entity {
   readonly object: THREE.Group;
   readonly definition: FishDef;
+  readonly id: string;
   #disposed = false;
   readonly #mesh: FishMeshHandle;
   readonly #bounds: FishMovementBounds;
@@ -200,6 +207,11 @@ export class FishEntity implements Entity {
   readonly #heading = new THREE.Vector3();
   readonly #forward = new THREE.Vector3(1, 0, 0);
   readonly #targetQuaternion = new THREE.Quaternion();
+  readonly #feedingState: FeedingFishState;
+  #feedingPellet: FeedingPelletState | null = null;
+  #sleeping = false;
+  #hungerCue = false;
+  #fedCount = 0;
 
   constructor(
     definition: FishDef,
@@ -209,6 +221,7 @@ export class FishEntity implements Entity {
     options: FishEntityOptions = {},
   ) {
     this.definition = definition;
+    this.id = options.id ?? definition.id;
     this.#mesh = factory.create(definition);
     this.object = this.#mesh.object;
     this.object.position.set(spawnPosition.x, spawnPosition.y, spawnPosition.z);
@@ -218,6 +231,12 @@ export class FishEntity implements Entity {
       z: definition.swim.bodyExtent.z * definition.defaultSize,
     });
     this.#random = random;
+    this.#feedingState = {
+      id: this.id,
+      x: spawnPosition.x,
+      y: spawnPosition.y,
+      z: spawnPosition.z,
+    };
     this.#reducedMotion =
       options.reducedMotionQuery?.matches ?? options.initialReducedMotion ?? false;
     this.#reducedMotionQuery = options.reducedMotionQuery;
@@ -243,6 +262,55 @@ export class FishEntity implements Entity {
     return this.#reducedMotion;
   }
 
+  get feedingState(): FeedingFishState {
+    return this.#feedingState;
+  }
+
+  get feedingPellet(): FeedingPelletState | null {
+    return this.#feedingPellet;
+  }
+
+  get isSleeping(): boolean {
+    return this.#sleeping;
+  }
+
+  get hasHungerCue(): boolean {
+    return this.#hungerCue;
+  }
+
+  get fedCount(): number {
+    return this.#fedCount;
+  }
+
+  /** Future night-mode wiring can put a fish to sleep without a penalty. */
+  setSleeping(sleeping: boolean): void {
+    if (!this.#disposed) {
+      this.#sleeping = sleeping;
+    }
+  }
+
+  /** Assign one exclusively claimed pellet and wake the fish for feeding. */
+  setFeedingPellet(pellet: FeedingPelletState | null): void {
+    if (this.#disposed) {
+      return;
+    }
+    this.#feedingPellet = pellet;
+    if (pellet !== null) {
+      this.#sleeping = false;
+    }
+  }
+
+  /** Complete a positive feeding event and clear the active target. */
+  completeFeeding(): void {
+    if (this.#disposed) {
+      return;
+    }
+    this.#feedingPellet = null;
+    this.#sleeping = false;
+    this.#hungerCue = false;
+    this.#fedCount += 1;
+  }
+
   update(deltaSeconds: number): void {
     if (this.#disposed) {
       return;
@@ -257,8 +325,12 @@ export class FishEntity implements Entity {
       undefined,
       this.#random,
       fishMotionSpeedScale(this.#reducedMotion),
+      this.#feedingPellet?.active ? this.#feedingPellet : undefined,
     );
     this.object.position.set(this.#steeringState.x, this.#steeringState.y, this.#steeringState.z);
+    this.#feedingState.x = this.#steeringState.x;
+    this.#feedingState.y = this.#steeringState.y;
+    this.#feedingState.z = this.#steeringState.z;
 
     const speedSquared =
       this.#steeringState.velocityX * this.#steeringState.velocityX +

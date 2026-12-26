@@ -33,6 +33,13 @@ export interface FishSteeringState {
   targetAgeSeconds: number;
 }
 
+/** A reusable external point that temporarily overrides wandering. */
+export interface FishSteeringTarget {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
+
 export interface FishSteeringTuning {
   targetReachDistance: number;
   targetLifetimeSeconds: number;
@@ -137,27 +144,35 @@ export function updateFishSteering(
   tuning: FishSteeringTuning = DEFAULT_FISH_STEERING_TUNING,
   random: () => number = Math.random,
   speedScale = 1,
+  externalTarget?: FishSteeringTarget,
 ): void {
   const step = clampDeltaSeconds(dt);
   const safeSpeedScale = Number.isFinite(speedScale) ? Math.min(Math.max(speedScale, 0), 1) : 1;
   const maxSpeed = profile.maxSpeed * safeSpeedScale;
   state.targetAgeSeconds += step;
 
-  const targetDeltaX = state.targetX - state.x;
-  const targetDeltaY = state.targetY - state.y;
-  const targetDeltaZ = state.targetZ - state.z;
+  const targetX = externalTarget?.x ?? state.targetX;
+  const targetY = externalTarget?.y ?? state.targetY;
+  const targetZ = externalTarget?.z ?? state.targetZ;
+  const targetDeltaX = targetX - state.x;
+  const targetDeltaY = targetY - state.y;
+  const targetDeltaZ = targetZ - state.z;
   const targetDistanceSquared =
     targetDeltaX * targetDeltaX + targetDeltaY * targetDeltaY + targetDeltaZ * targetDeltaZ;
   if (
-    targetDistanceSquared <= tuning.targetReachDistance * tuning.targetReachDistance ||
-    state.targetAgeSeconds >= tuning.targetLifetimeSeconds
+    externalTarget === undefined &&
+    (targetDistanceSquared <= tuning.targetReachDistance * tuning.targetReachDistance ||
+      state.targetAgeSeconds >= tuning.targetLifetimeSeconds)
   ) {
     reselectWanderTarget(state, bounds, random);
   }
 
-  const nextTargetDeltaX = state.targetX - state.x;
-  const nextTargetDeltaY = state.targetY - state.y;
-  const nextTargetDeltaZ = state.targetZ - state.z;
+  const nextTargetX = externalTarget?.x ?? state.targetX;
+  const nextTargetY = externalTarget?.y ?? state.targetY;
+  const nextTargetZ = externalTarget?.z ?? state.targetZ;
+  const nextTargetDeltaX = nextTargetX - state.x;
+  const nextTargetDeltaY = nextTargetY - state.y;
+  const nextTargetDeltaZ = nextTargetZ - state.z;
   const nextTargetDistance = Math.sqrt(
     nextTargetDeltaX * nextTargetDeltaX +
       nextTargetDeltaY * nextTargetDeltaY +

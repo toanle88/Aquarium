@@ -17,7 +17,12 @@ export {
   fishWagAngle,
   fishWagFrequency,
 } from './fish-wag.ts';
-export type { FishMovementBounds, FishSteeringState, FishSteeringTuning } from './fish-steering.ts';
+export type {
+  FishMovementBounds,
+  FishSteeringState,
+  FishSteeringTarget,
+  FishSteeringTuning,
+} from './fish-steering.ts';
 export {
   FEED_EAT_RADIUS,
   FEED_PARTICLE_POOL_SIZE,

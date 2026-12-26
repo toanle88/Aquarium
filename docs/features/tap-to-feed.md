@@ -72,7 +72,7 @@ persistence, currency, Tap the Glass, and the Phase 2 playtest record.
 ### Phase 2: Pooled runtime feeding — pellet/celebration pools and fish integration
 
 - [x] `P2-T1` Build pooled pellet and heart/star entities — deliverable: `src/entities/food-pellets.ts`, `src/entities/index.ts`; verify: typecheck, targeted pure tests, and lifecycle inspection; commit: `feat(entities): add pooled feeding particles and pellets [P2-T1]`
-- [ ] `P2-T2` Integrate claimed food with fish steering and wake/feed reset APIs — deliverable: `src/entities/fish.ts`, `src/entities/fish.test.ts`, `src/systems/fish-feeding.ts`, `src/systems/fish-feeding.test.ts`; verify: targeted tests, typecheck, and no-allocation code review; commit: `feat(fish): make prototype fish seek and eat pellets [P2-T2]`
+- [x] `P2-T2` Integrate claimed food with fish steering and wake/feed reset APIs — deliverable: `src/entities/fish.ts`, `src/entities/fish.test.ts`, `src/systems/fish-steering.ts`, `src/systems/fish-steering.test.ts`, `src/systems/index.ts`; verify: targeted tests, typecheck, and no-allocation code review; commit: `feat(fish): make prototype fish seek and eat pellets [P2-T2]`
 
 ### Phase 3: Tap wiring and documented contract — interior raycast, composition root, and Phase 2 records
 
