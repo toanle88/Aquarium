@@ -9,6 +9,16 @@ release is tagged; until then everything lands under `Unreleased`.
 
 ### Added
 
+- Kid-proof camera rig in `src/world/camera.ts` (`TankCameraRig`, spec in
+  [`docs/specs/tank-scene.md`](./docs/specs/tank-scene.md)): constrained
+  `OrbitControls` targeting the water-volume centre — azimuth ±60°,
+  polar 55°–90° (never behind/under the tank), pan off, damping per
+  frame (off under `prefers-reduced-motion`), a direction-aware
+  minimum distance (glass-exit distance + 0.6 margin, re-asserted
+  every frame) that keeps the camera outside the glass at every
+  allowed angle, and aspect framing from the tank constants (whole
+  tank in landscape, fit-by-width in portrait, 1.12 HUD headroom,
+  finite `maxDistance` = 1.45 × fit). (#22)
 - Lighting rig in `src/world/lighting.ts` (`TankLightingRig`, spec in
   [`docs/specs/tank-scene.md`](./docs/specs/tank-scene.md)): warm
   top-down day key + ambient fill (the #20 look), exposed as

@@ -98,7 +98,7 @@ Phase 3 HUD and Day/Night toggle, fish/decor (Phases 2/4).
   loop, feed resize aspect, initial framing); verify:
   `pnpm lint && pnpm typecheck && pnpm test && pnpm build`;
   commit: `feat(world): wire kid-proof camera into composition root [P1-T4]`
-- [ ] `P1-T5` Docs/spec for the camera — deliverable:
+- [x] `P1-T5` Docs/spec for the camera — deliverable:
   `docs/specs/tank-scene.md`, `ROADMAP.md`, `CHANGELOG.md`; verify:
   `pnpm format` + link/frontmatter check;
   commit: `docs(specs): document kid-proof camera constraints and framing [P1-T5]`
@@ -116,7 +116,7 @@ Phase 3 HUD and Day/Night toggle, fish/decor (Phases 2/4).
 
 ## Spec updates
 
-- [ ] `docs/specs/tank-scene.md` updated for implemented behavior; metadata
+- [x] `docs/specs/tank-scene.md` updated for implemented behavior; metadata
   (`last_verified`, `verified_at_commit`, `source_files`) bumped; ROADMAP
   Phase 1 kid-proof-camera box ticked; CHANGELOG entry added
 
