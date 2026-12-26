@@ -1,9 +1,9 @@
 ---
-status: in-progress
+status: done
 feature: tank-scene-docs
 roadmap_ref: "Phase 1, https://github.com/toanle88/Aquarium/issues/26 (parent #19)"
 last_verified: 2026-12-26
-verified_at_commit: 2b835c5
+verified_at_commit: 84c93b8
 source_files:
   - docs/specs/tank-scene.md
   - docs/specs/render-loop.md
@@ -23,18 +23,18 @@ to the current `world/` implementation and render-loop wiring.
 
 ## Acceptance criteria
 
-- [ ] REQ-1: `docs/specs/tank-scene.md` is a current living spec with metadata
+- [x] REQ-1: `docs/specs/tank-scene.md` is a current living spec with metadata
   mapped to the tank-scene source files and present-truth geometry, camera,
   lighting, gesture, atmosphere, and lifecycle rules.
-- [ ] REQ-2: `docs/README.md` indexes the tank-scene living spec.
-- [ ] REQ-3: `docs/ARCHITECTURE.md` describes `world/` as implemented and
+- [x] REQ-2: `docs/README.md` indexes the tank-scene living spec.
+- [x] REQ-3: `docs/ARCHITECTURE.md` describes `world/` as implemented and
   maps its current tank-scene modules and dependencies accurately.
-- [ ] REQ-4: `docs/specs/render-loop.md` records the Phase 1 tank-scene
+- [x] REQ-4: `docs/specs/render-loop.md` records the Phase 1 tank-scene
   registration and update/disposal wiring.
-- [ ] REQ-5: `CHANGELOG.md` has a meaningful `[Unreleased]` entry for this
+- [x] REQ-5: `CHANGELOG.md` has a meaningful `[Unreleased]` entry for this
   documentation sweep, and the Phase 1 documentation checklist is ticked in
   `ROADMAP.md`.
-- [ ] REQ-6: Documentation links/frontmatter are valid, the diff is clean,
+- [x] REQ-6: Documentation links/frontmatter are valid, the diff is clean,
   and no runtime behavior or package files are changed.
 - NFRs: preserve the repository's living-spec/source-file metadata convention;
   do not duplicate implementation details into the delivery plan.
@@ -61,7 +61,7 @@ of the tank, and the separate Phase 1 verification work in issue #25.
   deliverable: `docs/ARCHITECTURE.md`, `docs/specs/render-loop.md`,
   `ROADMAP.md`, `CHANGELOG.md`; verify: `git diff --check` and scoped
   content inspection; commit: `docs(project): complete tank scene docs sweep [P1-T3]`
-- [ ] `P1-T4` Record five-gate results and close plan — deliverable: this file;
+- [x] `P1-T4` Record five-gate results and close plan — deliverable: this file;
   verify: docs-only quality gates; commit:
   `docs(features): complete tank scene docs after quality gates [P1-T4]`
 
@@ -73,7 +73,7 @@ of the tank, and the separate Phase 1 verification work in issue #25.
 
 ## Spec updates
 
-- [ ] `docs/specs/tank-scene.md` reviewed and metadata/source-file mapping
+- [x] `docs/specs/tank-scene.md` reviewed and metadata/source-file mapping
   updated if needed; `docs/specs/render-loop.md` wiring note updated.
 
 ## Quality gates
@@ -82,16 +82,16 @@ of the tank, and the separate Phase 1 verification work in issue #25.
 
 | Gate | Status | Evidence / Findings |
 | --- | --- | --- |
-| 1. Requirement Check | NEEDS MANUAL CHECK | Pending Phase 1 implementation. |
-| 2. Test Quality Check | NEEDS MANUAL CHECK | Docs-only phase; pending link/frontmatter and diff-scope checks. |
-| 3. Standard Quality Check | NEEDS MANUAL CHECK | Pending final docs checks. |
-| 4. Security Review | NEEDS MANUAL CHECK | Pending final diff audit. |
-| 5. Code Review | NEEDS MANUAL CHECK | Pending final diff review. |
+| 1. Requirement Check | PASS | `2b835c5..84c93b8` satisfies REQ-1..REQ-6: tank-scene spec metadata/index, implemented `world/` architecture, render-loop wiring, changelog, roadmap checkbox, and docs-only scope are all present. |
+| 2. Test Quality Check | PASS | Docs-specific checks passed: `git diff --check`; all changed paths are documentation files; frontmatter/link targets were inspected. Repository `pnpm test` also passed with 10 files and 130 tests. |
+| 3. Standard Quality Check | PASS | `pnpm format`, `pnpm lint`, `pnpm typecheck`, and `pnpm build` all exited 0. Node v22.22.1 emitted the repository's existing `>=24` engine warning; no check failed. |
+| 4. Security Review | PASS | Documentation-only diff; no runtime code, dependencies, secrets, credentials, trackers, external runtime assets, or unsafe input paths changed. |
+| 5. Code Review | PASS | Reviewed the full `2b835c5..84c93b8` diff and atomic commits; no blocking correctness, scope, maintainability, compatibility, or performance issues found. |
 
 ## Completion
 
-- Status: in progress
-- Key commits: P1-T1 pending
+- Status: done
+- Key commits: P1-T1 `4009199`, P1-T2 `6f541d2`, P1-T3 `84c93b8`, P1-T4 this completion commit
 - Domain spec(s): [`docs/specs/tank-scene.md`](../specs/tank-scene.md),
   [`docs/specs/render-loop.md`](../specs/render-loop.md)
 - Follow-ups: issue #25 visual/runtime verification remains separate
