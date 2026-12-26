@@ -6,8 +6,13 @@ import {
   applyResize,
   isWebGL2Available,
 } from './core/index.ts';
-import { createPrototypeFish } from './entities/index.ts';
-import { GestureArbiter, TankCameraRig, TankScene } from './world/index.ts';
+import { FoodPelletPool, createPrototypeFish } from './entities/index.ts';
+import {
+  FeedTapTargetCalculator,
+  GestureArbiter,
+  TankCameraRig,
+  TankScene,
+} from './world/index.ts';
 import './style.css';
 
 /** Calm, kid/parent-friendly message instead of a crash (issue #7). */
@@ -50,6 +55,8 @@ function init(): void {
   for (const fish of prototypeFish) {
     tank.object.add(fish.object);
   }
+  const foodPellets = new FoodPelletPool(prototypeFish);
+  tank.scene.add(foodPellets.object);
   const { scene, camera } = tank;
 
   // Kid-proof constrained OrbitControls rig (#22): front-side arc,
@@ -67,7 +74,17 @@ function init(): void {
   // and switch to `interact` mode so controls cannot swallow them.
   // Event-driven (no per-frame work), so it is not a loop Entity;
   // disposed explicitly on pagehide below.
-  const gestureArbiter = new GestureArbiter(canvas, { controls: cameraRig.controls });
+  const feedTapTarget = new FeedTapTargetCalculator();
+  const feedSpawn = new THREE.Vector3();
+  const gestureArbiter = new GestureArbiter(canvas, {
+    controls: cameraRig.controls,
+    onTap: ({ clientX, clientY }) => {
+      const rect = canvas.getBoundingClientRect();
+      if (feedTapTarget.calculate(clientX, clientY, rect, camera, feedSpawn)) {
+        foodPellets.drop(feedSpawn.x, feedSpawn.y, feedSpawn.z);
+      }
+    },
+  });
 
   const loop = new RenderLoop({
     onFrame: () => {
@@ -77,6 +94,7 @@ function init(): void {
   for (const fish of prototypeFish) {
     loop.addEntity(fish);
   }
+  loop.addEntity(foodPellets);
   loop.addEntity(tank);
   loop.addEntity(cameraRig);
   loop.attachVisibility(document);
