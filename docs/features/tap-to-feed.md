@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 feature: tap-to-feed
 roadmap_ref: "Phase 2, GitHub #40 (parent #36; depends on #37, #38)"
 last_verified: 2026-12-26
@@ -32,22 +32,22 @@ and a sleeping fish wakes to swim toward food.
 
 ## Acceptance criteria
 
-- [ ] REQ-1: A recognised `GestureArbiter` tap spawns a pellet at the water
+- [x] REQ-1: A recognised `GestureArbiter` tap spawns a pellet at the water
   surface using a ray intersection with an interior centre plane, then clamps
   x/z to the safe tank bounds; camera drags never feed.
-- [ ] REQ-2: Pellets and heart/star particles use fixed reusable pools with
+- [x] REQ-2: Pellets and heart/star particles use fixed reusable pools with
   explicit caps; pellets sink slowly, expire at the floor, and are returned to
   their pools on eat or expiry without per-frame allocations.
-- [ ] REQ-3: Pure feeding rules make at most one fish claim each pellet, select
+- [x] REQ-3: Pure feeding rules make at most one fish claim each pellet, select
   nearby targets in 3D, eat within a defined radius, and emit a celebration
   event; claim and expiry edge cases have meaningful Vitest assertions.
-- [ ] REQ-4: Eating wakes a sleeping fish, resets its hunger cue through the
+- [x] REQ-4: Eating wakes a sleeping fish, resets its hunger cue through the
   public fish API, and drives the fish toward the claimed pellet until eating.
-- [ ] REQ-5: The prototype remains zero-stress and leak-free: no punishment or
+- [x] REQ-5: The prototype remains zero-stress and leak-free: no punishment or
   lost progress, safe-volume bounds hold, reduced motion remains respected,
   pooled GPU resources/listeners are disposed, and the existing WebGL fallback
   still works.
-- NFRs: no per-frame allocations in seek/eat or pool updates, no new
+- [x] NFRs: no per-frame allocations in seek/eat or pool updates, no new
   dependencies, no runtime external assets/CDNs/trackers, and `pnpm lint`,
   `pnpm typecheck`, `pnpm test`, `pnpm build` pass.
 
@@ -134,6 +134,6 @@ persistence, currency, Tap the Glass, and the Phase 2 playtest record.
 ## Completion
 
 - Status: done
-- Key commits: plan `6a2f559`, pure rules `3bd4942`, phase 1 gates `00878bf`, pools `4009970`, fish integration `f624a07`, pool tests `2e1846a`, phase 2 gates `e7b9031`, tap target `73ebaad`, main wiring `0e03c6b`, docs `049903e`, final gate record pending
+- Key commits: plan `6a2f559`, pure rules `3bd4942`, phase 1 gates `00878bf`, pools `4009970`, fish integration `f624a07`, pool tests `2e1846a`, phase 2 gates `e7b9031`, tap target `73ebaad`, main wiring `0e03c6b`, docs `049903e`, final gates `ac56cbc`
 - Domain spec(s): [`docs/specs/fish-behavior.md`](../specs/fish-behavior.md), [`docs/specs/render-loop.md`](../specs/render-loop.md)
 - Follow-ups: Issue #41 hunger cue visuals and #42 sleeping presentation/night trigger remain separate; the feeding API is ready for both without changing feeding rules.
