@@ -67,7 +67,7 @@ Phase 2 issues).
   deliverable: `src/entities/fish.ts`, `src/entities/fish.test.ts`,
   `src/entities/index.ts`, `src/main.ts`; verify: fish/steering tests plus
   typecheck; commit: `feat(fish): apply autonomous steering to prototypes [P1-T2]`
-- [ ] `P1-T3` Record the implemented movement contract and roadmap state —
+- [x] `P1-T3` Record the implemented movement contract and roadmap state —
   deliverable: `docs/specs/fish-behavior.md`, `docs/README.md`,
   `docs/ARCHITECTURE.md`, `ROADMAP.md`, `CHANGELOG.md`, and this plan; verify:
   link/frontmatter/diff checks; commit:

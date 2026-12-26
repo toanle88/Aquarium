@@ -1,7 +1,7 @@
 ---
 status: current
 last_verified: 2026-12-26
-verified_at_commit: 6f541d2
+verified_at_commit: 9779348
 source_files:
   - src/main.ts
   - src/core/constants.ts
@@ -24,6 +24,8 @@ source_files:
   - src/types/catalog.ts
   - src/data/fish-catalog.ts
   - src/data/decor-catalog.ts
+  - src/entities/fish.ts
+  - src/systems/fish-steering.ts
   - vite.config.ts
   - tsconfig.json
 ---
@@ -60,8 +62,8 @@ implemented `tank-scene.ts`, `lighting.ts`, `camera.ts`, `gestures.ts`, and
 constrained camera, day/night-ready lights, pooled bubbles, and sand
 caustics). The Phase 0 demo entity was removed once the tank scene landed.
 Catalog-backed procedural fish entities now live in `entities/` (#37) against
-the same contract; steering and additional fish behavior arrive in the
-remaining Phase 2 issues. `systems/` remains a placeholder until #38.
+the same contract; pure autonomous steering lives in `systems/` (#38), while
+feeding and additional fish behavior arrive in the remaining Phase 2 issues.
 
 ## Folder map
 
@@ -77,8 +79,9 @@ src/
   entities/      Live runtime objects (prototype fish now implemented in
                              `fish.ts`; decorations and food arrive in
                              Phases 4/2; lifecycle contract in core/).
-  systems/       Behaviour rules over entities (steering,
-                             economy, collision, feeding). Placeholder.
+  systems/       Pure behaviour rules over entities
+                             (`fish-steering.ts` and tests from #38;
+                             economy, collision, and feeding arrive later).
   world/         The tank itself: glass box, plinth, water surface,
                              sand, backdrops, starting camera, day
                              lights (`tank-scene.ts`, #20; lighting rig
@@ -235,6 +238,9 @@ WebGL2 fallback + support matrix).
   `THREE.Color`, …) as instance fields and write into them
   (`temp.copy(...)`, `.set(...)`). Bound callbacks are created once
   (e.g. in constructors), never inline per frame.
+- Fish steering keeps numeric position/velocity/target state and uses the
+  reusable scratch vectors/quaternion held by each `FishEntity`; target
+  randomization happens only when a target is reselected.
 - **Pool frequent short-lived objects.** Particles and food pellets
   spawn/die constantly — keep a pool (arrays/stacks of reusable
   instances with `acquire`/`release`) in `systems/`/`entities/` rather
