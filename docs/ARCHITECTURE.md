@@ -68,8 +68,9 @@ src/
                              economy, collision, feeding). Placeholder.
   world/         The tank itself: glass box, plinth, water surface,
                              sand, backdrops, starting camera, day
-                             lights (`tank-scene.ts`, #20); bubbles/
-                             caustics arrive in #24.
+                             lights (`tank-scene.ts`, #20; lighting rig
+                             with day/night presets in `lighting.ts`,
+                             #21); bubbles/caustics arrive in #24.
   data/          Static catalogs: FishDef, DecorDef, prices,
                              unlocks, fun facts. Data only, no behaviour.
                              Empty typed catalogs until Phases 2/4/5.

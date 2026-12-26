@@ -69,7 +69,7 @@ arbitration (#23), bubbles/caustics (#24), Phase 1 verification gate
   `src/world/index.ts`, `src/main.ts` (only if a comment/compat touch is needed),
   `src/world/tank-scene.test.ts`; verify: `pnpm lint && pnpm typecheck && pnpm test`;
   commit: `feat(world): wire lighting rig into tank scene [P1-T3]`
-- [ ] `P1-T4` Docs/spec for the rig and shadow policy — deliverable:
+- [x] `P1-T4` Docs/spec for the rig and shadow policy — deliverable:
   `docs/specs/tank-scene.md`, `ROADMAP.md`, `CHANGELOG.md`; verify:
   `pnpm format` + link/frontmatter check;
   commit: `docs(specs): document lighting rig and shadow policy [P1-T4]`
@@ -84,7 +84,7 @@ arbitration (#23), bubbles/caustics (#24), Phase 1 verification gate
 
 ## Spec updates
 
-- [ ] `docs/specs/tank-scene.md` updated for implemented behavior; metadata
+- [x] `docs/specs/tank-scene.md` updated for implemented behavior; metadata
   (`last_verified`, `verified_at_commit`, `source_files`) bumped; ROADMAP
   Phase 1 lighting-rig box ticked; CHANGELOG entry added
 
