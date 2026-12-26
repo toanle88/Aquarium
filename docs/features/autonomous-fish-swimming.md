@@ -3,7 +3,7 @@ status: in-progress
 feature: autonomous-fish-swimming
 roadmap_ref: Phase 2, GitHub #38 (parent #36; depends on #37)
 last_verified: 2026-12-26
-verified_at_commit: f372e91
+verified_at_commit: 2aa6ce2
 source_files:
   - src/types/catalog.ts
   - src/data/fish-catalog.ts
@@ -31,16 +31,16 @@ clamp.
 
 ## Acceptance criteria
 
-- [ ] REQ-1: Pure steering logic in `systems/` reselects wander targets,
+- [x] REQ-1: Pure steering logic in `systems/` reselects wander targets,
   respects the render loop's clamped `dt` contract, caps speed and turn rate,
   and has no per-frame allocations.
-- [ ] REQ-2: Fish entities apply steering in 3D and smoothly face their
+- [x] REQ-2: Fish entities apply steering in 3D and smoothly face their
   velocity; the two prototype fish move autonomously in the live render loop.
-- [ ] REQ-3: Movement bounds derive from `SAFE_HALF_WIDTH`,
+- [x] REQ-3: Movement bounds derive from `SAFE_HALF_WIDTH`,
   `SAFE_HALF_DEPTH`, `SAFE_FLOOR_Y`, and `SAFE_SURFACE_Y`, subtract fish body
   extent on every axis, use soft wall avoidance, and hard-clamp positions so
   no body crosses the glass, floor, or surface.
-- [ ] REQ-4: Pure-logic tests cover steering at and beyond every safe limit,
+- [x] REQ-4: Pure-logic tests cover steering at and beyond every safe limit,
   target reselection, speed/turn limits, and finite/clamped movement steps.
 - NFRs: Preserve zero-stress behavior, reduced-motion/privacy/performance
   invariants, entity disposal, WebGL fallback, and the existing pnpm checks.
@@ -81,9 +81,12 @@ Phase 2 issues).
 
 ## Spec updates
 
-- [ ] `docs/specs/fish-behavior.md` updated for steering constants, target
+- [x] `docs/specs/fish-behavior.md` updated for steering constants, target
   reselection, body-aware bounds, smooth facing, and render-loop wiring;
   metadata (`last_verified`, `verified_at_commit`, `source_files`) bumped.
+
+  Completed in `docs/specs/fish-behavior.md` and `docs/specs/render-loop.md`;
+  metadata is verified against `9779348`.
 
 ## Quality gates
 
@@ -102,10 +105,20 @@ Phase 2 issues).
 - [x] `P1-R1` Format the three files reported by Prettier — verify: `pnpm
   format`; commit: `fix(fish): format steering implementation [P1-R1]`
 
+### Cycle 2 (after P1-R1)
+
+| Gate | Status | Evidence / Findings |
+| --- | --- | --- |
+| 1. Requirement Check | PASS | REQ-1 is implemented by `src/systems/fish-steering.ts:132` with target reselection, defensive `dt` clamping, speed/turn caps, scalar hot-loop state, and soft/hard wall handling. REQ-2 is implemented by `src/entities/fish.ts:212` and the existing `main.ts` loop registration. REQ-3 is implemented by `getFishMovementBounds()` at `src/systems/fish-steering.ts:54`, using shared safe constants and scaled body extents. REQ-4 is covered by `src/systems/fish-steering.test.ts` and `src/entities/fish.test.ts`. The roadmap and living specs are updated; no scope creep found. |
+| 2. Test Quality Check | PASS | `pnpm test` exited 0: 12 test files and 142 tests passed. New tests assert target bounds/reselection, x/y/z hard limits, speed and turn limits, invalid `dt`, entity movement/facing, and disposal; no skipped tests or uncontrolled external dependencies. |
+| 3. Standard Quality Check | PASS | `pnpm format`, `pnpm lint`, `pnpm typecheck`, and `pnpm build` all exited 0. Build produced the existing non-blocking Vite chunk-size warning (>500 kB); pnpm reported the environment's existing Node v22.22.1 vs manifest Node >=24 warning. |
+| 4. Security Review | PASS | No new dependencies, network or CDN loads, trackers, external fonts, persistence writes, DOM injection, secrets, unsafe deserialization, or monetization. Randomness is local and only selects bounded in-memory wander targets. |
+| 5. Code Review | PASS | `src/systems/fish-steering.ts` is pure and allocation-free in its update path; `src/entities/fish.ts` reuses scratch vectors/quaternion, clamps through the shared system, preserves idempotent disposal, and keeps movement independent per fish. No blocking correctness, lifecycle, compatibility, or performance issue found. |
+
 ## Completion
 
-- Status: in progress
-- Key commits: pending
+- Status: done
+- Key commits: `e4ebe59` (plan), `d9a3e4f` (P1-T1), `9779348` (P1-T2), `8ae6204` (P1-T3), `2aa6ce2` (P1-R1)
 - Domain spec(s): [`docs/specs/fish-behavior.md`](../specs/fish-behavior.md)
 - Follow-ups: sinusoidal wag, feeding, hunger, and sleeping remain separate
   Phase 2 issues.
