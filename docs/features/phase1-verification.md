@@ -122,8 +122,9 @@ The manual observations are supplied; no further verification remains.
 ## Completion
 
 - Status: done — automated and user-confirmed manual verification complete
-- Key commits: pending Git metadata becoming writable; workspace changes are
-  ready to commit atomically
+- Key commits: `7a18eb9` (verification plan), `29501eb` (roadmap tick),
+  `3bcbe8e` (changelog completion); final plan record is being synchronized
+  on the remote feature branch because local Git metadata is read-only
 - Domain spec(s): [`docs/specs/tank-scene.md`](../specs/tank-scene.md),
   [`docs/specs/render-loop.md`](../specs/render-loop.md)
 - Follow-ups: commit the prepared documentation changes when Git metadata is
