@@ -1,7 +1,7 @@
 ---
 status: current
 last_verified: 2026-12-26
-verified_at_commit: 703eb5a
+verified_at_commit: 28f1c6f
 source_files:
   - src/world/tank-scene.ts
   - src/world/lighting.ts

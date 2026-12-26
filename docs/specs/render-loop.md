@@ -1,7 +1,7 @@
 ---
 status: current
 last_verified: 2026-12-26
-verified_at_commit: f8b5265
+verified_at_commit: 28f1c6f
 source_files:
   - src/core/render-loop.ts
   - src/core/render-loop.test.ts
