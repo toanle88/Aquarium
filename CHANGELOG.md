@@ -9,6 +9,9 @@ release is tagged; until then everything lands under `Unreleased`.
 
 ### Added
 
+- Completed the Phase 1 tank-scene documentation sweep (#26): the living
+  spec/index, implemented `world/` architecture map, render-loop wiring note,
+  and roadmap completion state now describe the current tank-scene modules.
 - Pooled underwater atmosphere in `src/world/atmosphere.ts` (`TankAtmosphere`):
   24 reusable rising bubble meshes and a procedural sand-only caustics
   `DataTexture`, with no per-frame allocations. Both effects respect the live

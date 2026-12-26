@@ -1,10 +1,13 @@
 ---
 status: current
 last_verified: 2026-12-26
-verified_at_commit: 28f1c6f
+verified_at_commit: 84c93b8
 source_files:
+  - src/core/constants.ts
   - src/world/tank-scene.ts
+  - src/world/tank-scene.test.ts
   - src/world/lighting.ts
+  - src/world/lighting.test.ts
   - src/world/camera.ts
   - src/world/camera.test.ts
   - src/world/gestures.ts
@@ -13,12 +16,11 @@ source_files:
   - src/world/atmosphere.test.ts
   - src/world/index.ts
   - src/main.ts
-  - src/core/constants.ts
 ---
 
 # Tank Scene
 
-Present truth for the Phase 1 tank environment (issues #20/#21/#23/#24). The
+Present truth for the Phase 1 tank environment (issues #20/#21/#22/#23/#24/#26). The
 executable forms are `TankScene` in `src/world/tank-scene.ts`, the
 lighting rig in `src/world/lighting.ts`, gesture arbitration in
 `src/world/gestures.ts`, and atmosphere in `src/world/atmosphere.ts`; `src/main.ts`

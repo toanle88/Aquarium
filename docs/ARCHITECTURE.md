@@ -1,7 +1,7 @@
 ---
 status: current
 last_verified: 2026-12-26
-verified_at_commit: 28f1c6f
+verified_at_commit: 6f541d2
 source_files:
   - src/main.ts
   - src/core/constants.ts
@@ -9,8 +9,16 @@ source_files:
   - src/core/entity.ts
   - src/core/webgl.ts
   - src/world/tank-scene.ts
+  - src/world/tank-scene.test.ts
+  - src/world/lighting.ts
+  - src/world/lighting.test.ts
+  - src/world/camera.ts
+  - src/world/camera.test.ts
+  - src/world/gestures.ts
+  - src/world/gestures.test.ts
   - src/world/atmosphere.ts
   - src/world/atmosphere.test.ts
+  - src/world/index.ts
   - src/types/save.ts
   - src/state/save-data.ts
   - src/types/catalog.ts
@@ -45,12 +53,14 @@ compiling placeholders only, while `state/` carries the implemented
 save-data contract core (#6, pure logic; Phase 3 wires it into the
 game). The render loop + `Entity` lifecycle (#7,
 [`docs/specs/render-loop.md`](./specs/render-loop.md)) fills `core/`
-(`render-loop.ts`, `entity.ts`, `webgl.ts`). The tank scene (#20,
-[`docs/specs/tank-scene.md`](./specs/tank-scene.md)) fills `world/`
-(glass box, plinth, water surface, sand, backdrops, starting camera,
-day lights, pooled bubbles, and sand caustics); the Phase 0 demo entity was removed once it landed, and
-real fish/decor entities arrive in Phases 2/4 against the same
-contract. `systems/` remains a placeholder until Phase 2.
+(`render-loop.ts`, `entity.ts`, `webgl.ts`). The tank scene (#20–#24,
+[`docs/specs/tank-scene.md`](./specs/tank-scene.md)) fills `world/` with the
+implemented `tank-scene.ts`, `lighting.ts`, `camera.ts`, `gestures.ts`, and
+`atmosphere.ts` modules (glass box, plinth, water surface, sand, backdrops,
+constrained camera, day/night-ready lights, pooled bubbles, and sand
+caustics). The Phase 0 demo entity was removed once the tank scene landed;
+real fish/decor entities arrive in Phases 2/4 against the same contract.
+`systems/` remains a placeholder until Phase 2.
 
 ## Folder map
 

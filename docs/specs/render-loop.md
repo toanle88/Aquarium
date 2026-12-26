@@ -1,7 +1,7 @@
 ---
 status: current
 last_verified: 2026-12-26
-verified_at_commit: 28f1c6f
+verified_at_commit: 6f541d2
 source_files:
   - src/core/render-loop.ts
   - src/core/render-loop.test.ts
@@ -10,6 +10,8 @@ source_files:
   - src/core/webgl.ts
   - src/world/tank-scene.ts
   - src/world/atmosphere.ts
+  - src/world/camera.ts
+  - src/world/gestures.ts
   - src/main.ts
 ---
 
@@ -98,10 +100,12 @@ calm rather than broken.
 
 ## Wiring (Phase 1+)
 
-The tank scene (#20, see [`tank-scene.md`](./tank-scene.md)) registers
-on this loop; its `update(dt)` delegates the pooled bubbles/caustics
-atmosphere (#24), while camera controls (#22) and real fish/decorations
-(Phases 2/4) follow the same entity/lifecycle pattern.
+The composition root in `src/main.ts` creates the `TankScene`, constructs its
+camera/gesture wiring, and registers the scene on this loop. The scene's
+`update(dt)` delegates the pooled bubbles/caustics atmosphere (#24); on
+`pagehide`, the loop disposes the scene and its world-owned GPU resources.
+Camera controls (#22) are updated by their own rig, while real
+fish/decorations (Phases 2/4) follow the same entity/lifecycle pattern.
 Frequent spawns (particles, pellets) must be pooled per the performance
 rules in `docs/ARCHITECTURE.md` — pooling itself arrives with those
 systems.
