@@ -1,7 +1,7 @@
 ---
 status: current
 last_verified: 2026-12-26
-verified_at_commit: 9779348
+verified_at_commit: f8fbb5d
 source_files:
   - src/types/catalog.ts
   - src/data/fish-catalog.ts
@@ -10,6 +10,8 @@ source_files:
   - src/entities/index.ts
   - src/systems/fish-steering.ts
   - src/systems/fish-steering.test.ts
+  - src/systems/fish-wag.ts
+  - src/systems/fish-wag.test.ts
   - src/systems/index.ts
   - src/main.ts
   - src/core/entity.ts
@@ -18,9 +20,9 @@ source_files:
 
 # Fish Behaviour
 
-This spec records the implemented Phase 2 fish foundation and autonomous
-swimming rules. Feeding, wagging, hunger, and sleeping rules are added by
-their own Phase 2 issues and will extend this domain spec when they land.
+This spec records the implemented Phase 2 fish foundation, autonomous
+swimming, sinusoidal wag, and reduced-motion presentation rules. Feeding,
+hunger, and sleeping rules remain separate Phase 2 issues.
 
 ## Catalog and prototype policy
 
@@ -85,8 +87,28 @@ starter-tank loading must replace this path rather than duplicate it.
 - The prototype has no schooling or fish-to-fish separation behavior. Fish
   simply wander independently, which is the chosen Phase 2 policy.
 
+## Sinusoidal wag and reduced motion
+
+- Each procedural fish applies a sinusoidal angle to its existing tail and
+  body transforms every update. The tail uses the full angle and the body uses
+  a small 0.14 multiplier, creating a visible connected wag without a rig or
+  per-frame mesh allocation.
+- Wag amplitude is proportional to instantaneous speed, from zero while
+  stationary to 0.28 radians at the catalog maximum speed. Frequency ranges
+  from 1.8 to 5.2 cycles per second as speed rises, so faster swimming visibly
+  wags faster. The elapsed phase is a scalar owned by `FishEntity`.
+- `main.ts` creates one live `prefers-reduced-motion: reduce` media query and
+  passes it to both prototype fish. Fish listen for its `change` event and do
+  not need to be rebuilt when the preference changes.
+- Reduced motion scales movement speed to 0.65, wag frequency to 0.65 of its
+  normal value, and wag amplitude to 0.35 of its normal value. Fish keep
+  swimming inside the same safe volume; this is a calmer presentation, never
+  a health, hunger, or progress penalty.
+- `FishEntity.dispose()` removes the media-query listener before releasing
+  shared mesh resources. Disposal is idempotent and later updates remain
+  no-ops.
+
 ## Deferred Phase 2 rules
 
-Sinusoidal wag and reduced-motion fish presentation (#39), feeding/pellet
-pooling (#40), hunger cue (#41), and sleeping presentation (#42) are not
-implemented yet and must update this spec when delivered.
+Feeding/pellet pooling (#40), hunger cue (#41), and sleeping presentation
+(#42) are not implemented yet and must update this spec when delivered.

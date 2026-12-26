@@ -4,6 +4,31 @@ import { describe, expect, it, vi } from 'vitest';
 import { FISH_DEFS } from '@/data/fish-catalog.ts';
 
 import { FishEntity, FishMeshFactory, PROTOTYPE_FISH_COUNT, createPrototypeFish } from './fish.ts';
+import type { FishReducedMotionQueryLike } from './fish.ts';
+
+class FakeReducedMotionQuery implements FishReducedMotionQueryLike {
+  matches = false;
+  #listeners = new Set<(event: { matches: boolean }) => void>();
+
+  addEventListener(_type: 'change', listener: (event: { matches: boolean }) => void): void {
+    this.#listeners.add(listener);
+  }
+
+  removeEventListener(_type: 'change', listener: (event: { matches: boolean }) => void): void {
+    this.#listeners.delete(listener);
+  }
+
+  setMatches(matches: boolean): void {
+    this.matches = matches;
+    for (const listener of this.#listeners) {
+      listener({ matches });
+    }
+  }
+
+  get listenerCount(): number {
+    return this.#listeners.size;
+  }
+}
 
 describe('prototype fish catalog and entities', () => {
   it('has two stable real definitions with distinct procedural styles', () => {
@@ -86,7 +111,46 @@ describe('prototype fish catalog and entities', () => {
     expect(fish.object.position.z).toBeGreaterThanOrEqual(-1.8);
     expect(fish.object.position.z).toBeLessThanOrEqual(1.8);
     expect(fish.object.quaternion.angleTo(new THREE.Quaternion())).toBeGreaterThan(0);
+    expect((fish.object.getObjectByName('fish-tail') as THREE.Mesh).rotation.y).not.toBe(0);
+    expect((fish.object.getObjectByName('fish-body') as THREE.Mesh).rotation.y).not.toBe(0);
     fish.dispose();
+  });
+
+  it('reads reduced motion live, calms movement and wag, and removes the listener', () => {
+    const query = new FakeReducedMotionQuery();
+    const fish = new FishEntity(
+      FISH_DEFS[0],
+      new FishMeshFactory(),
+      { x: 0, y: 2, z: 0 },
+      () => 0.99,
+      { reducedMotionQuery: query },
+    );
+    const normal = new FishEntity(
+      FISH_DEFS[0],
+      new FishMeshFactory(),
+      { x: 0, y: 2, z: 0 },
+      () => 0.99,
+    );
+
+    expect(query.listenerCount).toBe(1);
+    expect(fish.isReducedMotion).toBe(false);
+    normal.update(0.05);
+    const normalDistance = normal.object.position.distanceTo(new THREE.Vector3(0, 2, 0));
+    const normalWag = Math.abs(
+      (normal.object.getObjectByName('fish-tail') as THREE.Mesh).rotation.y,
+    );
+
+    query.setMatches(true);
+    expect(fish.isReducedMotion).toBe(true);
+    fish.update(0.05);
+    const calmDistance = fish.object.position.distanceTo(new THREE.Vector3(0, 2, 0));
+    const calmWag = Math.abs((fish.object.getObjectByName('fish-tail') as THREE.Mesh).rotation.y);
+    expect(calmDistance).toBeLessThan(normalDistance);
+    expect(calmWag).toBeLessThan(normalWag);
+
+    fish.dispose();
+    normal.dispose();
+    expect(query.listenerCount).toBe(0);
   });
 
   it('does not update after disposal', () => {

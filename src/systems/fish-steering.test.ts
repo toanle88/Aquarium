@@ -108,4 +108,16 @@ describe('fish steering', () => {
     expect(state.y).toBe(start.y);
     expect(state.z).toBe(start.z);
   });
+
+  it('applies a bounded movement scale without changing the steering contract', () => {
+    const normal = createFishSteeringState(0, 2, 0, bounds, () => 0.9);
+    const calm = createFishSteeringState(0, 2, 0, bounds, () => 0.9);
+
+    updateFishSteering(normal, 0.05, bounds, profile);
+    updateFishSteering(calm, 0.05, bounds, profile, undefined, Math.random, 0.5);
+
+    const normalDistance = Math.hypot(normal.x, normal.y - 2, normal.z);
+    const calmDistance = Math.hypot(calm.x, calm.y - 2, calm.z);
+    expect(calmDistance).toBeLessThan(normalDistance);
+  });
 });
