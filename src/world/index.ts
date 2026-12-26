@@ -27,6 +27,22 @@ export {
   tankCameraTarget,
 } from './camera.ts';
 export type { ReducedMotionQueryLike, TankCameraRigOptions } from './camera.ts';
+export {
+  GestureArbiter,
+  TAP_MAX_DISTANCE_PX,
+  TAP_MAX_DURATION_MS,
+  classifyPointerGesture,
+  isTapGesture,
+} from './gestures.ts';
+export type {
+  GestureArbiterOptions,
+  GestureControlsLike,
+  GestureMode,
+  GestureTapEvent,
+  GestureTapListener,
+  PointerGestureKind,
+  PointerGestureSample,
+} from './gestures.ts';
 export type { TankSceneParts } from './tank-scene.ts';
 export {
   DAY_LIGHTING_PRESET,

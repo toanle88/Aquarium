@@ -6,7 +6,7 @@ import {
   applyResize,
   isWebGL2Available,
 } from './core/index.ts';
-import { TankCameraRig, TankScene } from './world/index.ts';
+import { GestureArbiter, TankCameraRig, TankScene } from './world/index.ts';
 import './style.css';
 
 /** Calm, kid/parent-friendly message instead of a crash (issue #7). */
@@ -52,6 +52,14 @@ function init(): void {
     reducedMotionQuery: window.matchMedia('(prefers-reduced-motion: reduce)'),
   });
 
+  // Gesture arbitration (#23): tap-vs-drag rule + view/interact mode
+  // gating of OrbitControls. Default `view` mode leaves the camera
+  // untouched; Phase 2 (tap-to-feed) and Phase 3/4 will subscribe taps
+  // and switch to `interact` mode so controls cannot swallow them.
+  // Event-driven (no per-frame work), so it is not a loop Entity;
+  // disposed explicitly on pagehide below.
+  const gestureArbiter = new GestureArbiter(canvas, { controls: cameraRig.controls });
+
   const loop = new RenderLoop({
     onFrame: () => {
       renderer.render(scene, camera);
@@ -82,6 +90,7 @@ function init(): void {
     // Disposes the tank scene (GPU resources) and the camera rig
     // (OrbitControls listeners) and detaches the visibility listener;
     // nothing leaks on unmount.
+    gestureArbiter.dispose();
     loop.dispose();
     renderer.dispose();
   }

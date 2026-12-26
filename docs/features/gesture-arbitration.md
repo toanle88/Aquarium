@@ -84,7 +84,7 @@ verification (#25), atmosphere (#24).
   cancellation, idempotent `dispose`), `src/world/gestures.test.ts`;
   verify: `pnpm vitest run src/world/gestures.test.ts` + typecheck;
   commit: `feat(world): add tap-vs-drag gesture arbitration [P1-T2]`
-- [ ] `P1-T3` Wire the arbiter in the composition root — deliverable:
+- [x] `P1-T3` Wire the arbiter in the composition root — deliverable:
   `src/world/index.ts` (exports), `src/main.ts` (construct arbiter on the
   canvas with `cameraRig.controls`, default `view` mode; no tap consumer
   yet — Phase 2 subscribes);
