@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 feature: fish-meshes-catalog
 roadmap_ref: Phase 2, GitHub #37 (parent #36)
 last_verified: 2026-12-26
@@ -7,7 +7,9 @@ verified_at_commit: 9740290
 source_files:
   - src/types/catalog.ts
   - src/data/fish-catalog.ts
+  - src/data/index.ts
   - src/entities/fish.ts
+  - src/entities/fish.test.ts
   - src/entities/index.ts
   - src/main.ts
   - src/world/tank-scene.ts
@@ -83,13 +85,25 @@ sleeping/night presentation, HUD, persistence, audio, and playtest verification
 
 ## Quality gates
 
+### Cycle 1 (before rework)
+
 | Gate | Status | Evidence / Findings |
 | --- | --- | --- |
-| 1. Requirement Check | NEEDS MANUAL CHECK | Pending Phase 1 implementation. |
-| 2. Test Quality Check | NEEDS MANUAL CHECK | Pending Phase 1 implementation. |
-| 3. Standard Quality Check | NEEDS MANUAL CHECK | Pending Phase 1 implementation. |
-| 4. Security Review | NEEDS MANUAL CHECK | Pending Phase 1 implementation. |
-| 5. Code Review | NEEDS MANUAL CHECK | Pending Phase 1 implementation. |
+| 1. Requirement Check | NEEDS MANUAL CHECK | The first chained gate command stopped at the formatter failure before the requirement audit was recorded. |
+| 2. Test Quality Check | NEEDS MANUAL CHECK | Not reached in the first chained command because formatting failed first. |
+| 3. Standard Quality Check | FAIL | `pnpm format` failed for `src/entities/fish.test.ts` and `src/entities/index.ts`. |
+| 4. Security Review | NEEDS MANUAL CHECK | Not reached in the first cycle. |
+| 5. Code Review | NEEDS MANUAL CHECK | Not reached in the first cycle; prototype catalog expansion risk was addressed by P1-R2. |
+
+### Cycle 2 (after P1-R1/P1-R2 rework)
+
+| Gate | Status | Evidence / Findings |
+| --- | --- | --- |
+| 1. Requirement Check | PASS | `ROADMAP.md` mesh/catalog item is ticked; `docs/specs/fish-behavior.md` records procedural primitives, stable real IDs, exactly two entities, shared-resource lifecycle, and code-only spawning. `src/entities/fish.test.ts` verifies catalog count/IDs/styles, mesh parts, shared disposal, and prototype count. |
+| 2. Test Quality Check | PASS | `pnpm test` passed: 11 files, 134 tests. New fish tests contain assertions for catalog values, mesh composition, reference-counted disposal/idempotence, and exactly two prototypes; no skipped tests or network dependence. |
+| 3. Standard Quality Check | PASS | `pnpm format`, `pnpm lint`, `pnpm typecheck`, and `pnpm build` all exited 0; build completed successfully. pnpm reported the environment is Node v22.22.1 while the manifest targets >=24, an environment warning rather than a code failure. |
+| 4. Security Review | PASS | No new dependencies, network loads, trackers, external fonts/CDNs, secrets, persistence writes, DOM injection, or unsafe deserialization. Procedural meshes use static catalog values only. |
+| 5. Code Review | PASS | Phase diff reviewed for entity ownership, idempotent disposal, render-loop ordering, no per-frame allocations, and catalog/entity separation. P1-R2 pins prototype selection so future catalog expansion does not change the two-fish starter spawn. No blocking issues found. |
 
 ## Rework tasks
 
@@ -101,7 +115,7 @@ sleeping/night presentation, HUD, persistence, audio, and playtest verification
 
 ## Completion
 
-- Status: in progress
-- Key commits: pending
+- Status: done
+- Key commits: `d54f524` (P1-T1), `b8729e1` (P1-T2), `de81b4b` (P1-T3), `ff83ba2` (rework plan), `7a86ecc` (P1-R1), `f372e91` (P1-R2)
 - Domain spec(s): `docs/specs/fish-behavior.md`
 - Follow-ups: steering and other Phase 2 fish behavior remain in issues #38–#42.
