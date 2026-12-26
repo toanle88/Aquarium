@@ -51,7 +51,7 @@ Phase 2 issues).
 
 ## Context
 
-- Baseline commit (`P1_BASE` for the first phase): `f372e91`
+- Baseline commit (`P1_BASE` for the first phase): `4c452ee`
 - Branch / PR / issue: `feat/38-autonomous-swimming` / GitHub #38
 
 ## Plan
