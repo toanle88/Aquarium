@@ -23,27 +23,27 @@ owned GPU resources and media-query listeners are released on teardown.
 
 ## Acceptance criteria
 
-- [ ] REQ-1: A pooled bubble field continuously reuses a fixed number of bubble
+- [x] REQ-1: A pooled bubble field continuously reuses a fixed number of bubble
   meshes; bubbles rise inside the tank, wrap to a deterministic lower position
   after reaching the surface, and `update()` performs no per-frame allocations.
-- [ ] REQ-2: Caustics are a subtle transparent overlay positioned just above the
+- [x] REQ-2: Caustics are a subtle transparent overlay positioned just above the
   sand floor, so the animated light pattern affects the sand only and does not
   alter the water, glass, backdrop, or plinth.
-- [ ] REQ-3: `prefers-reduced-motion: reduce` disables bubble motion/visibility
+- [x] REQ-3: `prefers-reduced-motion: reduce` disables bubble motion/visibility
   and freezes caustics; live media-query changes apply immediately without
   rebuilding the atmosphere.
-- [ ] REQ-4: The atmosphere is wired into `TankScene`/the render loop, exported
+- [x] REQ-4: The atmosphere is wired into `TankScene`/the render loop, exported
   from `src/world/index.ts`, and defaults to normal motion when no media query
   is supplied.
-- [ ] REQ-5: `dispose()` is idempotent, removes the atmosphere group, disposes
+- [x] REQ-5: `dispose()` is idempotent, removes the atmosphere group, disposes
   shared geometry/material/texture resources, and unregisters the media-query
   listener; updates after disposal are no-ops.
-- [ ] REQ-6: Pure motion/configuration rules have meaningful Vitest coverage;
+- [x] REQ-6: Pure motion/configuration rules have meaningful Vitest coverage;
   tests do not attempt Three.js rendering or browser GPU behavior.
-- [ ] REQ-7: The tank-scene living spec, docs index metadata, architecture map,
+- [x] REQ-7: The tank-scene living spec, docs index metadata, architecture map,
   roadmap checkbox, and `[Unreleased]` changelog entry describe the delivered
   atmosphere behavior.
-- NFRs: no runtime external assets or dependencies; no per-frame allocations;
+- [x] NFRs: no runtime external assets or dependencies; no per-frame allocations;
   respect the 60 FPS tablet target, existing reduced-motion camera behavior,
   and GPU disposal/lifecycle invariants.
 
