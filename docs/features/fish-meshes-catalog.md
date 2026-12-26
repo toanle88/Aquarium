@@ -91,6 +91,14 @@ sleeping/night presentation, HUD, persistence, audio, and playtest verification
 | 4. Security Review | NEEDS MANUAL CHECK | Pending Phase 1 implementation. |
 | 5. Code Review | NEEDS MANUAL CHECK | Pending Phase 1 implementation. |
 
+## Rework tasks
+
+- [ ] `P1-R1` Format the fish entity exports and tests; verify: `pnpm format`;
+  commit: `fix(fish): format fish foundation files [P1-R1]`
+- [ ] `P1-R2` Keep the two prototype species stable when the catalog expands;
+  verify: fish tests, typecheck, and full phase gates; commit:
+  `fix(fish): pin prototype spawn species [P1-R2]`
+
 ## Completion
 
 - Status: in progress
