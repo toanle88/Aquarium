@@ -12,6 +12,11 @@ release is tagged; until then everything lands under `Unreleased`.
 
 ### Added
 
+- Added autonomous swimming for the two Phase 2 prototype fish (#38): pure
+  Vitest-covered steering with reselected wander targets, speed/turn limits,
+  soft wall avoidance, body-aware safe-volume bounds, hard clamping, and
+  smooth facing in the live fish entities. Fish do not school in this phase.
+
 - Added the Phase 2 fish foundation (#37): stable Clownfish and Neon Tetra
   catalog entries, two procedural rounded prototype fish with expressive eyes,
   catalog-backed `FishEntity` lifecycle/resource ownership, and code-spawned

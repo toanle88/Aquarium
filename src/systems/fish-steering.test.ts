@@ -1,0 +1,111 @@
+import { describe, expect, it } from 'vitest';
+
+import { FISH_DEFS } from '@/data/fish-catalog.ts';
+
+import {
+  DEFAULT_FISH_STEERING_TUNING,
+  createFishSteeringState,
+  getFishMovementBounds,
+  reselectWanderTarget,
+  updateFishSteering,
+} from './fish-steering.ts';
+
+const profile = FISH_DEFS[0].swim;
+const bounds = getFishMovementBounds({ x: 0.4, y: 0.3, z: 0.2 });
+
+describe('fish steering', () => {
+  it('derives centre bounds by subtracting body extent from every safe limit', () => {
+    expect(bounds.minX).toBeCloseTo(-4);
+    expect(bounds.maxX).toBeCloseTo(4);
+    expect(bounds.minY).toBeCloseTo(0.9);
+    expect(bounds.maxY).toBeCloseTo(5.1);
+    expect(bounds.minZ).toBeCloseTo(-2.2);
+    expect(bounds.maxZ).toBeCloseTo(2.2);
+  });
+
+  it('reselects targets inside the body-aware volume and resets target age', () => {
+    const state = createFishSteeringState(0, 2, 0, bounds, () => 0.25);
+    state.targetAgeSeconds = 3;
+
+    reselectWanderTarget(state, bounds, () => 0.75);
+
+    expect(state.targetX).toBeCloseTo(2);
+    expect(state.targetY).toBeCloseTo(4.05);
+    expect(state.targetZ).toBeCloseTo(1.1);
+    expect(state.targetAgeSeconds).toBe(0);
+  });
+
+  it('hard-clamps a state beyond every bound and removes outward velocity', () => {
+    const state = createFishSteeringState(0, 2, 0, bounds, () => 0.5);
+    state.x = bounds.maxX + 2;
+    state.y = bounds.minY - 2;
+    state.z = bounds.maxZ + 2;
+    state.velocityX = 1;
+    state.velocityY = -1;
+    state.velocityZ = 1;
+
+    updateFishSteering(state, 0, bounds, profile, {
+      ...DEFAULT_FISH_STEERING_TUNING,
+      wallAvoidanceStrength: 0,
+    });
+
+    expect(state.x).toBe(bounds.maxX);
+    expect(state.y).toBe(bounds.minY);
+    expect(state.z).toBe(bounds.maxZ);
+    expect(state.velocityX).toBe(0);
+    expect(state.velocityY).toBe(0);
+    expect(state.velocityZ).toBe(0);
+  });
+
+  it('keeps speed at or below the catalog maximum', () => {
+    const state = createFishSteeringState(0, 2, 0, bounds, () => 0.99);
+
+    for (let index = 0; index < 20; index += 1) {
+      updateFishSteering(state, 0.05, bounds, profile);
+      const speed = Math.sqrt(
+        state.velocityX * state.velocityX +
+          state.velocityY * state.velocityY +
+          state.velocityZ * state.velocityZ,
+      );
+      expect(speed).toBeLessThanOrEqual(profile.maxSpeed + 0.000001);
+    }
+  });
+
+  it('limits heading change by the catalog turn rate', () => {
+    const wideBounds = {
+      minX: -100,
+      maxX: 100,
+      minY: -100,
+      maxY: 100,
+      minZ: -100,
+      maxZ: 100,
+    };
+    const state = createFishSteeringState(0, 0, 0, wideBounds, () => 0.5);
+    state.velocityX = profile.maxSpeed;
+    state.velocityY = 0;
+    state.velocityZ = 0;
+    state.targetX = 0;
+    state.targetY = 100;
+    state.targetZ = 0;
+
+    updateFishSteering(state, 0.05, wideBounds, profile, {
+      ...DEFAULT_FISH_STEERING_TUNING,
+      wallAvoidanceStrength: 0,
+    });
+
+    const heading = Math.atan2(state.velocityY, state.velocityX);
+    expect(heading).toBeGreaterThan(0);
+    expect(heading).toBeLessThanOrEqual(profile.maxTurnRate * 0.05 + 0.000001);
+  });
+
+  it('uses the render-loop clamp for invalid or stalled dt values', () => {
+    const state = createFishSteeringState(0, 2, 0, bounds, () => 0.9);
+    const start = { x: state.x, y: state.y, z: state.z };
+
+    updateFishSteering(state, Number.POSITIVE_INFINITY, bounds, profile);
+
+    expect(state.x).toBe(start.x);
+    expect(state.y).toBe(start.y);
+    expect(state.z).toBe(start.z);
+  });
+});

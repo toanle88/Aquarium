@@ -1,7 +1,7 @@
 ---
 status: current
 last_verified: 2026-12-26
-verified_at_commit: 6f541d2
+verified_at_commit: 9779348
 source_files:
   - src/core/render-loop.ts
   - src/core/render-loop.test.ts
@@ -13,6 +13,8 @@ source_files:
   - src/world/camera.ts
   - src/world/gestures.ts
   - src/main.ts
+  - src/entities/fish.ts
+  - src/systems/fish-steering.ts
 ---
 
 # Render Loop & Entity Lifecycle
@@ -102,12 +104,14 @@ calm rather than broken.
 
 The composition root in `src/main.ts` creates the `TankScene`, constructs its
 camera/gesture wiring, creates the two code-spawned prototype fish (#37), and
-registers fish before the scene on this loop. The scene's `update(dt)`
-delegates the pooled bubbles/caustics atmosphere (#24); on `pagehide`, the
-loop disposes fish handles before the scene's remaining world-owned GPU
-resources. Camera controls (#22) are updated by their own rig. Fish steering
-and other behavior systems extend these registered fish in the remaining
-Phase 2 issues.
+registers fish before the scene on this loop. Each fish's `update(dt)` advances
+the pure autonomous steering rules from `systems/fish-steering.ts` (#38) using
+the loop's clamped seconds, then applies the result to its mesh. The scene's
+`update(dt)` delegates the pooled bubbles/caustics atmosphere (#24); on
+`pagehide`, the loop disposes fish handles before the scene's remaining
+world-owned GPU resources. Camera controls (#22) are updated by their own rig.
+Feeding and other behavior systems extend these registered fish in the
+remaining Phase 2 issues.
 Frequent spawns (particles, pellets) must be pooled per the performance
 rules in `docs/ARCHITECTURE.md` — pooling itself arrives with those
 systems.
