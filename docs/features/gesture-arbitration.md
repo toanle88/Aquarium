@@ -90,7 +90,7 @@ verification (#25), atmosphere (#24).
   yet — Phase 2 subscribes);
   verify: `pnpm lint && pnpm typecheck && pnpm test && pnpm build`;
   commit: `feat(world): wire gesture arbiter into composition root [P1-T3]`
-- [ ] `P1-T4` Docs/spec for the rule — deliverable: `docs/specs/tank-scene.md`
+- [x] `P1-T4` Docs/spec for the rule — deliverable: `docs/specs/tank-scene.md`
   (Gesture arbitration section + metadata), `ROADMAP.md` (tick box),
   `CHANGELOG.md`; verify: `pnpm format` + link/frontmatter check;
   commit: `docs(specs): document gesture arbitration rule [P1-T4]`
@@ -112,7 +112,7 @@ changes need user confirmation.
 
 ## Spec updates
 
-- [ ] `docs/specs/tank-scene.md` updated for implemented behavior; metadata
+- [x] `docs/specs/tank-scene.md` updated for implemented behavior; metadata
   (`last_verified`, `verified_at_commit`, `source_files`) bumped; ROADMAP
   Phase 1 gesture-arbitration box ticked; CHANGELOG entry added
 

@@ -1,12 +1,14 @@
 ---
 status: current
 last_verified: 2026-12-26
-verified_at_commit: 2863342
+verified_at_commit: 0a097f1
 source_files:
   - src/world/tank-scene.ts
   - src/world/lighting.ts
   - src/world/camera.ts
   - src/world/camera.test.ts
+  - src/world/gestures.ts
+  - src/world/gestures.test.ts
   - src/world/index.ts
   - src/main.ts
   - src/core/constants.ts
@@ -14,9 +16,10 @@ source_files:
 
 # Tank Scene
 
-Present truth for the static tank environment (issues #20/#21, Phase 1). The
-executable forms are `TankScene` in `src/world/tank-scene.ts` and the
-lighting rig in `src/world/lighting.ts`; `src/main.ts`
+Present truth for the static tank environment (issues #20/#21/#23, Phase 1). The
+executable forms are `TankScene` in `src/world/tank-scene.ts`, the
+lighting rig in `src/world/lighting.ts`, and gesture arbitration in
+`src/world/gestures.ts`; `src/main.ts`
 is only the composition root (renderer, loop, resize, visibility) and
 adds the scene/camera the world layer builds. Sized from the shared
 constants in `src/core/constants.ts` — never magic numbers per file.
@@ -95,6 +98,40 @@ backdrop edge can appear at any camera azimuth:
   query and disposes the controls (all canvas/document listeners);
   `update()` after dispose is a no-op. The loop's `pagehide` disposal
   in `main.ts` tears it down with the tank scene.
+
+## Gesture arbitration: tap-vs-drag rule (#23)
+
+- **Rule (pure classifier):** `classifyPointerGesture` in
+  `src/world/gestures.ts` decides one press from its start/end position
+  and time plus the active-pointer count. Within both inclusive
+  thresholds it is a `tap`: `TAP_MAX_DISTANCE_PX` = 16 CSS px of
+  press-to-release drift and `TAP_MAX_DURATION_MS` = 600 ms — sized for
+  young children (sloppier/slower than adult taps, yet well under the
+  48px touch target). Drift beyond 16px is a `drag` (however long it
+  took); holding beyond 600ms without that drift is `none` (a
+  long-press, neither tap nor drag). Multi-pointer, non-finite, and
+  negative-duration samples are never a tap. Both thresholds are
+  overridable (invalid overrides fall back to the defaults).
+- **Mode rule:** `GestureArbiter.setMode` switches between `view`
+  (default: `OrbitControls` enabled — drag orbits/zooms and a
+  sub-threshold tap is still recognised on release) and `interact`
+  (`controls.enabled = false` — Phase 2 tap-to-feed and Phase 4 decor
+  taps/drags reach gameplay listeners with zero camera movement).
+  Switching mode cancels any in-progress press so a tap can never be
+  emitted in the new mode from a press started in the old one.
+- **Arbiter behaviour:** `GestureArbiter` observes `pointerdown`/`up`/
+  `cancel` on the canvas and emits recognised taps via `onTap` (release
+  position, duration, drift distance). A second pointer (pinch/second
+  finger) or `pointercancel` cancels the pending tap permanently;
+  non-primary-button presses never start one. It never calls
+  `preventDefault`/`stopPropagation`, so `OrbitControls` (pinch-zoom in
+  `view` mode) and future gameplay listeners keep receiving every event.
+  Wired in `main.ts` against the camera rig's controls in `view` mode;
+  no tap consumer exists yet (Phase 2 subscribes).
+- **Lifecycle:** event-driven only (not a loop `Entity`, no per-frame
+  work). `dispose()` is idempotent, removes its three listeners, and
+  re-enables the controls if it had disabled them; calls after dispose
+  are no-ops.
 
 ## Lighting rig & shadow policy (#21)
 
