@@ -18,6 +18,8 @@ describe('prototype fish catalog and entities', () => {
     const fish = new FishEntity(FISH_DEFS[0]);
     expect(fish).toBeInstanceOf(FishEntity);
     expect(fish.definition).toBe(FISH_DEFS[0]);
+    expect(fish.definition.swim.maxSpeed).toBeGreaterThan(0);
+    expect(fish.definition.swim.maxTurnRate).toBeGreaterThan(0);
     expect(fish.object.children.map((child) => child.name)).toEqual([
       'fish-body',
       'fish-tail',

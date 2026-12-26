@@ -58,7 +58,7 @@ Phase 2 issues).
 
 ### Phase 1: Steering and safe-volume integration — autonomous prototype motion
 
-- [ ] `P1-T1` Add catalog-backed movement tuning and pure steering rules —
+- [x] `P1-T1` Add catalog-backed movement tuning and pure steering rules —
   deliverable: `src/types/catalog.ts`, `src/data/fish-catalog.ts`,
   `src/systems/fish-steering.ts`, `src/systems/fish-steering.test.ts`, and
   exports; verify: targeted Vitest tests and typecheck; commit:

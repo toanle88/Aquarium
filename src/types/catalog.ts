@@ -29,12 +29,28 @@ export interface FishDef {
   bodyColor: number;
   /** Accent colour for the tail and fins. */
   accentColor: number;
+  /** Autonomous movement tuning and conservative body bounds. */
+  swim: FishSwimProfile;
   /** Optional kid-friendly fun fact for the shop/collection (Phase 5/6). */
   funFact?: string;
 }
 
 /** Procedural silhouettes available to the prototype fish catalog. */
 export type FishMeshStyle = 'round' | 'slender';
+
+/** Movement tuning and conservative half-extents for one fish silhouette. */
+export interface FishSwimProfile {
+  /** Maximum centre-of-mass speed in world units per second. */
+  maxSpeed: number;
+  /** Maximum facing turn rate in radians per second. */
+  maxTurnRate: number;
+  /** Half-extents of the rendered fish at scale 1, used for safe bounds. */
+  bodyExtent: {
+    x: number;
+    y: number;
+    z: number;
+  };
+}
 
 /** Static definition of one decoration item. */
 export interface DecorDef {
