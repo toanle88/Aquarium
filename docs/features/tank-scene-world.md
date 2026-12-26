@@ -59,7 +59,7 @@ docs sweep beyond this slice (#26), fish/decor/HUD/save wiring.
 
 - [ ] `P1-T1` Persist this plan — deliverable: `docs/features/tank-scene-world.md`;
   verify: `git diff --check`; commit: `docs(features): persist tank scene plan [P1-T1]`
-- [ ] `P1-T2` Build tank scene in `world/` — deliverable:
+- [x] `P1-T2` Build tank scene in `world/` — deliverable:
   `src/world/tank-scene.ts`, `src/world/index.ts`, `src/world/tank-scene.test.ts`;
   verify: `pnpm vitest run src/world/tank-scene.test.ts` + typecheck;
   commit: `feat(world): add glass tank scene with sand and backdrops [P1-T2]`
