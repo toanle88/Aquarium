@@ -23,9 +23,18 @@ export interface FishDef {
   earnRatePerMinute: number;
   /** Default overall scale of the live fish mesh relative to 1. */
   defaultSize: number;
+  /** Procedural mesh silhouette used by live fish entities. */
+  meshStyle: FishMeshStyle;
+  /** Base body colour for the procedural mesh. */
+  bodyColor: number;
+  /** Accent colour for the tail and fins. */
+  accentColor: number;
   /** Optional kid-friendly fun fact for the shop/collection (Phase 5/6). */
   funFact?: string;
 }
+
+/** Procedural silhouettes available to the prototype fish catalog. */
+export type FishMeshStyle = 'round' | 'slender';
 
 /** Static definition of one decoration item. */
 export interface DecorDef {

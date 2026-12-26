@@ -6,6 +6,7 @@ import {
   applyResize,
   isWebGL2Available,
 } from './core/index.ts';
+import { createPrototypeFish } from './entities/index.ts';
 import { GestureArbiter, TankCameraRig, TankScene } from './world/index.ts';
 import './style.css';
 
@@ -42,6 +43,13 @@ function init(): void {
   // the composition root wiring renderer + loop + resize + visibility.
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const tank = new TankScene({ reducedMotionQuery });
+  // Phase 2 prototypes are code-spawned, not save-loaded. Fish entities are
+  // registered before the tank so pagehide disposes their shared GPU handles
+  // before TankScene traverses its remaining scene resources.
+  const prototypeFish = createPrototypeFish();
+  for (const fish of prototypeFish) {
+    tank.object.add(fish.object);
+  }
   const { scene, camera } = tank;
 
   // Kid-proof constrained OrbitControls rig (#22): front-side arc,
@@ -66,6 +74,9 @@ function init(): void {
       renderer.render(scene, camera);
     },
   });
+  for (const fish of prototypeFish) {
+    loop.addEntity(fish);
+  }
   loop.addEntity(tank);
   loop.addEntity(cameraRig);
   loop.attachVisibility(document);
