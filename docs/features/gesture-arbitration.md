@@ -1,9 +1,9 @@
 ---
-status: in-progress
+status: done
 feature: gesture-arbitration
 roadmap_ref: "Phase 1, https://github.com/toanle88/Aquarium/issues/23 (parent #19)"
 last_verified: 2026-12-26
-verified_at_commit: 9f0bacd
+verified_at_commit: 145246a
 source_files:
   - src/world/gestures.ts
   - src/world/gestures.test.ts
@@ -76,7 +76,7 @@ verification (#25), atmosphere (#24).
 
 ### Phase 1: Tap classifier + mode arbiter in world/ — pure rule, arbiter entity, main wiring, spec
 
-- [ ] `P1-T1` Persist this plan — deliverable: `docs/features/gesture-arbitration.md`;
+- [x] `P1-T1` Persist this plan — deliverable: `docs/features/gesture-arbitration.md`;
   verify: `git diff --check`; commit: `docs(features): persist gesture arbitration plan [P1-T1]`
 - [x] `P1-T2` Add pure tap classifier + arbiter — deliverable: `src/world/gestures.ts`
   (`TAP_MAX_DISTANCE_PX`, `TAP_MAX_DURATION_MS`, `classifyPointerGesture`,
@@ -101,7 +101,7 @@ verification (#25), atmosphere (#24).
   `src/world/gestures.test.ts`, this file;
   verify: `pnpm lint && pnpm typecheck && pnpm test && pnpm build` + re-run all five gates;
   commit: `fix(world): guard gesture press start and coerce mode [P1-R1]`
-- [ ] `P1-T5` Record five-gate results and close plan — deliverable: this file;
+- [x] `P1-T5` Record five-gate results and close plan — deliverable: this file;
   verify: all gates PASS (rework loop if any FAIL);
   commit: `docs(features): complete gesture arbitration after quality gates [P1-T5]`
 
@@ -130,15 +130,15 @@ changes need user confirmation.
 
 | Gate | Status | Evidence / Findings |
 | --- | --- | --- |
-| 1. Requirement Check | PASS / FAIL | |
-| 2. Test Quality Check | PASS / FAIL | |
-| 3. Standard Quality Check | PASS / FAIL | |
-| 4. Security Review | PASS / FAIL | |
-| 5. Code Review | PASS / FAIL | |
+| 1. Requirement Check | PASS | REQ-1..7 mapped to diff 9f0bacd..145246a: classifier + inclusive boundaries (`classifyPointerGesture`, boundary tests) REQ-1; 16px/600ms constants + override tests REQ-2; mode rule (`view` enabled / `interact` disabled, mode-switch cancels press) REQ-3; arbiter tap emission + second-pointer/`pointercancel`/non-primary cancellation, no `preventDefault` anywhere REQ-4; idempotent dispose/restore-controls tests REQ-5; `src/main.ts:61` wiring + `src/world/index.ts` exports REQ-6; tank-scene spec section + ROADMAP tick + CHANGELOG REQ-7. No scope creep: no feed/decor behaviour, no #24/#25 work. |
+| 2. Test Quality Check | PASS | `pnpm test`: 9 files, 125 tests passed (24 new gesture tests: threshold boundaries ±1, diagonal drift, multi-pointer/NaN/Infinity/negative-duration, custom-threshold fallback, mode gating + invalid-mode coercion, tap payload, long-press, second-pointer/no-press-first cancellation, mode-switch cancellation, dispose/listener-removal). No skipped tests (grep clean). Pure logic + fake DOM only — no Three.js rendering tests per repo rule. Re-run after P1-R1: still 125 passed. |
+| 3. Standard Quality Check | PASS | `pnpm lint` exit 0; `pnpm typecheck` clean; `pnpm format` all files pass; `pnpm build` succeeded (pre-existing three.js chunk-size warning only). Node v22 engine warning only (repo pins >=24; commands still ran). Plan ticked per task in own commits; spec metadata bumped. |
+| 4. Security Review | PASS | Independent subagent review of 9f0bacd..37820c5 + post-rework diff grep: no injection sinks, secrets, network/storage, trackers, external assets, or purchase prompts in added `src/` lines; `package.json`/`pnpm-lock.yaml` untouched (0-line diff, plain Pointer Events, no new deps). One Low (unvalidated `GestureMode` from untyped callers, fail-closed) fixed in P1-R1 via `safeGestureMode` coercion. No issues at any severity remaining. |
+| 5. Code Review | PASS (after rework) | Cycle 1 manual review (delegated subagent unavailable — usage limit; reviewed diff directly): `#activePointers` was tracked but never read, allowing a no-press first pointer (e.g. right-button) to let a second pointer start a tap → rework `P1-R1` (145246a) gates press start on sole-active-pointer and coerces mode; added regression tests. Cycle 2 re-review PASS: remaining `new`/`Set` uses are construction/event-time only (no per-frame path — arbiter is event-driven), dispose restores controls, `main.ts` pagehide ordering correct (arbiter before loop/rig disposal). No blocking issues remaining. |
 
 ## Completion
 
-- Status: <in progress / done / blocked>
-- Key commits: <short hashes per task>
+- Status: done
+- Key commits: P1-T1 f4f844a, P1-T2 22caf82, P1-T3 0a097f1, P1-T4 37820c5, P1-R1 145246a, P1-T5 (this commit)
 - Domain spec(s): [`docs/specs/tank-scene.md`](../specs/tank-scene.md)
-- Follow-ups: Phase 2 subscribes `onTap` for tap-to-feed and switches to `interact` mode in feed mode; Phase 4 decor mode likewise; #24 atmosphere, #25 verification gate (incl. real-iPad tap feel — manual check still outstanding by design), #26 docs sweep
+- Follow-ups: Phase 2 subscribes `onTap` for tap-to-feed and switches to `interact` mode in feed mode; Phase 4 decor mode likewise; #24 atmosphere, #25 verification gate (incl. real-iPad tap feel — manual check still outstanding by design), #26 docs sweep. Non-blocking: fake-DOM tests do not exercise real `OrbitControls` pointer handling alongside the arbiter (composition is by registration order + the `enabled` flag, verified structurally only); Gate 5 cycle 1 was a manual review because the delegated reviewer hit a usage limit.
