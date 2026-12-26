@@ -27,3 +27,8 @@ export const FISH_DEFS: readonly FishDef[] = [
     funFact: 'Neon tetras like to sparkle and explore together.',
   },
 ];
+
+/** The two species used by the code-spawned Phase 2 prototype tank. */
+export const PROTOTYPE_FISH_DEFS: readonly FishDef[] = FISH_DEFS.filter(
+  (definition) => definition.id === 'clownfish' || definition.id === 'neon-tetra',
+);

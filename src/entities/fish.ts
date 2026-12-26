@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-import { FISH_DEFS } from '@/data/fish-catalog.ts';
+import { PROTOTYPE_FISH_DEFS } from '@/data/fish-catalog.ts';
 import type { Entity } from '@/core/index.ts';
 import type { FishDef, FishMeshStyle } from '@/types/index.ts';
 
@@ -188,11 +188,11 @@ export class FishEntity implements Entity {
 
 /** Build the two code-spawned prototype fish required by issue #37. */
 export function createPrototypeFish(): FishEntity[] {
-  if (FISH_DEFS.length !== 2) {
+  if (PROTOTYPE_FISH_DEFS.length !== 2) {
     throw new Error('The prototype tank requires exactly two fish definitions.');
   }
   const factory = new FishMeshFactory();
-  return FISH_DEFS.map((definition) => new FishEntity(definition, factory));
+  return PROTOTYPE_FISH_DEFS.map((definition) => new FishEntity(definition, factory));
 }
 
 export const PROTOTYPE_FISH_COUNT = 2;
