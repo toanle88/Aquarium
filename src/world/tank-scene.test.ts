@@ -51,12 +51,28 @@ describe('TankScene', () => {
 
   it('adds warm day lights with no shadows', () => {
     const tank = new TankScene();
-    const lights = tank.lights.children;
-    expect(lights).toHaveLength(2);
-    expect(lights[0]).toBeInstanceOf(THREE.AmbientLight);
-    expect(lights[1]).toBeInstanceOf(THREE.DirectionalLight);
-    expect((lights[1] as THREE.DirectionalLight).castShadow).toBe(false);
+    expect(tank.lights).toBe(tank.lighting.group);
+    expect(tank.lights.children).toContain(tank.lighting.ambient);
+    expect(tank.lights.children).toContain(tank.lighting.key);
+    expect(tank.lighting.ambient).toBeInstanceOf(THREE.AmbientLight);
+    expect(tank.lighting.key).toBeInstanceOf(THREE.DirectionalLight);
+    expect(tank.lighting.key.castShadow).toBe(false);
+    expect(tank.lighting.mode).toBe('day');
     expect(tank.scene.children).toContain(tank.lights);
+    tank.dispose();
+  });
+
+  it('dims via the exposed rig without rewiring (Phase 3 Night Lamp)', () => {
+    const tank = new TankScene();
+    const dayIntensity = tank.lighting.key.intensity;
+
+    tank.lighting.setMode('night');
+    expect(tank.lighting.key.intensity).toBeLessThan(dayIntensity);
+    expect(tank.lighting.key.castShadow).toBe(false);
+    expect(tank.scene.children).toContain(tank.lights);
+
+    tank.lighting.setMode('day');
+    expect(tank.lighting.key.intensity).toBe(dayIntensity);
     tank.dispose();
   });
 
