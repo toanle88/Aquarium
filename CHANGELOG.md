@@ -9,6 +9,14 @@ release is tagged; until then everything lands under `Unreleased`.
 
 ### Added
 
+- Tank scene in `src/world/` (`src/world/tank-scene.ts`, spec in
+  [`docs/specs/tank-scene.md`](./docs/specs/tank-scene.md)): translucent
+  glass box on a plinth, water surface at `y = TANK_HEIGHT`, procedural
+  speckled sand at `y = 0`, warm room backdrop outside and teal water
+  gradient inside (both enclosing volumes), starting camera and warm
+  day lights moved out of `main.ts`; the Phase 0 demo entity was
+  removed. Constrained camera (#22) and bubbles/caustics (#24) follow.
+  (#20)
 - Asset pipeline, accessibility/privacy standards, deploy target, and
   Phase 0 concept decisions (`src/core/asset-loading.ts` `LoadingManager`
   failure fallback, [`docs/standards/threejs.md`](./docs/standards/threejs.md)

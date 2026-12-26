@@ -1,14 +1,14 @@
 ---
 status: current
-last_verified: 2026-12-25
-verified_at_commit: 5ccc185
+last_verified: 2026-12-26
+verified_at_commit: f8b5265
 source_files:
   - src/main.ts
   - src/core/constants.ts
   - src/core/render-loop.ts
   - src/core/entity.ts
   - src/core/webgl.ts
-  - src/entities/demo-entity.ts
+  - src/world/tank-scene.ts
   - src/types/save.ts
   - src/state/save-data.ts
   - src/types/catalog.ts
@@ -38,14 +38,17 @@ the loop, resize, and visibility handling) and `style.css` exist, plus
 the folder structure, tank constants, and core types from #4: every
 folder below now exists, with `core/constants.ts`, `types/`
 (`SaveData`, `FishDef`, `DecorDef`), and empty typed catalogs in
-`data/` carrying real content, while `systems/`, `world/`, and `ui/`
-are compiling placeholders only, while `state/` carries the implemented
+`data/` carrying real content, while `systems/` and `ui/` are
+compiling placeholders only, while `state/` carries the implemented
 save-data contract core (#6, pure logic; Phase 3 wires it into the
 game). The render loop + `Entity` lifecycle (#7,
 [`docs/specs/render-loop.md`](./specs/render-loop.md)) fills `core/`
-(`render-loop.ts`, `entity.ts`, `webgl.ts`) and adds a demo entity in
-`entities/` — real entities arrive in Phases 2/4 against that contract.
-`systems/` and `world/` remain placeholders until Phases 1–2.
+(`render-loop.ts`, `entity.ts`, `webgl.ts`). The tank scene (#20,
+[`docs/specs/tank-scene.md`](./specs/tank-scene.md)) fills `world/`
+(glass box, plinth, water surface, sand, backdrops, starting camera,
+day lights); the Phase 0 demo entity was removed once it landed, and
+real fish/decor entities arrive in Phases 2/4 against the same
+contract. `systems/` remains a placeholder until Phase 2.
 
 ## Folder map
 
@@ -59,12 +62,14 @@ src/
                              `webgl.ts` from #7 — see
                              specs/render-loop.md).
   entities/      Live runtime objects (fish, decorations, food).
-                             Demo entity (#7) proves the lifecycle;
-                             real entities in Phases 2/4.
+                             Placeholder until Phases 2/4 (demo removed
+                             in #20; lifecycle contract in core/).
   systems/       Behaviour rules over entities (steering,
                              economy, collision, feeding). Placeholder.
-  world/         The tank itself: box, sand, camera, lighting,
-                             bubbles/caustics. Placeholder until Phase 1.
+  world/         The tank itself: glass box, plinth, water surface,
+                             sand, backdrops, starting camera, day
+                             lights (`tank-scene.ts`, #20); bubbles/
+                             caustics arrive in #24.
   data/          Static catalogs: FishDef, DecorDef, prices,
                              unlocks, fun facts. Data only, no behaviour.
                              Empty typed catalogs until Phases 2/4/5.

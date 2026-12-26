@@ -1,14 +1,14 @@
 ---
 status: current
-last_verified: 2026-12-25
-verified_at_commit: 5ccc185
+last_verified: 2026-12-26
+verified_at_commit: f8b5265
 source_files:
   - src/core/render-loop.ts
   - src/core/render-loop.test.ts
   - src/core/entity.ts
   - src/core/entity.test.ts
   - src/core/webgl.ts
-  - src/entities/demo-entity.ts
+  - src/world/tank-scene.ts
   - src/main.ts
 ---
 
@@ -69,10 +69,10 @@ them together. Performance rules live in
   and cancels RAF; an entity added to an already-disposed loop is
   disposed immediately (never leaked). `removeEntity()` unregisters
   **without** disposing — ownership stays with the caller.
-- The demo entity (`src/entities/demo-entity.ts`) proves the contract:
-  it spins a mesh in `update(dt)` (`spinScale: 0` freezes it for
-  `prefers-reduced-motion`, wired in `main.ts`) and on `dispose()`
-  removes itself from its parent and releases geometry/material.
+- The tank scene (`src/world/tank-scene.ts`, #20) is the first real
+  entity on the loop after the Phase 0 demo placeholder was removed:
+  its `update()` is a no-op (animations arrive with #24) and `dispose()`
+  releases every geometry/material/texture under the scene.
   `main.ts` disposes the loop on `pagehide` so unmount leaks nothing.
 
 ## WebGL fallback & support matrix
@@ -95,10 +95,11 @@ This is a *target* matrix: the runtime probe above is the source of
 truth for any given device, and the fallback keeps unsupported devices
 calm rather than broken.
 
-## Wiring (Phase 1, not yet implemented)
+## Wiring (Phase 1+)
 
-The tank scene, camera controls, bubbles/caustics (Phase 1) and real
-fish/decorations (Phases 2/4) register as entities/systems on this
-loop unchanged. Frequent spawns (particles, pellets) must be pooled
-per the performance rules in `docs/ARCHITECTURE.md` — pooling itself
-arrives with those systems.
+The tank scene (#20, see [`tank-scene.md`](./tank-scene.md)) registers
+on this loop unchanged; camera controls (#22), bubbles/caustics (#24)
+and real fish/decorations (Phases 2/4) follow the same pattern.
+Frequent spawns (particles, pellets) must be pooled per the performance
+rules in `docs/ARCHITECTURE.md` — pooling itself arrives with those
+systems.
