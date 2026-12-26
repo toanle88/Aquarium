@@ -78,7 +78,7 @@ persistence, currency, Tap the Glass, and the Phase 2 playtest record.
 
 ### Phase 3: Tap wiring and documented contract — interior raycast, composition root, and Phase 2 records
 
-- [ ] `P3-T1` Add safe interior tap target calculation — deliverable: `src/world/feed-target.ts`, tests, and `src/world/index.ts`; verify: pure ray/plane/clamp tests and typecheck; commit: `feat(world): calculate safe tap-to-feed spawn points [P3-T1]`
+- [x] `P3-T1` Add safe interior tap target calculation — deliverable: `src/world/feed-target.ts`, `src/world/feed-target.test.ts`, and `src/world/index.ts`; verify: pure ray/plane/clamp tests and typecheck; commit: `feat(world): calculate safe tap-to-feed spawn points [P3-T1]`
 - [ ] `P3-T2` Wire tap feeding into the prototype composition root — deliverable: `src/main.ts`, relevant entity/world exports; verify: full pnpm quality suite and diff inspection; commit: `feat(main): wire tap-to-feed prototype interaction [P3-T2]`
 - [ ] `P3-T3` Update living docs and roadmap — deliverable: `docs/specs/fish-behavior.md`, `docs/specs/render-loop.md`, `docs/ARCHITECTURE.md`, `ROADMAP.md`, `CHANGELOG.md`, and this plan; verify: full pnpm quality suite plus frontmatter/link/diff checks; commit: `docs(fish): document tap-to-feed behavior [P3-T3]`
 

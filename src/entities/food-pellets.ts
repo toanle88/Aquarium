@@ -1,11 +1,6 @@
 import * as THREE from 'three';
 
-import {
-  SAFE_FLOOR_Y,
-  SAFE_HALF_DEPTH,
-  SAFE_HALF_WIDTH,
-  SAFE_SURFACE_Y,
-} from '@/core/constants.ts';
+import { SAFE_HALF_DEPTH, SAFE_HALF_WIDTH, TANK_FLOOR_Y, TANK_HEIGHT } from '@/core/constants.ts';
 import { clampDeltaSeconds } from '@/core/render-loop.ts';
 import type { Entity } from '@/core/index.ts';
 import {
@@ -104,7 +99,7 @@ export class FoodPelletPool implements Entity {
       return 0;
     }
     const spawnX = clamp(x, -SAFE_HALF_WIDTH, SAFE_HALF_WIDTH);
-    const spawnY = clamp(y, SAFE_FLOOR_Y, SAFE_SURFACE_Y);
+    const spawnY = clamp(y, TANK_FLOOR_Y, TANK_HEIGHT);
     const spawnZ = clamp(z, -SAFE_HALF_DEPTH, SAFE_HALF_DEPTH);
     let dropped = 0;
     for (
