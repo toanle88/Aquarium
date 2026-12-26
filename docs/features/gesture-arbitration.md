@@ -94,6 +94,13 @@ verification (#25), atmosphere (#24).
   (Gesture arbitration section + metadata), `ROADMAP.md` (tick box),
   `CHANGELOG.md`; verify: `pnpm format` + link/frontmatter check;
   commit: `docs(specs): document gesture arbitration rule [P1-T4]`
+- [x] `P1-R1` Rework: actually use `#activePointers` (a press only starts
+  while it is the sole active pointer — fixes a right-button-first press
+  letting a second pointer start a tap) and runtime-coerce `GestureMode`
+  (`interact` only, else `view`) — deliverable: `src/world/gestures.ts`,
+  `src/world/gestures.test.ts`, this file;
+  verify: `pnpm lint && pnpm typecheck && pnpm test && pnpm build` + re-run all five gates;
+  commit: `fix(world): guard gesture press start and coerce mode [P1-R1]`
 - [ ] `P1-T5` Record five-gate results and close plan — deliverable: this file;
   verify: all gates PASS (rework loop if any FAIL);
   commit: `docs(features): complete gesture arbitration after quality gates [P1-T5]`
@@ -109,6 +116,7 @@ changes need user confirmation.
 | 2026-12-26 | Scoped to sub-issue #23 only; single feature Phase 1 | #24–#26 are separate sub-issues of #19 with their own criteria | Atmosphere stays #24; manual iPad verification stays #25 |
 | 2026-12-26 | Standalone `GestureArbiter` in `src/world/gestures.ts` taking a structural controls-like `{ enabled }`, composed in `main.ts`, instead of growing `TankCameraRig` | Keeps the camera rig DOM-listener surface unchanged, makes the mode rule testable without real `OrbitControls` input, and lets Phase 2/4 subscribe without touching the rig | REQ-3/REQ-4/REQ-6; tasks P1-T2/P1-T3 |
 | 2026-12-26 | Thresholds: 16 CSS px drift, 600 ms max duration (both inclusive); over-duration without drift is `none` (long-press), over-drift is `drag` | Young kids press slower and driftier than adults; 16px is well under the 48px touch-target size so a tap on a button-sized target still counts, while 600ms excludes deliberate holds | REQ-1/REQ-2; numbers recorded in spec (P1-T4) |
+| 2026-12-26 | Rework `P1-R1`: `#activePointers` gates press start (sole pointer only) and `GestureMode` is runtime-coerced (`interact` else `view`) | Gate 5 manual review found tracked-but-unread pointer state; Gate 4 flagged unvalidated mode from untyped callers (Low, fail-closed) | REQ-3/REQ-4; behavior/spec unchanged (already documented) |
 
 ## Spec updates
 

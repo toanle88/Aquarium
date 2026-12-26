@@ -155,6 +155,17 @@ describe('GestureArbiter mode rule', () => {
     arbiter.dispose();
   });
 
+  it('coerces an invalid mode from an untyped caller to view', () => {
+    const { controls, arbiter } = makeArbiter({
+      mode: 'bogus' as never,
+    });
+    expect(arbiter.mode).toBe('view');
+    expect(controls.enabled).toBe(true);
+    arbiter.setMode('bogus' as never);
+    expect(arbiter.mode).toBe('view');
+    arbiter.dispose();
+  });
+
   it('works without a controls object (classification only)', () => {
     const element = new FakeElement();
     const taps: GestureTapEvent[] = [];
@@ -260,6 +271,16 @@ describe('GestureArbiter cancellation', () => {
     const { element, taps, arbiter } = makeArbiter();
     press(element, { pointerType: 'mouse', button: 2, timeStamp: 1_000 });
     release(element, { pointerType: 'mouse', button: 2, timeStamp: 1_100 });
+    expect(taps).toHaveLength(0);
+    arbiter.dispose();
+  });
+
+  it('a second pointer after a no-press first pointer starts no tap', () => {
+    const { element, taps, arbiter } = makeArbiter();
+    press(element, { pointerId: 1, pointerType: 'mouse', button: 2, timeStamp: 1_000 });
+    press(element, { pointerId: 2, isPrimary: false, timeStamp: 1_050 });
+    release(element, { pointerId: 2, timeStamp: 1_100 });
+    release(element, { pointerId: 1, pointerType: 'mouse', button: 2, timeStamp: 1_150 });
     expect(taps).toHaveLength(0);
     arbiter.dispose();
   });

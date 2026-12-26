@@ -50,6 +50,10 @@ function safePointerCount(value: number | undefined): number {
   return value === undefined ? 1 : value;
 }
 
+function safeGestureMode(value: GestureMode | undefined): GestureMode {
+  return value === 'interact' ? 'interact' : 'view';
+}
+
 /**
  * Classify one press. Pure and allocation-free. Rules, in order:
  * multi-pointer, non-finite, or negative-duration samples are `none`;
@@ -163,7 +167,7 @@ export class GestureArbiter {
     this.#onTap = options.onTap;
     this.#maxDistancePx = safeMaxDistancePx(options.tapMaxDistancePx);
     this.#maxDurationMs = safeMaxDurationMs(options.tapMaxDurationMs);
-    this.#mode = options.mode ?? 'view';
+    this.#mode = safeGestureMode(options.mode);
     this.#applyModeToControls();
     element.addEventListener('pointerdown', this.#handlePointerDown);
     element.addEventListener('pointerup', this.#handlePointerUp);
@@ -197,7 +201,7 @@ export class GestureArbiter {
     if (this.#disposed) {
       return;
     }
-    this.#mode = mode;
+    this.#mode = safeGestureMode(mode);
     this.#press = null;
     this.#applyModeToControls();
   }
@@ -238,6 +242,11 @@ export class GestureArbiter {
       // the pending tap is cancelled for good, even if this pointer lifts
       // first. OrbitControls still owns pinch in `view` mode.
       this.#press.cancelled = true;
+      return;
+    }
+    if (this.#activePointers.size > 1) {
+      // Another pointer is already down but started no press (e.g. a
+      // right-button press): this pointer must not start one either.
       return;
     }
     // Primary button / touch contact / pen only: a right-click press is
