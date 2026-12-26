@@ -78,6 +78,9 @@ mode UI, and real-device/iPad performance verification (#25).
   `ROADMAP.md`, `CHANGELOG.md`, this plan; verify: format/frontmatter/link
   checks plus all five gates; commit:
   `docs(specs): document tank atmosphere [P1-T5]`
+- [x] `P1-R1` Refresh the `TankScene` lifecycle comment after atmosphere wiring —
+  deliverable: `src/world/tank-scene.ts`; verify: `pnpm format && pnpm lint`;
+  commit: `fix(world): refresh atmosphere lifecycle comment [P1-R1]`
 
 ## Decisions and changes
 
@@ -90,6 +93,7 @@ changes need user confirmation.
 | 2026-12-26 | Use a procedural `DataTexture` caustics pattern instead of a `CanvasTexture` or external asset | Keeps the effect deterministic, dependency-free, and usable in the existing non-DOM test/tooling environment while staying inside texture budgets | REQ-2, P1-T3, tank-scene spec |
 | 2026-12-26 | Implement bubbles and caustics as one `TankAtmosphere` world entity with a fixed bubble pool | Gives the render loop one lifecycle owner and makes teardown/resource disposal explicit | REQ-1/3/5, P1-T3/P1-T4 |
 | 2026-12-26 | Keep pure helpers and `TankAtmosphere` in one world module; P1-T3 focuses on scene/composition wiring and lifecycle tests | The helpers and their owning entity share the same fixed-pool invariants and resource constants | P1-T2/P1-T3 task boundaries; no acceptance-criteria change |
+| 2026-12-26 | Refresh the stale `TankScene` class comment after atmosphere integration | Code review found the implementation comment still described `update()` as a no-op | P1-R1; no behavior change |
 
 ## Spec updates
 

@@ -124,9 +124,9 @@ export interface TankSceneOptions {
 }
 
 /**
- * The static Phase 1 tank environment. Implements `Entity` (no-op
- * `update`: nothing animates until bubbles/caustics land in #24) so the
- * render loop owns its disposal exactly like fish/decor will.
+ * The Phase 1 tank environment. Implements `Entity`; `update(dt)` delegates
+ * the pooled atmosphere animation so the render loop owns its disposal
+ * exactly like fish/decor will.
  */
 export class TankScene implements Entity {
   readonly scene = new THREE.Scene();
