@@ -66,6 +66,7 @@ persistence, currency, Tap the Glass, and the Phase 2 playtest record.
 - [x] `P1-T0` Persist this feature plan — deliverable: `docs/features/tap-to-feed.md`; verify: `git diff --check`; commit: `docs(features): persist tap-to-feed plan [P1-T0]`
 - [x] `P1-T1` Add pure feeding state and rules — deliverable: `src/systems/fish-feeding.ts`, `src/systems/fish-feeding.test.ts`, `src/systems/index.ts`; verify: targeted Vitest tests and typecheck; commit: `feat(fish): add pure feeding and pellet rules [P1-T1]`
 - [x] `P1-T2` Persist phase-1 task completion and feeding decisions — deliverable: this plan; verify: `git diff --check` and plan/task/commit consistency; commit: `docs(features): record feeding rules plan progress [P1-T2]`
+- [x] `P1-T3` Run and record the five phase gates — deliverable: this plan; verify: `pnpm format`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, and diff review; commit: `docs(features): record phase one feeding gates [P1-T3]`
 
 ### Phase 2: Pooled runtime feeding — pellet/celebration pools and fish integration
 
@@ -99,15 +100,15 @@ persistence, currency, Tap the Glass, and the Phase 2 playtest record.
 
 | Gate | Status | Evidence / Findings |
 | --- | --- | --- |
-| 1. Requirement Check | NEEDS MANUAL CHECK | Phase not implemented yet. |
-| 2. Test Quality Check | NEEDS MANUAL CHECK | Phase not implemented yet. |
-| 3. Standard Quality Check | NEEDS MANUAL CHECK | Phase not implemented yet. |
-| 4. Security Review | NEEDS MANUAL CHECK | Phase not implemented yet. |
-| 5. Code Review | NEEDS MANUAL CHECK | Phase not implemented yet. |
+| 1. Requirement Check | PASS | Phase 1 scope is satisfied by `src/systems/fish-feeding.ts`: active pellets descend to the safe floor, nearest active/unclaimed pellets are selected in 3D, claims are exclusive and idempotent for the claimant, and eat completion releases only the matching claimed pellet. `src/systems/fish-feeding.test.ts` covers expiry, nearest-target filtering, claim contention, radius/claim identity, and inactive no-ops. Runtime pools and tap wiring remain explicitly assigned to Phases 2–3; no scope creep was added. |
+| 2. Test Quality Check | PASS | `pnpm test` exited 0: 14 test files and 152 tests passed, with no skipped tests. Five new pure-logic tests assert happy paths, inactive/error paths, claim contention, 3D distance filtering, and the clamped frame-step expiry path. |
+| 3. Standard Quality Check | PASS | `pnpm format`, `pnpm lint`, `pnpm typecheck`, and `pnpm build` all exited 0. The build has the existing Vite >500 kB chunk warning; pnpm reports the repository's existing Node v22.22.1 vs manifest Node >=24 warning. No plan/spec drift or formatting issues were found. |
+| 4. Security Review | PASS | No dependencies, network calls, DOM sinks, persistence, deserialization, secrets, trackers, external assets, or monetization were added. Inputs are numeric gameplay values; frame time is clamped through `clampDeltaSeconds`; state is bounded by explicit pure rules. No issues found. |
+| 5. Code Review | PASS | Phase diff `6a2f559..50e22f0` is atomic by task (`3bd4942`, `50e22f0`), keeps the hot feeding loop scalar and array-allocation-free, resets claimed IDs on release, and leaves existing fish/render behavior untouched. No blocking correctness, lifecycle, compatibility, or performance issues found. |
 
 ## Completion
 
 - Status: in progress
-- Key commits: plan `63a518d` baseline; implementation commits pending
+- Key commits: plan `6a2f559`, pure rules `3bd4942`, phase record `50e22f0`; gate-record commit pending
 - Domain spec(s): [`docs/specs/fish-behavior.md`](../specs/fish-behavior.md), [`docs/specs/render-loop.md`](../specs/render-loop.md)
 - Follow-ups: Phase 2/3 issue #41 hunger cue and #42 sleeping presentation remain separate unless their APIs are required for feeding integration.
