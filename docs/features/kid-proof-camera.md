@@ -92,7 +92,7 @@ Phase 3 HUD and Day/Night toggle, fish/decor (Phases 2/4).
   `src/world/camera.test.ts`, exports in `src/world/index.ts`;
   verify: `pnpm vitest run src/world/camera.test.ts` + lint + typecheck;
   commit: `feat(world): add constrained OrbitControls tank camera rig [P1-T3]`
-- [ ] `P1-T4` Wire the rig in the composition root — deliverable:
+- [x] `P1-T4` Wire the rig in the composition root — deliverable:
   `src/main.ts` (create rig from `TankScene.camera` + canvas +
   `matchMedia('(prefers-reduced-motion: reduce)')`, register on the
   loop, feed resize aspect, initial framing); verify:
