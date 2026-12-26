@@ -73,7 +73,7 @@ mode UI, and real-device/iPad performance verification (#25).
   `src/world/tank-scene.ts`, `src/world/index.ts`, `src/main.ts`; verify:
   `pnpm lint && pnpm typecheck && pnpm test && pnpm build`; commit:
   `feat(world): wire tank atmosphere into render loop [P1-T4]`
-- [ ] `P1-T5` Record the implemented behavior and phase completion — deliverable:
+- [x] `P1-T5` Record the implemented behavior and phase completion — deliverable:
   `docs/specs/tank-scene.md`, `docs/specs/README.md`, `docs/ARCHITECTURE.md`,
   `ROADMAP.md`, `CHANGELOG.md`, this plan; verify: format/frontmatter/link
   checks plus all five gates; commit:
@@ -93,9 +93,9 @@ changes need user confirmation.
 
 ## Spec updates
 
-- [ ] `docs/specs/tank-scene.md` updated for implemented behavior; metadata
+- [x] `docs/specs/tank-scene.md` updated for implemented behavior; metadata
   (`last_verified`, `verified_at_commit`, `source_files`) bumped.
-- [ ] `docs/README.md`, `docs/ARCHITECTURE.md`, `ROADMAP.md`, and
+- [x] `docs/README.md`, `docs/ARCHITECTURE.md`, `ROADMAP.md`, and
   `CHANGELOG.md` updated in the completion task.
 
 ## Quality gates

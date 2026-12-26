@@ -9,6 +9,7 @@ source_files:
   - src/core/entity.test.ts
   - src/core/webgl.ts
   - src/world/tank-scene.ts
+  - src/world/atmosphere.ts
   - src/main.ts
 ---
 
@@ -98,8 +99,9 @@ calm rather than broken.
 ## Wiring (Phase 1+)
 
 The tank scene (#20, see [`tank-scene.md`](./tank-scene.md)) registers
-on this loop unchanged; camera controls (#22), bubbles/caustics (#24)
-and real fish/decorations (Phases 2/4) follow the same pattern.
+on this loop; its `update(dt)` delegates the pooled bubbles/caustics
+atmosphere (#24), while camera controls (#22) and real fish/decorations
+(Phases 2/4) follow the same entity/lifecycle pattern.
 Frequent spawns (particles, pellets) must be pooled per the performance
 rules in `docs/ARCHITECTURE.md` — pooling itself arrives with those
 systems.

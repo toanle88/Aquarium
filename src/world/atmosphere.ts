@@ -133,7 +133,8 @@ export class TankAtmosphere implements Entity {
   constructor(options: TankAtmosphereOptions = {}) {
     this.group.name = 'tank-atmosphere';
     this.#bubbles = createBubbleStates();
-    this.#reducedMotion = options.reducedMotionQuery?.matches ?? options.initialReducedMotion ?? false;
+    this.#reducedMotion =
+      options.reducedMotionQuery?.matches ?? options.initialReducedMotion ?? false;
     this.#reducedMotionQuery = options.reducedMotionQuery;
 
     const bubbleGeometry = new THREE.SphereGeometry(BUBBLE_RADIUS, 8, 6);
@@ -206,7 +207,8 @@ export class TankAtmosphere implements Entity {
     }
     if (Number.isFinite(deltaSeconds) && deltaSeconds > 0) {
       this.#causticsTexture.offset.x = (this.#causticsTexture.offset.x + deltaSeconds * 0.035) % 1;
-      this.#causticsTexture.offset.y = (this.#causticsTexture.offset.y - deltaSeconds * 0.02 + 1) % 1;
+      this.#causticsTexture.offset.y =
+        (this.#causticsTexture.offset.y - deltaSeconds * 0.02 + 1) % 1;
     }
   }
 

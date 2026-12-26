@@ -9,6 +9,11 @@ release is tagged; until then everything lands under `Unreleased`.
 
 ### Added
 
+- Pooled underwater atmosphere in `src/world/atmosphere.ts` (`TankAtmosphere`):
+  24 reusable rising bubble meshes and a procedural sand-only caustics
+  `DataTexture`, with no per-frame allocations. Both effects respect the live
+  `prefers-reduced-motion` query (bubbles hide and caustics freeze), and the
+  entity disposes its GPU resources/listener through `TankScene`. (#24)
 - Gesture arbitration in `src/world/gestures.ts` (`GestureArbiter` +
   pure `classifyPointerGesture`, spec in
   [`docs/specs/tank-scene.md`](./docs/specs/tank-scene.md)): the
