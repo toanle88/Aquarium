@@ -1,7 +1,7 @@
 ---
 status: current
 last_verified: 2026-12-26
-verified_at_commit: f8fbb5d
+verified_at_commit: 0e03c6b
 source_files:
   - src/types/catalog.ts
   - src/data/fish-catalog.ts
@@ -12,8 +12,14 @@ source_files:
   - src/systems/fish-steering.test.ts
   - src/systems/fish-wag.ts
   - src/systems/fish-wag.test.ts
+  - src/systems/fish-feeding.ts
+  - src/systems/fish-feeding.test.ts
   - src/systems/index.ts
+  - src/entities/food-pellets.ts
+  - src/entities/food-pellets.test.ts
   - src/main.ts
+  - src/world/feed-target.ts
+  - src/world/feed-target.test.ts
   - src/core/entity.ts
   - src/core/render-loop.ts
 ---
@@ -21,8 +27,9 @@ source_files:
 # Fish Behaviour
 
 This spec records the implemented Phase 2 fish foundation, autonomous
-swimming, sinusoidal wag, and reduced-motion presentation rules. Feeding,
-hunger, and sleeping rules remain separate Phase 2 issues.
+swimming, sinusoidal wag, reduced-motion presentation rules, and tap-to-feed
+interaction. Hunger visuals and the night/sleep presentation remain separate
+Phase 2 issues.
 
 ## Catalog and prototype policy
 
@@ -108,7 +115,37 @@ starter-tank loading must replace this path rather than duplicate it.
   shared mesh resources. Disposal is idempotent and later updates remain
   no-ops.
 
+## Tap-to-feed
+
+- `GestureArbiter` remains in `view` mode for the prototype. A recognised tap
+  calls the composition-root feed handler; a drag is still owned by
+  `OrbitControls` and never drops food.
+- The tap ray is intersected with the interior centre plane `z = 0`. The
+  front-glass hit is never used as depth. The intersection's x/z are clamped
+  to `[-SAFE_HALF_WIDTH, SAFE_HALF_WIDTH]` and
+  `[-SAFE_HALF_DEPTH, SAFE_HALF_DEPTH]`, and every drop starts at the water
+  surface `y = TANK_HEIGHT`.
+- `FoodPelletPool` owns 18 reusable pellet meshes and 24 reusable
+  heart/star-shaped celebration meshes. One tap requests three pellets;
+  a full pool drops fewer or none. Pellets sink at `0.42` world units per
+  second and release at the safe floor `SAFE_FLOOR_Y`; eating also releases
+  the pellet. The pool never creates meshes during `drop()` or `update()`.
+- Pure feeding rules select the nearest active, unclaimed pellet within 3.5
+  world units. A pellet stores one claimant ID, so another fish cannot claim
+  it. The claimant steers toward the live pellet position and eats at a 0.72
+  world-unit 3D radius. A successful eat increments the fish's positive
+  feed count, clears its hunger cue, wakes it, and emits one pooled
+  celebration when capacity is available.
+- The fish feed API (`setSleeping`, `setFeedingPellet`, `completeFeeding`)
+  is presentation-ready for the later night/hunger features; no health,
+  death, sickness, timer punishment, or persistence is introduced.
+- `FoodPelletPool.dispose()` is idempotent, clears fish targets, releases its
+  shared geometries/materials, and removes its group. It is registered before
+  `TankScene` so pagehide disposal releases the pool before scene teardown.
+
 ## Deferred Phase 2 rules
 
-Feeding/pellet pooling (#40), hunger cue (#41), and sleeping presentation
-(#42) are not implemented yet and must update this spec when delivered.
+The hunger cue (#41) and sleeping presentation/night trigger (#42) are not
+implemented yet. The feed API wakes a fish and resets its positive hunger
+cue state so those later features can drive the behavior without changing
+feeding rules.

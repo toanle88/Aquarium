@@ -1,7 +1,7 @@
 ---
 status: current
 last_verified: 2026-12-26
-verified_at_commit: 9779348
+verified_at_commit: 0e03c6b
 source_files:
   - src/main.ts
   - src/core/constants.ts
@@ -19,13 +19,19 @@ source_files:
   - src/world/atmosphere.ts
   - src/world/atmosphere.test.ts
   - src/world/index.ts
+  - src/world/feed-target.ts
+  - src/world/feed-target.test.ts
   - src/types/save.ts
   - src/state/save-data.ts
   - src/types/catalog.ts
   - src/data/fish-catalog.ts
   - src/data/decor-catalog.ts
   - src/entities/fish.ts
+  - src/entities/food-pellets.ts
+  - src/entities/food-pellets.test.ts
   - src/systems/fish-steering.ts
+  - src/systems/fish-feeding.ts
+  - src/systems/fish-feeding.test.ts
   - vite.config.ts
   - tsconfig.json
 ---
@@ -76,17 +82,18 @@ src/
                              SAFE_MARGIN; `render-loop.ts`, `entity.ts`,
                              `webgl.ts` from #7 — see
                              specs/render-loop.md).
-  entities/      Live runtime objects (prototype fish now implemented in
-                             `fish.ts`; decorations and food arrive in
-                             Phases 4/2; lifecycle contract in core/).
+  entities/      Live runtime objects (prototype fish and the fixed-cap food /
+                             celebration pool are implemented in `fish.ts` and
+                             `food-pellets.ts`; decorations arrive in Phase 4;
+                             lifecycle contract in core/).
   systems/       Pure behaviour rules over entities
-                             (`fish-steering.ts` and tests from #38;
-                             economy, collision, and feeding arrive later).
+                             (`fish-steering.ts`, `fish-wag.ts`, and
+                             `fish-feeding.ts` with tests from #38/#39/#40;
+                             economy and collision arrive later).
   world/         The tank itself: glass box, plinth, water surface,
-                             sand, backdrops, starting camera, day
-                             lights (`tank-scene.ts`, #20; lighting rig
-                             with day/night presets in `lighting.ts`,
-                             #21); bubbles/caustics arrive in #24.
+                             sand, backdrops, constrained camera, day
+                             lights, atmosphere, and safe interior feed-tap
+                             targeting (`feed-target.ts`).
   data/          Static catalogs: FishDef, DecorDef, prices,
                              unlocks, fun facts. Data only, no behaviour;
                              fish entries now live in `fish-catalog.ts`.
