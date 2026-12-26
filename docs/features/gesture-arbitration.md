@@ -78,7 +78,7 @@ verification (#25), atmosphere (#24).
 
 - [ ] `P1-T1` Persist this plan — deliverable: `docs/features/gesture-arbitration.md`;
   verify: `git diff --check`; commit: `docs(features): persist gesture arbitration plan [P1-T1]`
-- [ ] `P1-T2` Add pure tap classifier + arbiter — deliverable: `src/world/gestures.ts`
+- [x] `P1-T2` Add pure tap classifier + arbiter — deliverable: `src/world/gestures.ts`
   (`TAP_MAX_DISTANCE_PX`, `TAP_MAX_DURATION_MS`, `classifyPointerGesture`,
   `isTapGesture`, `GestureMode`, `GestureArbiter` with mode gating,
   cancellation, idempotent `dispose`), `src/world/gestures.test.ts`;
