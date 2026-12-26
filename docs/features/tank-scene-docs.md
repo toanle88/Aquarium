@@ -57,7 +57,7 @@ of the tank, and the separate Phase 1 verification work in issue #25.
 - [x] `P1-T2` Align living spec index and metadata — deliverable:
   `docs/specs/tank-scene.md`, `docs/README.md`; verify: link/frontmatter
   inspection; commit: `docs(specs): index tank scene present truth [P1-T2]`
-- [ ] `P1-T3` Update architecture, render-loop, roadmap, and changelog —
+- [x] `P1-T3` Update architecture, render-loop, roadmap, and changelog —
   deliverable: `docs/ARCHITECTURE.md`, `docs/specs/render-loop.md`,
   `ROADMAP.md`, `CHANGELOG.md`; verify: `git diff --check` and scoped
   content inspection; commit: `docs(project): complete tank scene docs sweep [P1-T3]`
