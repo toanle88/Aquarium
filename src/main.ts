@@ -40,7 +40,8 @@ function init(): void {
 
   // Scene, camera, and lights are built in world/ (#20); main.ts is only
   // the composition root wiring renderer + loop + resize + visibility.
-  const tank = new TankScene();
+  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const tank = new TankScene({ reducedMotionQuery });
   const { scene, camera } = tank;
 
   // Kid-proof constrained OrbitControls rig (#22): front-side arc,
@@ -49,7 +50,7 @@ function init(): void {
   // damping/`controls.update()` runs before every render.
   const cameraRig = new TankCameraRig(camera, canvas, {
     aspect: window.innerWidth / (window.innerHeight || 1),
-    reducedMotionQuery: window.matchMedia('(prefers-reduced-motion: reduce)'),
+    reducedMotionQuery,
   });
 
   // Gesture arbitration (#23): tap-vs-drag rule + view/interact mode

@@ -66,10 +66,10 @@ mode UI, and real-device/iPad performance verification (#25).
   `src/world/atmosphere.ts`, `src/world/atmosphere.test.ts`; verify:
   `pnpm vitest run src/world/atmosphere.test.ts`; commit:
   `test(world): cover atmosphere motion rules [P1-T2]`
-- [ ] `P1-T3` Implement pooled bubble and caustics entity — deliverable:
+- [x] `P1-T3` Implement pooled bubble and caustics entity — deliverable:
   `src/world/atmosphere.ts`; verify: targeted tests + `pnpm typecheck`; commit:
   `feat(world): add pooled tank atmosphere [P1-T3]`
-- [ ] `P1-T4` Wire atmosphere into the tank composition — deliverable:
+- [x] `P1-T4` Wire atmosphere into the tank composition — deliverable:
   `src/world/tank-scene.ts`, `src/world/index.ts`, `src/main.ts`; verify:
   `pnpm lint && pnpm typecheck && pnpm test && pnpm build`; commit:
   `feat(world): wire tank atmosphere into render loop [P1-T4]`
@@ -89,6 +89,7 @@ changes need user confirmation.
 | --- | --- | --- | --- |
 | 2026-12-26 | Use a procedural `DataTexture` caustics pattern instead of a `CanvasTexture` or external asset | Keeps the effect deterministic, dependency-free, and usable in the existing non-DOM test/tooling environment while staying inside texture budgets | REQ-2, P1-T3, tank-scene spec |
 | 2026-12-26 | Implement bubbles and caustics as one `TankAtmosphere` world entity with a fixed bubble pool | Gives the render loop one lifecycle owner and makes teardown/resource disposal explicit | REQ-1/3/5, P1-T3/P1-T4 |
+| 2026-12-26 | Keep pure helpers and `TankAtmosphere` in one world module; P1-T3 focuses on scene/composition wiring and lifecycle tests | The helpers and their owning entity share the same fixed-pool invariants and resource constants | P1-T2/P1-T3 task boundaries; no acceptance-criteria change |
 
 ## Spec updates
 

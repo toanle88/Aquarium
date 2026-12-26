@@ -15,6 +15,8 @@ import * as THREE from 'three';
 import { disposeObject3D } from '../core/entity.ts';
 import type { Entity } from '../core/entity.ts';
 import { TANK_DEPTH, TANK_HEIGHT, TANK_FLOOR_Y, TANK_WIDTH } from '../core/constants.ts';
+import { TankAtmosphere } from './atmosphere.ts';
+import type { AtmosphereReducedMotionQueryLike } from './atmosphere.ts';
 import { TankLightingRig } from './lighting.ts';
 
 /** Warm room colours for the outside backdrop (top → bottom). */
@@ -116,6 +118,11 @@ export interface TankSceneParts {
   roomBackdrop: THREE.Mesh;
 }
 
+export interface TankSceneOptions {
+  reducedMotionQuery?: AtmosphereReducedMotionQueryLike;
+  initialReducedMotion?: boolean;
+}
+
 /**
  * The static Phase 1 tank environment. Implements `Entity` (no-op
  * `update`: nothing animates until bubbles/caustics land in #24) so the
@@ -130,10 +137,12 @@ export class TankScene implements Entity {
   readonly lighting: TankLightingRig;
   /** The rig's group, added to `scene` (kept for #20 callers/tests). */
   readonly lights: THREE.Group;
+  /** Pooled bubbles + sand caustics (#24), updated by this entity. */
+  readonly atmosphere: TankAtmosphere;
   readonly parts: TankSceneParts;
   #disposed = false;
 
-  constructor() {
+  constructor(options: TankSceneOptions = {}) {
     this.scene.background = ROOM_TOP.clone();
 
     this.camera = new THREE.PerspectiveCamera(50, 1, 0.1, ROOM_RADIUS * 4);
@@ -148,6 +157,9 @@ export class TankScene implements Entity {
     this.lighting = new TankLightingRig();
     this.lights = this.lighting.group;
     this.scene.add(this.lights);
+
+    this.atmosphere = new TankAtmosphere(options);
+    this.object.add(this.atmosphere.group);
 
     // --- Room backdrop: enclosing warm sphere, BackSide only ---
     // An enclosing volume has no edges to reveal at maximum azimuth.
@@ -259,9 +271,11 @@ export class TankScene implements Entity {
     return this.#disposed;
   }
 
-  /** Static scene: animation arrives with bubbles/caustics (#24). */
-  update(): void {
-    // Intentionally empty — the tank does not move. Kept allocation-free.
+  /** Delegate pooled atmosphere animation while keeping one scene entity. */
+  update(deltaSeconds = 0): void {
+    if (!this.#disposed) {
+      this.atmosphere.update(deltaSeconds);
+    }
   }
 
   dispose(): void {
@@ -269,6 +283,7 @@ export class TankScene implements Entity {
       return;
     }
     this.#disposed = true;
+    this.atmosphere.dispose();
     // Dispose while still attached: the helper traverses the subtree, so
     // detaching first would skip every GPU resource (caught by tests).
     // Releases every geometry/material/texture under the scene (glass,

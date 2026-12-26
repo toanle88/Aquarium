@@ -11,9 +11,11 @@ import {
 import {
   BUBBLE_MAX_SPEED,
   BUBBLE_MIN_SPEED,
+  TankAtmosphere,
   advanceBubble,
   createBubbleStates,
 } from './atmosphere.ts';
+import type { AtmosphereReducedMotionQueryLike } from './atmosphere.ts';
 
 describe('createBubbleStates', () => {
   it('creates a deterministic pool inside the safe tank volume', () => {
@@ -57,5 +59,54 @@ describe('advanceBubble', () => {
     expect(bubble.y).toBe(2);
     advanceBubble(bubble, Number.NaN);
     expect(bubble.y).toBe(2);
+  });
+});
+
+class FakeReducedMotionQuery implements AtmosphereReducedMotionQueryLike {
+  matches = true;
+  #listeners = new Set<(event: { matches: boolean }) => void>();
+
+  addEventListener(_type: 'change', listener: (event: { matches: boolean }) => void): void {
+    this.#listeners.add(listener);
+  }
+
+  removeEventListener(_type: 'change', listener: (event: { matches: boolean }) => void): void {
+    this.#listeners.delete(listener);
+  }
+
+  setMatches(matches: boolean): void {
+    this.matches = matches;
+    for (const listener of this.#listeners) {
+      listener({ matches });
+    }
+  }
+
+  get listenerCount(): number {
+    return this.#listeners.size;
+  }
+}
+
+describe('TankAtmosphere reduced-motion and lifecycle rules', () => {
+  it('hides bubbles and freezes animation under reduced motion, then resumes live', () => {
+    const query = new FakeReducedMotionQuery();
+    const atmosphere = new TankAtmosphere({ reducedMotionQuery: query });
+    const initialOffset = atmosphere.causticsOffsetX;
+
+    expect(atmosphere.bubbleCount).toBe(24);
+    expect(atmosphere.isReducedMotion).toBe(true);
+    expect(atmosphere.bubblesVisible).toBe(false);
+    atmosphere.update(0.05);
+    expect(atmosphere.causticsOffsetX).toBe(initialOffset);
+
+    query.setMatches(false);
+    atmosphere.update(0.05);
+    expect(atmosphere.isReducedMotion).toBe(false);
+    expect(atmosphere.bubblesVisible).toBe(true);
+    expect(atmosphere.causticsOffsetX).not.toBe(initialOffset);
+
+    atmosphere.dispose();
+    atmosphere.dispose();
+    expect(atmosphere.isDisposed).toBe(true);
+    expect(query.listenerCount).toBe(0);
   });
 });
