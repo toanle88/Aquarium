@@ -3,7 +3,7 @@ status: in-progress
 feature: tap-to-feed
 roadmap_ref: "Phase 2, GitHub #40 (parent #36; depends on #37, #38)"
 last_verified: 2026-12-26
-verified_at_commit: 6a2f559
+verified_at_commit: 049903e
 source_files:
   - src/systems/fish-feeding.ts
   - src/systems/fish-feeding.test.ts
@@ -58,6 +58,7 @@ persistence, currency, Tap the Glass, and the Phase 2 playtest record.
 
 - Baseline commit (`P1_BASE` for the first phase): `6a2f559`
 - Phase 2 baseline (`P2_BASE`): `00878bf`
+- Phase 3 baseline (`P3_BASE`): `e7b9031`
 - Branch / PR / issue: `feat/40-tap-to-feed` / [GitHub #40](https://github.com/toanle88/Aquarium/issues/40)
 
 ## Plan
@@ -81,6 +82,7 @@ persistence, currency, Tap the Glass, and the Phase 2 playtest record.
 - [x] `P3-T1` Add safe interior tap target calculation — deliverable: `src/world/feed-target.ts`, `src/world/feed-target.test.ts`, and `src/world/index.ts`; verify: pure ray/plane/clamp tests and typecheck; commit: `feat(world): calculate safe tap-to-feed spawn points [P3-T1]`
 - [x] `P3-T2` Wire tap feeding into the prototype composition root — deliverable: `src/main.ts`, relevant entity/world exports; verify: full pnpm quality suite and diff inspection; commit: `feat(main): wire tap-to-feed prototype interaction [P3-T2]`
 - [x] `P3-T3` Update living docs and roadmap — deliverable: `docs/specs/fish-behavior.md`, `docs/specs/render-loop.md`, `docs/ARCHITECTURE.md`, `ROADMAP.md`, `CHANGELOG.md`, and this plan; verify: full pnpm quality suite plus frontmatter/link/diff checks; commit: `docs(fish): document tap-to-feed behavior [P3-T3]`
+- [x] `P3-T4` Run the final five feature gates and close the plan — deliverable: this plan; verify: full pnpm quality suite and requirement/security/code audit; commit: `docs(features): complete tap-to-feed feature gates [P3-T4]`
 
 ## Decisions and changes
 
@@ -119,9 +121,19 @@ persistence, currency, Tap the Glass, and the Phase 2 playtest record.
 | 4. Security Review | PASS | No dependencies, network calls, DOM sinks, persistence, deserialization, secrets, trackers, external assets, or monetization were added. The pool has fixed caps, clamps spawn coordinates to the safe volume, clamps frame time, and disposes its owned GPU resources idempotently. No issues found. |
 | 5. Code Review | PASS | Phase diff `00878bf..2e1846a` is atomic by task (`4009970`, `f624a07`, `2e1846a`). Pool arrays and Three.js resources are constructed once; update paths mutate existing scalar state/meshes and use no per-frame collection allocations. Claimed pellets are cleared on expiry/eat and fish targets are cleared on disposal. No blocking correctness, lifecycle, compatibility, or performance issues found. |
 
+### Cycle 3 — Phase 3 / final (`e7b9031..049903e`)
+
+| Gate | Status | Evidence / Findings |
+| --- | --- | --- |
+| 1. Requirement Check | PASS | Issue #40 is complete across `src/world/feed-target.ts`, `src/main.ts`, `src/entities/food-pellets.ts`, `src/systems/fish-feeding.ts`, and `src/entities/fish.ts`: `GestureArbiter` taps calculate an interior `z = 0` hit, clamp safe x/z, and spawn at `TANK_HEIGHT`; drags remain camera-owned; fixed pools sink/release/cap pellets and celebrations; pure rules enforce exclusive claims and 3D seek/eat radius; feeding wakes fish and clears the positive hunger cue. `docs/specs/fish-behavior.md`, `docs/specs/render-loop.md`, `docs/ARCHITECTURE.md`, `ROADMAP.md`, `docs/README.md`, and `CHANGELOG.md` record the implemented contract. |
+| 2. Test Quality Check | PASS | `pnpm test` exited 0: 16 test files and 159 tests passed, with no skipped tests. New tests cover centre-plane targeting, safe clamping, invalid viewport input, pool caps/disposal, claims/expiry, fish seeking, and wake/feed reset. Rendering is not unit-tested, consistent with repo standards. |
+| 3. Standard Quality Check | PASS | `git diff --check`, `pnpm format`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build` all exited 0. Existing warnings only: Node v22.22.1 vs manifest >=24 and Vite's existing >500 kB bundle warning. Living-doc metadata and roadmap checkboxes are updated. |
+| 4. Security Review | PASS | No new dependencies, network/CDN loads, trackers, DOM HTML sinks, persistence, deserialization, secrets, monetization, or external assets. Tap coordinates and viewport dimensions are validated; spawn coordinates are clamped; pools are fixed-cap; owned GPU resources are disposed idempotently. No issues found. |
+| 5. Code Review | PASS | Final diff is atomic by task (`73ebaad`, `0e03c6b`, `049903e`), uses reusable raycaster/vector state for tap calculations and fixed pool state/meshes for runtime updates, preserves gesture arbitration semantics, and registers food disposal before tank teardown. No blocking correctness, lifecycle, accessibility, compatibility, or performance issues found. |
+
 ## Completion
 
-- Status: in progress
-- Key commits: plan `6a2f559`, pure rules `3bd4942`, phase 1 gates `00878bf`, pools `4009970`, fish integration `f624a07`, pool tests `2e1846a`; phase 2 gate-record commit pending
+- Status: done
+- Key commits: plan `6a2f559`, pure rules `3bd4942`, phase 1 gates `00878bf`, pools `4009970`, fish integration `f624a07`, pool tests `2e1846a`, phase 2 gates `e7b9031`, tap target `73ebaad`, main wiring `0e03c6b`, docs `049903e`, final gate record pending
 - Domain spec(s): [`docs/specs/fish-behavior.md`](../specs/fish-behavior.md), [`docs/specs/render-loop.md`](../specs/render-loop.md)
-- Follow-ups: Phase 2/3 issue #41 hunger cue and #42 sleeping presentation remain separate unless their APIs are required for feeding integration.
+- Follow-ups: Issue #41 hunger cue visuals and #42 sleeping presentation/night trigger remain separate; the feeding API is ready for both without changing feeding rules.
