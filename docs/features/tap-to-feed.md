@@ -56,7 +56,7 @@ persistence, currency, Tap the Glass, and the Phase 2 playtest record.
 
 ## Context
 
-- Baseline commit (`P1_BASE` for the first phase): `63a518d`
+- Baseline commit (`P1_BASE` for the first phase): `6a2f559`
 - Branch / PR / issue: `feat/40-tap-to-feed` / [GitHub #40](https://github.com/toanle88/Aquarium/issues/40)
 
 ## Plan
@@ -65,7 +65,7 @@ persistence, currency, Tap the Glass, and the Phase 2 playtest record.
 
 - [x] `P1-T0` Persist this feature plan — deliverable: `docs/features/tap-to-feed.md`; verify: `git diff --check`; commit: `docs(features): persist tap-to-feed plan [P1-T0]`
 - [x] `P1-T1` Add pure feeding state and rules — deliverable: `src/systems/fish-feeding.ts`, `src/systems/fish-feeding.test.ts`, `src/systems/index.ts`; verify: targeted Vitest tests and typecheck; commit: `feat(fish): add pure feeding and pellet rules [P1-T1]`
-- [ ] `P1-T2` Persist phase-1 task completion and feeding decisions — deliverable: this plan; verify: `git diff --check` and plan/task/commit consistency; commit: `docs(features): record feeding rules plan progress [P1-T2]`
+- [x] `P1-T2` Persist phase-1 task completion and feeding decisions — deliverable: this plan; verify: `git diff --check` and plan/task/commit consistency; commit: `docs(features): record feeding rules plan progress [P1-T2]`
 
 ### Phase 2: Pooled runtime feeding — pellet/celebration pools and fish integration
 
