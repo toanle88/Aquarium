@@ -1,7 +1,7 @@
 ---
 status: current
 last_verified: 2026-12-26
-verified_at_commit: 9779348
+verified_at_commit: 0e03c6b
 source_files:
   - src/core/render-loop.ts
   - src/core/render-loop.test.ts
@@ -14,6 +14,8 @@ source_files:
   - src/world/gestures.ts
   - src/main.ts
   - src/entities/fish.ts
+  - src/entities/food-pellets.ts
+  - src/world/feed-target.ts
   - src/systems/fish-steering.ts
 ---
 
@@ -112,6 +114,7 @@ the loop's clamped seconds, then applies the result to its mesh. The scene's
 world-owned GPU resources. Camera controls (#22) are updated by their own rig.
 Feeding and other behavior systems extend these registered fish in the
 remaining Phase 2 issues.
-Frequent spawns (particles, pellets) must be pooled per the performance
-rules in `docs/ARCHITECTURE.md` — pooling itself arrives with those
-systems.
+`FoodPelletPool` is registered before `TankScene` and after fish so it can
+assign next-frame seek targets, sink pellets, resolve eating, and animate
+pooled celebrations without per-frame allocations. Frequent particles and
+pellets are fixed-cap pools.

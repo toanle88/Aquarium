@@ -120,4 +120,25 @@ describe('fish steering', () => {
     const calmDistance = Math.hypot(calm.x, calm.y - 2, calm.z);
     expect(calmDistance).toBeLessThan(normalDistance);
   });
+
+  it('steers toward an external feeding target without replacing the wander target', () => {
+    const state = createFishSteeringState(0, 2, 0, bounds, () => 0.9);
+    const wanderTarget = { x: state.targetX, y: state.targetY, z: state.targetZ };
+
+    updateFishSteering(
+      state,
+      0.05,
+      bounds,
+      profile,
+      { ...DEFAULT_FISH_STEERING_TUNING, wallAvoidanceStrength: 0 },
+      Math.random,
+      1,
+      { x: 2, y: 2, z: 0 },
+    );
+
+    expect(state.x).toBeGreaterThan(0);
+    expect(state.targetX).toBe(wanderTarget.x);
+    expect(state.targetY).toBe(wanderTarget.y);
+    expect(state.targetZ).toBe(wanderTarget.z);
+  });
 });

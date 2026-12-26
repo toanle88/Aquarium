@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
 
 import { FISH_DEFS } from '@/data/fish-catalog.ts';
+import { activateFeedingPellet, createFeedingPelletState } from '@/systems/index.ts';
 
 import { FishEntity, FishMeshFactory, PROTOTYPE_FISH_COUNT, createPrototypeFish } from './fish.ts';
 import type { FishReducedMotionQueryLike } from './fish.ts';
@@ -161,5 +162,33 @@ describe('prototype fish catalog and entities', () => {
     fish.update(0.05);
 
     expect(fish.object.position).toEqual(position);
+  });
+
+  it('wakes to seek a claimed pellet and resets positive feeding state after eating', () => {
+    const fish = new FishEntity(
+      FISH_DEFS[0],
+      new FishMeshFactory(),
+      { x: 0, y: 2, z: 0 },
+      () => 0.5,
+      { id: 'fish-test' },
+    );
+    const pellet = createFeedingPelletState(1);
+    activateFeedingPellet(pellet, 2, 2, 0);
+    pellet.claimedFishId = fish.id;
+    fish.setSleeping(true);
+    fish.setFeedingPellet(pellet);
+
+    fish.update(0.05);
+
+    expect(fish.isSleeping).toBe(false);
+    expect(fish.object.position.x).toBeGreaterThan(0);
+    expect(fish.feedingState.x).toBe(fish.object.position.x);
+
+    fish.completeFeeding();
+
+    expect(fish.feedingPellet).toBeNull();
+    expect(fish.hasHungerCue).toBe(false);
+    expect(fish.fedCount).toBe(1);
+    fish.dispose();
   });
 });

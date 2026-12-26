@@ -12,6 +12,12 @@ release is tagged; until then everything lands under `Unreleased`.
 
 ### Added
 
+- Added tap-to-feed prototype interaction (#40): taps raycast against the
+  interior tank centre plane and clamp food to safe bounds, while pooled
+  pellets sink, are claimed and eaten by nearby fish, and emit pooled
+  heart/star celebrations. Feeding wakes fish and resets positive feed state;
+  camera drags never feed.
+
 - Added speed-responsive sinusoidal tail/body wag for the two Phase 2
   prototype fish (#39). Wag cadence follows swim speed, and the live
   `prefers-reduced-motion` preference measurably calms both wag and movement

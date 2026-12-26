@@ -60,6 +60,8 @@ export type {
   PointerGestureSample,
 } from './gestures.ts';
 export type { TankSceneOptions, TankSceneParts } from './tank-scene.ts';
+export { FeedTapTargetCalculator, clampFeedTapTarget } from './feed-target.ts';
+export type { FeedTapTarget, FeedViewportRect } from './feed-target.ts';
 export {
   DAY_LIGHTING_PRESET,
   LIGHTING_PRESETS,
