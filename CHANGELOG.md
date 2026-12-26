@@ -7,6 +7,9 @@ release is tagged; until then everything lands under `Unreleased`.
 
 ## [Unreleased]
 
+- Complete the Phase 1 foundation definition-of-done verification gate (issue
+  #25); automated and user-confirmed manual checks pass.
+
 ### Added
 
 - Completed the Phase 1 tank-scene documentation sweep (#26): the living
