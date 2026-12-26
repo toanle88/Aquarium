@@ -104,6 +104,9 @@ Phase 3 HUD and Day/Night toggle, fish/decor (Phases 2/4).
   commit: `docs(specs): document kid-proof camera constraints and framing [P1-T5]`
 - [ ] `P1-T6` Record five-gate results and close plan — deliverable: this file;
   verify: all gates PASS; commit: `docs(features): complete kid-proof camera after quality gates [P1-T6]`
+- [x] `P1-R1` Rework: remove hot-path allocations (scalar exit-distance core, allocation-free fit loops, `setReducedMotion` disposed guard) + spec note on arc-extreme fit vs `maxDistance` — deliverable: `src/world/camera.ts`, `docs/specs/tank-scene.md`, this file;
+  verify: `pnpm lint && pnpm typecheck && pnpm test && pnpm build` + re-run all five gates;
+  commit: `fix(world): remove per-frame allocations from camera clamp [P1-R1]`
 
 ## Decisions and changes
 
@@ -113,6 +116,7 @@ Phase 3 HUD and Day/Night toggle, fish/decor (Phases 2/4).
 | 2026-12-26 | Direction-aware minDistance (per-frame exit distance + margin, enforced after `controls.update()`) instead of a scalar bound | Scalar half-width (5) does not guarantee outside-glass on corner rays (corner distance ≈6.55); a scalar ≥ max-exit over the arc would over-restrict front zoom. Issue #22 explicitly allows azimuth-aware limits | REQ-3; numbers recorded in spec (P1-T5) |
 | 2026-12-26 | `TankScene.camera` kept as the plain starting camera; rig attaches controls to it in `main.ts` | Smallest diff; `TankScene` stays DOM-free and testable in Node, rig owns the canvas listeners | P1-T3/P1-T4; tank-scene spec notes the split |
 | 2026-12-26 | `fitCameraDistance` is orientation-specific (defaults to start azimuth/polar); resize re-fits from the camera's current orientation | Worst-case-over-the-arc fit framed the start view at ≈19.7 units (tank tiny); the fit rule is about the view on screen, and each orientation has an exact fit distance (verified by frustum projection in tests) | REQ-4; `maxDistance` = 1.45 × start-view fit |
+| 2026-12-26 | Rework `P1-R1`: scalar-component exit-distance core (no per-frame `Vector3` allocation in `ensureCameraOutsideGlass`/`isCameraOutsideGlass`), allocation-free fit loops, disposed guard in `setReducedMotion`; spec notes the arc-extreme fit vs `maxDistance` bound | Gate 5 (code review) found a hot-path allocation violating REQ-6, plus minor cleanups | REQ-4/REQ-6; spec framing note in same commit |
 
 ## Spec updates
 

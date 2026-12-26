@@ -82,6 +82,11 @@ backdrop edge can appear at any camera azimuth:
   ≈21.9 (max ≈31.8); `maxDistance` is always the finite
   1.45 × fit value. Resizing to a narrower aspect pushes the camera
   out along its current direction to the new fit distance.
+  `maxDistance` derives from the start-view fit, so at far arc
+  extremes (azimuth ±60°, polar 55°) the whole-tank fit needs ≈19.7
+  in landscape against a max of ≈18.9 — the tank corners may crop
+  slightly there at full zoom-out; the guaranteed fit is the start
+  view (and every orientation's own fit distance, per above).
 - **Reduced motion:** damping is disabled when
   `prefers-reduced-motion: reduce` matches, live-updated on change
   (the rig subscribes to the query `main.ts` supplies; no query means

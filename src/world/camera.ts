@@ -72,17 +72,33 @@ function safeMargin(margin: number): number {
  * glass at diagonal azimuths.
  */
 export function glassExitDistance(direction: THREE.Vector3): number {
-  const length = direction.length();
+  return glassExitDistanceFromComponents(direction.x, direction.y, direction.z);
+}
+
+/** Scalar core of `glassExitDistance` — allocation-free, so the
+ *  per-frame clamp can call it directly without a scratch vector. */
+function glassExitDistanceFromComponents(dx: number, dy: number, dz: number): number {
+  const length = Math.sqrt(dx * dx + dy * dy + dz * dz);
   if (!Number.isFinite(length) || length <= 0) {
     return Infinity;
   }
-  const nx = Math.abs(direction.x) / length;
-  const ny = Math.abs(direction.y) / length;
-  const nz = Math.abs(direction.z) / length;
+  const nx = Math.abs(dx) / length;
+  const ny = Math.abs(dy) / length;
+  const nz = Math.abs(dz) / length;
   const exitX = nx > 0 ? TANK_WIDTH / 2 / nx : Infinity;
   const exitY = ny > 0 ? TANK_HEIGHT / 2 / ny : Infinity;
   const exitZ = nz > 0 ? TANK_DEPTH / 2 / nz : Infinity;
   return Math.min(exitX, exitY, exitZ);
+}
+
+function minimumOutsideGlassDistanceFromComponents(
+  dx: number,
+  dy: number,
+  dz: number,
+  margin: number,
+): number {
+  const exit = glassExitDistanceFromComponents(dx, dy, dz);
+  return Number.isFinite(exit) ? exit + safeMargin(margin) : exit;
 }
 
 /** Minimum camera distance along `direction` that keeps the camera
@@ -111,7 +127,7 @@ export function isCameraOutsideGlass(
   if (!Number.isFinite(length) || length <= 0) {
     return false;
   }
-  const exit = glassExitDistance(new THREE.Vector3(dx, dy, dz)) + safeMargin(margin);
+  const exit = glassExitDistanceFromComponents(dx, dy, dz) + safeMargin(margin);
   // Epsilon absorbs float rounding when a camera was pushed to
   // exactly the minimum distance along its ray.
   return length + 1e-6 >= exit;
@@ -165,9 +181,12 @@ export function fitCameraDistance(
   const upY = dirZ * rightX - dirX * rightZ;
   const upZ = -dirY * rightX;
   let required = 0;
-  for (const sx of [-1, 1]) {
-    for (const sy of [-1, 1]) {
-      for (const sz of [-1, 1]) {
+  for (let ix = 0; ix < 2; ix += 1) {
+    const sx = ix === 0 ? -1 : 1;
+    for (let iy = 0; iy < 2; iy += 1) {
+      const sy = iy === 0 ? -1 : 1;
+      for (let iz = 0; iz < 2; iz += 1) {
+        const sz = iz === 0 ? -1 : 1;
         const cx = sx * CAMERA_FIT_HALF_WIDTH;
         const cy = sy * CAMERA_FIT_HALF_HEIGHT + CAMERA_FIT_CENTRE_OFFSET_Y;
         const cz = sz * CAMERA_FIT_HALF_DEPTH;
@@ -222,7 +241,7 @@ export function ensureCameraOutsideGlass(
   const dy = position.y - target.y;
   const dz = position.z - target.z;
   const length = Math.sqrt(dx * dx + dy * dy + dz * dz);
-  const minDistance = minimumOutsideGlassDistance(new THREE.Vector3(dx, dy, dz), margin);
+  const minDistance = minimumOutsideGlassDistanceFromComponents(dx, dy, dz, margin);
   if (!Number.isFinite(length) || length <= 0 || !Number.isFinite(minDistance)) {
     // Degenerate direction: park the camera at the start direction.
     const polar = toRadians(CAMERA_START_POLAR_DEGREES);
@@ -407,6 +426,9 @@ export class TankCameraRig implements Entity {
   /** Enable/disable damping explicitly (Phase 1 reduced-motion path
    *  when no live media query is supplied). */
   setReducedMotion(reduced: boolean): void {
+    if (this.#disposed) {
+      return;
+    }
     this.controls.enableDamping = !reduced;
   }
 
