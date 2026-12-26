@@ -1,10 +1,5 @@
 // Live runtime entities (fish, decorations, food) live here. The Entity
 // lifecycle contract is in src/core/entity.ts (#7). Dependency rules:
 // see docs/ARCHITECTURE.md (entities never import ui/).
-export {
-  FishEntity,
-  FishMeshFactory,
-  PROTOTYPE_FISH_COUNT,
-  createPrototypeFish,
-} from './fish.ts';
+export { FishEntity, FishMeshFactory, PROTOTYPE_FISH_COUNT, createPrototypeFish } from './fish.ts';
 export type { FishMeshHandle } from './fish.ts';

@@ -3,12 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { FISH_DEFS } from '@/data/fish-catalog.ts';
 
-import {
-  FishEntity,
-  FishMeshFactory,
-  PROTOTYPE_FISH_COUNT,
-  createPrototypeFish,
-} from './fish.ts';
+import { FishEntity, FishMeshFactory, PROTOTYPE_FISH_COUNT, createPrototypeFish } from './fish.ts';
 
 describe('prototype fish catalog and entities', () => {
   it('has two stable real definitions with distinct procedural styles', () => {
@@ -42,7 +37,8 @@ describe('prototype fish catalog and entities', () => {
     const first = new FishEntity(FISH_DEFS[0], factory);
     const second = new FishEntity(FISH_DEFS[0], factory);
     const geometry = (first.object.getObjectByName('fish-body') as THREE.Mesh).geometry;
-    const material = (first.object.getObjectByName('fish-body') as THREE.Mesh).material as THREE.Material;
+    const material = (first.object.getObjectByName('fish-body') as THREE.Mesh)
+      .material as THREE.Material;
     const geometryDispose = vi.spyOn(geometry, 'dispose');
     const materialDispose = vi.spyOn(material, 'dispose');
 
