@@ -6,7 +6,7 @@ import {
   applyResize,
   isWebGL2Available,
 } from './core/index.ts';
-import { TankScene } from './world/index.ts';
+import { TankCameraRig, TankScene } from './world/index.ts';
 import './style.css';
 
 /** Calm, kid/parent-friendly message instead of a crash (issue #7). */
@@ -43,12 +43,22 @@ function init(): void {
   const tank = new TankScene();
   const { scene, camera } = tank;
 
+  // Kid-proof constrained OrbitControls rig (#22): front-side arc,
+  // pan off, direction-aware outside-glass minimum distance, aspect
+  // framing, and reduced-motion damping. Registered on the loop so
+  // damping/`controls.update()` runs before every render.
+  const cameraRig = new TankCameraRig(camera, canvas, {
+    aspect: window.innerWidth / (window.innerHeight || 1),
+    reducedMotionQuery: window.matchMedia('(prefers-reduced-motion: reduce)'),
+  });
+
   const loop = new RenderLoop({
     onFrame: () => {
       renderer.render(scene, camera);
     },
   });
   loop.addEntity(tank);
+  loop.addEntity(cameraRig);
   loop.attachVisibility(document);
 
   function handleResize(): void {
@@ -59,6 +69,9 @@ function init(): void {
       window.innerHeight || 1,
       window.devicePixelRatio,
     );
+    // Re-fit for the new aspect (e.g. rotating a tablet to portrait
+    // pushes the camera out to the width-fit distance).
+    cameraRig.setViewportAspect(window.innerWidth / (window.innerHeight || 1));
   }
 
   window.addEventListener('resize', handleResize);
@@ -66,8 +79,9 @@ function init(): void {
 
   function handlePageHide(): void {
     window.removeEventListener('resize', handleResize);
-    // Disposes the tank scene (GPU resources) and detaches the
-    // visibility listener; nothing leaks on unmount.
+    // Disposes the tank scene (GPU resources) and the camera rig
+    // (OrbitControls listeners) and detaches the visibility listener;
+    // nothing leaks on unmount.
     loop.dispose();
     renderer.dispose();
   }

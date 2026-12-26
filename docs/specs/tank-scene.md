@@ -1,10 +1,12 @@
 ---
 status: current
 last_verified: 2026-12-26
-verified_at_commit: 3fc6fbd
+verified_at_commit: 2863342
 source_files:
   - src/world/tank-scene.ts
   - src/world/lighting.ts
+  - src/world/camera.ts
+  - src/world/camera.test.ts
   - src/world/index.ts
   - src/main.ts
   - src/core/constants.ts
@@ -46,12 +48,53 @@ backdrop edge can appear at any camera azimuth:
   deep at the floor). Front faces are culled, so looking through the
   glass shows the far inner walls.
 
-## Camera (starting point, refined by #22)
+## Camera: kid-proof constrained rig (#22)
 
-- Camera: plain front starting view at
-  `(0, TANK_HEIGHT / 2 + 0.4, TANK_DEPTH / 2 + 8)` looking at the tank
-  centre — safely outside the glass. Constrained `OrbitControls`,
-  framing fit rules, and HUD margins are issue #22.
+- **Rig:** `TankCameraRig` in `src/world/camera.ts` attaches
+  `OrbitControls` to the `TankScene` camera and the canvas in
+  `main.ts` and registers as an `Entity`, so `controls.update()`
+  (damping) runs every frame before render. `TankScene.camera` on its
+  own stays a plain front starting view outside the glass; the rig
+  reframes it on construction. The canvas also keeps
+  `touch-action: none` (`src/style.css`), so tablet panning/scrolling
+  the page is impossible.
+- **Target & arc:** target is the water-volume centre
+  `(0, TANK_HEIGHT / 2, 0)`; `enablePan: false`. Azimuth is limited to
+  ±60° from the front (+z) — the camera can never go behind the tank —
+  and polar to 55°–90° from +y, so it never goes near top-down and
+  never below the centre height (cannot flip under the tank). Start
+  view: azimuth 0°, polar 82°.
+- **Outside-glass minimum (direction-aware):** each frame the rig sets
+  `minDistance` to the distance from the target to where the current
+  camera ray exits the glass box, plus `CAMERA_GLASS_MARGIN` (0.6 =
+  `SAFE_MARGIN`), and re-asserts it after `controls.update()`, so no
+  rendered frame can be inside the glass. A scalar bound cannot give
+  this guarantee (a corner ray is still inside the box at distance 5,
+  below the ≈6.55 corner distance). Examples of the enforced minimum:
+  straight ahead 3.6, at the start view 3.63, at azimuth ±60°/polar
+  82° 6.43.
+- **Framing:** `fitCameraDistance(aspect, fov, azimuth, polar)`
+  projects the visual tank box (glass plus plinth/base trim) into the
+  frustum and returns the smallest distance fitting it whole, ×1.12
+  headroom for the Phase 3 HUD. Landscape is height-limited (whole
+  tank), portrait is width-limited. Examples at fov 50° from the start
+  view: 16:9 fits at ≈13.0 (max zoom-out ≈18.9), 3:4 portrait at
+  ≈21.9 (max ≈31.8); `maxDistance` is always the finite
+  1.45 × fit value. Resizing to a narrower aspect pushes the camera
+  out along its current direction to the new fit distance.
+  `maxDistance` derives from the start-view fit, so at far arc
+  extremes (azimuth ±60°, polar 55°) the whole-tank fit needs ≈19.7
+  in landscape against a max of ≈18.9 — the tank corners may crop
+  slightly there at full zoom-out; the guaranteed fit is the start
+  view (and every orientation's own fit distance, per above).
+- **Reduced motion:** damping is disabled when
+  `prefers-reduced-motion: reduce` matches, live-updated on change
+  (the rig subscribes to the query `main.ts` supplies; no query means
+  the one-shot `initialReducedMotion` flag).
+- **Lifecycle:** `dispose()` is idempotent — it unsubscribes the media
+  query and disposes the controls (all canvas/document listeners);
+  `update()` after dispose is a no-op. The loop's `pagehide` disposal
+  in `main.ts` tears it down with the tank scene.
 
 ## Lighting rig & shadow policy (#21)
 
