@@ -54,6 +54,7 @@ and any punishment/health/death semantics.
 ## Context
 
 - Baseline commit (`P1_BASE` for the first phase): `a28d0c6`
+- Phase 2 baseline (`P2_BASE`): `bbe5fbf`
 - Branch / PR / issue: `feat/41-hunger-cue` /
   [GitHub #41](https://github.com/toanle88/Aquarium/issues/41)
   (parent #36; dependencies #38 PR #46 and #40 PR #48 already merged to
@@ -77,11 +78,11 @@ and any punishment/health/death semantics.
 
 ### Phase 2: Pooled indicator and fish integration — sprite, slowed wander, reduced motion
 
-- [ ] `P2-T1` Integrate hunger timing, slowed speed, and the pooled
+- [x] `P2-T1` Integrate hunger timing, slowed speed, and the pooled
   food-bubble sprite into `FishEntity` — deliverable:
   `src/entities/fish.ts`; verify: typecheck and targeted entity tests;
   commit: `feat(fish): show slowed hunger cue with food bubble [P2-T1]`
-- [ ] `P2-T2` Cover hunger timing, reset-on-eat, seeking override,
+- [x] `P2-T2` Cover hunger timing, reset-on-eat, seeking override,
   reduced-motion indicator, and sprite disposal in entity tests —
   deliverable: `src/entities/fish.test.ts`; verify: targeted Vitest
   tests and typecheck; commit:
@@ -109,6 +110,7 @@ and any punishment/health/death semantics.
 | 2026-12-27 | hunger interval = 45 s, slowed wander factor = 0.55 (provisional prototype tuning, to be confirmed at the Milestone 1 playtest). | Long enough not to nag during short play, short enough for a child playtester to actually see the cue; 0.55 is visibly slower without making the fish look stuck. | REQ-1; P1-T1; fish behavior spec records both numbers. |
 | 2026-12-27 | Hunger slowing applies to wandering only; seeking a claimed pellet uses the normal (reduced-motion-adjusted) speed. | The cue must invite feeding, never trap a hungry fish away from food. | REQ-2; P1-T1/P2-T1; spec. |
 | 2026-12-27 | Indicator is one procedural `DataTexture` sprite per fish (created at spawn, toggled visible, disposed by the fish) rather than a shared factory resource. | Node test environment has no DOM canvas; a per-fish 64×64 texture matches the "pooled with the fish" wording with trivial cost for two prototype fish. | REQ-3; P2-T1; lifecycle tests. |
+| 2026-12-27 | P2-T2 tests landed in the P2-T1 commit instead of a follow-up commit. | The sprite changes the fish children list asserted by the existing entity test; landing implementation and its tests together keeps every atomic commit green. | P2-T1/P2-T2 ticked together; no scope change. |
 
 ## Spec updates
 

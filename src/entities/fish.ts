@@ -3,8 +3,12 @@ import * as THREE from 'three';
 import { clampDeltaSeconds } from '@/core/render-loop.ts';
 import { PROTOTYPE_FISH_DEFS } from '@/data/fish-catalog.ts';
 import {
+  advanceFishHunger,
+  createFishHungerState,
   createFishSteeringState,
+  fishHungerSpeedScale,
   getFishMovementBounds,
+  resetFishHunger,
   updateFishSteering,
   fishMotionSpeedScale,
   fishWagAngle,
@@ -13,6 +17,7 @@ import type { Entity } from '@/core/index.ts';
 import type {
   FeedingFishState,
   FeedingPelletState,
+  FishHungerState,
   FishMovementBounds,
   FishSteeringState,
 } from '@/systems/index.ts';
@@ -58,6 +63,60 @@ export interface FishSpawnPosition {
   x: number;
   y: number;
   z: number;
+}
+
+const HUNGER_INDICATOR_TEXTURE_SIZE = 64;
+/** Local height (fish units) of the indicator above the fish centre. */
+const HUNGER_INDICATOR_HEIGHT = 1.15;
+/** Gentle normal-motion bob; zero under `prefers-reduced-motion` (#39). */
+const HUNGER_INDICATOR_BOB_AMPLITUDE = 0.07;
+const HUNGER_INDICATOR_BOB_FREQUENCY_HZ = 0.6;
+
+/**
+ * Procedural food-bubble texture as RGBA pixel data (no DOM canvas or
+ * asset load, like the sand/caustics textures): a white thought bubble
+ * holding one orange food pellet. Created once per fish at spawn.
+ */
+export function createFoodBubbleTexture(): THREE.DataTexture {
+  const size = HUNGER_INDICATOR_TEXTURE_SIZE;
+  const data = new Uint8Array(size * size * 4);
+  const insideCircle = (x: number, y: number, cx: number, cy: number, radius: number): boolean =>
+    (x - cx) * (x - cx) + (y - cy) * (y - cy) <= radius * radius;
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const offset = (y * size + x) * 4;
+      // Bubble body, a small trail toward the fish, then the pellet last
+      // so it stays readable on top of the bubble fill.
+      const inBubble =
+        insideCircle(x, y, 33, 28, 24) ||
+        insideCircle(x, y, 20, 52, 5) ||
+        insideCircle(x, y, 27, 59, 3);
+      if (!inBubble) {
+        continue;
+      }
+      data[offset] = 255;
+      data[offset + 1] = 255;
+      data[offset + 2] = 255;
+      data[offset + 3] = 238;
+      if (insideCircle(x, y, 33, 31, 11)) {
+        // Pellet colour matches the pooled feed pellets (0xf4c36a).
+        data[offset] = 244;
+        data[offset + 1] = 195;
+        data[offset + 2] = 106;
+        data[offset + 3] = 255;
+      }
+      if (insideCircle(x, y, 29, 27, 3)) {
+        data[offset] = 255;
+        data[offset + 1] = 232;
+        data[offset + 2] = 180;
+        data[offset + 3] = 255;
+      }
+    }
+  }
+  const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.needsUpdate = true;
+  return texture;
 }
 
 function createGeometrySet(): FishGeometrySet {
@@ -210,8 +269,13 @@ export class FishEntity implements Entity {
   readonly #feedingState: FeedingFishState;
   #feedingPellet: FeedingPelletState | null = null;
   #sleeping = false;
-  #hungerCue = false;
   #fedCount = 0;
+  readonly #hungerState: FishHungerState = createFishHungerState();
+  readonly #hungerIndicatorTexture: THREE.DataTexture;
+  readonly #hungerIndicatorMaterial: THREE.SpriteMaterial;
+  readonly #hungerIndicator: THREE.Sprite;
+  readonly #indicatorOffset = new THREE.Vector3();
+  readonly #inverseHeading = new THREE.Quaternion();
 
   constructor(
     definition: FishDef,
@@ -248,6 +312,21 @@ export class FishEntity implements Entity {
       this.#random,
     );
     this.#reducedMotionQuery?.addEventListener('change', this.#handleReducedMotionChange);
+    // One pooled indicator per fish: built once here, shown/hidden by the
+    // hunger state, and disposed with the fish. It is in-world only —
+    // entities never render DOM UI.
+    this.#hungerIndicatorTexture = createFoodBubbleTexture();
+    this.#hungerIndicatorMaterial = new THREE.SpriteMaterial({
+      map: this.#hungerIndicatorTexture,
+      transparent: true,
+      depthWrite: false,
+    });
+    this.#hungerIndicator = new THREE.Sprite(this.#hungerIndicatorMaterial);
+    this.#hungerIndicator.name = 'fish-hunger-indicator';
+    this.#hungerIndicator.scale.set(0.85, 0.85, 1);
+    this.#hungerIndicator.position.set(0, HUNGER_INDICATOR_HEIGHT, 0);
+    this.#hungerIndicator.visible = false;
+    this.object.add(this.#hungerIndicator);
   }
 
   readonly #handleReducedMotionChange = (event: { matches: boolean }): void => {
@@ -275,7 +354,12 @@ export class FishEntity implements Entity {
   }
 
   get hasHungerCue(): boolean {
-    return this.#hungerCue;
+    return this.#hungerState.hasHungerCue;
+  }
+
+  /** Seconds since this fish last ate (in-memory prototype timer, #41). */
+  get hungerSecondsSinceFed(): number {
+    return this.#hungerState.secondsSinceFed;
   }
 
   get fedCount(): number {
@@ -307,7 +391,8 @@ export class FishEntity implements Entity {
     }
     this.#feedingPellet = null;
     this.#sleeping = false;
-    this.#hungerCue = false;
+    resetFishHunger(this.#hungerState);
+    this.#hungerIndicator.visible = false;
     this.#fedCount += 1;
   }
 
@@ -317,6 +402,8 @@ export class FishEntity implements Entity {
     }
 
     const step = clampDeltaSeconds(deltaSeconds);
+    advanceFishHunger(this.#hungerState, step);
+    const seekingFood = this.#feedingPellet?.active ?? false;
     updateFishSteering(
       this.#steeringState,
       step,
@@ -324,7 +411,8 @@ export class FishEntity implements Entity {
       this.definition.swim,
       undefined,
       this.#random,
-      fishMotionSpeedScale(this.#reducedMotion),
+      fishMotionSpeedScale(this.#reducedMotion) *
+        fishHungerSpeedScale(this.#hungerState, seekingFood),
       this.#feedingPellet?.active ? this.#feedingPellet : undefined,
     );
     this.object.position.set(this.#steeringState.x, this.#steeringState.y, this.#steeringState.z);
@@ -360,7 +448,29 @@ export class FishEntity implements Entity {
     );
     this.#mesh.tail.rotation.y = wag;
     this.#mesh.body.rotation.y = wag * 0.14;
+
+    this.#updateHungerIndicator();
   }
+
+  /**
+   * Keep the pooled food-bubble sprite above the fish in world space:
+   * the local offset counter-rotates the fish heading each frame, and
+   * the gentle bob is removed under reduced motion (#39 policy).
+   */
+  readonly #updateHungerIndicator = (): void => {
+    this.#hungerIndicator.visible = this.#hungerState.hasHungerCue;
+    if (!this.#hungerIndicator.visible) {
+      return;
+    }
+    const bob = this.#reducedMotion
+      ? 0
+      : Math.sin(this.#wagTimeSeconds * HUNGER_INDICATOR_BOB_FREQUENCY_HZ * Math.PI * 2) *
+        HUNGER_INDICATOR_BOB_AMPLITUDE;
+    this.#indicatorOffset.set(0, HUNGER_INDICATOR_HEIGHT + bob, 0);
+    this.#inverseHeading.copy(this.object.quaternion).invert();
+    this.#indicatorOffset.applyQuaternion(this.#inverseHeading);
+    this.#hungerIndicator.position.copy(this.#indicatorOffset);
+  };
 
   dispose(): void {
     if (this.#disposed) {
@@ -368,6 +478,9 @@ export class FishEntity implements Entity {
     }
     this.#disposed = true;
     this.#reducedMotionQuery?.removeEventListener('change', this.#handleReducedMotionChange);
+    this.#hungerIndicator.removeFromParent();
+    this.#hungerIndicatorMaterial.dispose();
+    this.#hungerIndicatorTexture.dispose();
     this.#mesh.release();
     this.object.parent?.remove(this.object);
   }

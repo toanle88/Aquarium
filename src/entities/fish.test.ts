@@ -2,9 +2,19 @@ import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
 
 import { FISH_DEFS } from '@/data/fish-catalog.ts';
-import { activateFeedingPellet, createFeedingPelletState } from '@/systems/index.ts';
+import {
+  HUNGER_INTERVAL_SECONDS,
+  activateFeedingPellet,
+  createFeedingPelletState,
+} from '@/systems/index.ts';
 
-import { FishEntity, FishMeshFactory, PROTOTYPE_FISH_COUNT, createPrototypeFish } from './fish.ts';
+import {
+  FishEntity,
+  FishMeshFactory,
+  PROTOTYPE_FISH_COUNT,
+  createFoodBubbleTexture,
+  createPrototypeFish,
+} from './fish.ts';
 import type { FishReducedMotionQueryLike } from './fish.ts';
 
 class FakeReducedMotionQuery implements FishReducedMotionQueryLike {
@@ -31,6 +41,30 @@ class FakeReducedMotionQuery implements FishReducedMotionQueryLike {
   }
 }
 
+/** Drive a fish through `count` render-loop-sized frames (dt = 0.05). */
+function driveFrames(fish: FishEntity, count: number): void {
+  for (let index = 0; index < count; index += 1) {
+    fish.update(0.05);
+  }
+}
+
+/** Distance travelled over one more frame, from a warmed-up velocity. */
+function measureStepDistance(fish: FishEntity): number {
+  const start = fish.object.position.clone();
+  fish.update(0.05);
+  return fish.object.position.distanceTo(start);
+}
+
+function makeFish(options: { reducedMotionQuery?: FakeReducedMotionQuery } = {}): FishEntity {
+  return new FishEntity(FISH_DEFS[0], new FishMeshFactory(), { x: 0, y: 2, z: 0 }, () => 0.5, {
+    reducedMotionQuery: options.reducedMotionQuery,
+  });
+}
+
+function hungerIndicator(fish: FishEntity): THREE.Sprite {
+  return fish.object.getObjectByName('fish-hunger-indicator') as THREE.Sprite;
+}
+
 describe('prototype fish catalog and entities', () => {
   it('has two stable real definitions with distinct procedural styles', () => {
     expect(FISH_DEFS).toHaveLength(PROTOTYPE_FISH_COUNT);
@@ -53,6 +87,7 @@ describe('prototype fish catalog and entities', () => {
       'fish-pupil-0',
       'fish-eye-1',
       'fish-pupil-1',
+      'fish-hunger-indicator',
     ]);
     expect((fish.object.getObjectByName('fish-eye-0') as THREE.Mesh).geometry).toBeInstanceOf(
       THREE.SphereGeometry,
@@ -190,5 +225,120 @@ describe('prototype fish catalog and entities', () => {
     expect(fish.hasHungerCue).toBe(false);
     expect(fish.fedCount).toBe(1);
     fish.dispose();
+  });
+
+  it('shows the pooled food-bubble sprite and slows wandering after the hunger interval', () => {
+    const fish = makeFish();
+    const indicator = hungerIndicator(fish);
+    expect(indicator.visible).toBe(false);
+    expect(fish.hasHungerCue).toBe(false);
+
+    driveFrames(fish, Math.round(HUNGER_INTERVAL_SECONDS / 0.05));
+
+    expect(fish.hungerSecondsSinceFed).toBeGreaterThanOrEqual(HUNGER_INTERVAL_SECONDS - 0.001);
+    expect(fish.hasHungerCue).toBe(true);
+    expect(indicator.visible).toBe(true);
+    // Same preallocated sprite instance is reused (pooled with the fish).
+    expect(hungerIndicator(fish)).toBe(indicator);
+
+    const hungryStep = measureStepDistance(fish);
+    const normal = makeFish();
+    driveFrames(normal, 20);
+    const normalStep = measureStepDistance(normal);
+    expect(hungryStep).toBeGreaterThan(0);
+    expect(hungryStep).toBeLessThan(normalStep * 0.75);
+
+    fish.dispose();
+    normal.dispose();
+  });
+
+  it('does not slow a hungry fish seeking food, and eating resets the cue and sprite', () => {
+    const fish = makeFish();
+    driveFrames(fish, Math.round(HUNGER_INTERVAL_SECONDS / 0.05));
+    expect(fish.hasHungerCue).toBe(true);
+    const wanderStep = measureStepDistance(fish);
+
+    const pellet = createFeedingPelletState(1);
+    const towardCentreX =
+      fish.feedingState.x >= 0 ? fish.feedingState.x - 2 : fish.feedingState.x + 2;
+    activateFeedingPellet(pellet, towardCentreX, fish.feedingState.y, fish.feedingState.z);
+    pellet.claimedFishId = fish.id;
+    fish.setFeedingPellet(pellet);
+    const seekingStep = measureStepDistance(fish);
+    expect(seekingStep).toBeGreaterThan(wanderStep * 1.35);
+
+    fish.completeFeeding();
+    expect(fish.hasHungerCue).toBe(false);
+    expect(fish.hungerSecondsSinceFed).toBe(0);
+    expect(hungerIndicator(fish).visible).toBe(false);
+    expect(fish.fedCount).toBe(1);
+    fish.dispose();
+  });
+
+  it('keeps the hunger indicator still under reduced motion and bobbing otherwise', () => {
+    const worldHeight = (fish: FishEntity): number => {
+      fish.object.updateMatrixWorld(true);
+      const worldPosition = new THREE.Vector3();
+      hungerIndicator(fish).getWorldPosition(worldPosition);
+      return worldPosition.y - fish.object.position.y;
+    };
+
+    const query = new FakeReducedMotionQuery();
+    query.setMatches(true);
+    const reduced = makeFish({ reducedMotionQuery: query });
+    driveFrames(reduced, Math.round(HUNGER_INTERVAL_SECONDS / 0.05));
+    expect(reduced.hasHungerCue).toBe(true);
+    const reducedHeights: number[] = [];
+    for (let index = 0; index < 10; index += 1) {
+      reduced.update(0.05);
+      reducedHeights.push(worldHeight(reduced));
+    }
+    expect(Math.max(...reducedHeights) - Math.min(...reducedHeights)).toBeLessThan(0.001);
+
+    const normal = makeFish();
+    driveFrames(normal, Math.round(HUNGER_INTERVAL_SECONDS / 0.05));
+    const normalHeights: number[] = [];
+    for (let index = 0; index < 40; index += 1) {
+      normal.update(0.05);
+      normalHeights.push(worldHeight(normal));
+    }
+    expect(Math.max(...normalHeights) - Math.min(...normalHeights)).toBeGreaterThan(0.02);
+
+    reduced.dispose();
+    normal.dispose();
+  });
+
+  it('disposes the hunger indicator material and texture exactly once', () => {
+    const fish = makeFish();
+    const indicator = hungerIndicator(fish);
+    const materialDispose = vi.spyOn(indicator.material as THREE.SpriteMaterial, 'dispose');
+    const textureDispose = vi.spyOn(
+      (indicator.material as THREE.SpriteMaterial).map as THREE.DataTexture,
+      'dispose',
+    );
+
+    fish.dispose();
+    fish.dispose();
+
+    expect(materialDispose).toHaveBeenCalledTimes(1);
+    expect(textureDispose).toHaveBeenCalledTimes(1);
+    expect(fish.object.getObjectByName('fish-hunger-indicator')).toBeUndefined();
+  });
+
+  it('builds a 64x64 food-bubble texture with a pellet on transparency', () => {
+    const texture = createFoodBubbleTexture();
+    const data = texture.image.data as Uint8Array;
+    expect(texture.image.width).toBe(64);
+    expect(texture.image.height).toBe(64);
+    expect(data[3]).toBe(0);
+    let hasPelletPixel = false;
+    for (let index = 0; index < data.length; index += 4) {
+      if (data[index] === 244 && data[index + 1] === 195 && data[index + 2] === 106) {
+        hasPelletPixel = true;
+        break;
+      }
+    }
+    expect(hasPelletPixel).toBe(true);
+    texture.dispose();
   });
 });
