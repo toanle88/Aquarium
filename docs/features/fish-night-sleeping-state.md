@@ -96,7 +96,7 @@ semantics.
   stays green — deliverable: `src/entities/fish.ts`,
   `src/entities/fish.test.ts`; verify: typecheck and targeted entity
   tests; commit: `feat(fish): drift sleeping fish with Zzz indicator [P2-T1]`
-- [ ] `P2-T2` Add the temporary dev trigger that puts prototype fish to
+- [x] `P2-T2` Add the temporary dev trigger that puts prototype fish to
   sleep under the Night Lamp preset — deliverable: `src/main.ts`;
   verify: typecheck, lint, and build; commit:
   `feat(fish): add temporary night dev trigger [P2-T2]`
