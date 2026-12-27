@@ -7,6 +7,7 @@ import {
   createFishHungerState,
   createFishSteeringState,
   fishHungerSpeedScale,
+  fishSleepingActivityScale,
   getFishMovementBounds,
   resetFishHunger,
   updateFishSteering,
@@ -72,6 +73,12 @@ const HUNGER_INDICATOR_HEIGHT = 1.15;
 const HUNGER_INDICATOR_BOB_AMPLITUDE = 0.07;
 const HUNGER_INDICATOR_BOB_FREQUENCY_HZ = 0.6;
 
+/** Local height (fish units) of the Zzz indicator above the fish centre. */
+const SLEEP_INDICATOR_HEIGHT = 1.55;
+/** Gentle normal-motion bob; zero under `prefers-reduced-motion` (#39). */
+const SLEEP_INDICATOR_BOB_AMPLITUDE = 0.07;
+const SLEEP_INDICATOR_BOB_FREQUENCY_HZ = 0.4;
+
 /**
  * Procedural food-bubble texture as RGBA pixel data (no DOM canvas or
  * asset load, like the sand/caustics textures): a white thought bubble
@@ -113,6 +120,49 @@ export function createFoodBubbleTexture(): THREE.DataTexture {
       }
     }
   }
+  const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+/**
+ * Procedural "Zzz" texture as RGBA pixel data (no DOM canvas or asset
+ * load, like the food-bubble texture): three Z glyphs growing diagonally
+ * upward, drawn with bar/diagonal fills so the letters read at sprite
+ * size. Created once per fish at spawn.
+ */
+export function createSleepZzzTexture(): THREE.DataTexture {
+  const size = HUNGER_INDICATOR_TEXTURE_SIZE;
+  const data = new Uint8Array(size * size * 4);
+  const drawRect = (x0: number, y0: number, width: number, height: number): void => {
+    for (let y = y0; y < y0 + height; y += 1) {
+      for (let x = x0; x < x0 + width; x += 1) {
+        const offset = (y * size + x) * 4;
+        data[offset] = 214;
+        data[offset + 1] = 228;
+        data[offset + 2] = 255;
+        data[offset + 3] = 255;
+      }
+    }
+  };
+  const drawZ = (
+    x0: number,
+    y0: number,
+    width: number,
+    height: number,
+    thickness: number,
+  ): void => {
+    drawRect(x0, y0 + height - thickness, width, thickness);
+    drawRect(x0, y0, width, thickness);
+    for (let step = 0; step <= height - thickness; step += 1) {
+      const x = x0 + width - 1 - Math.round((step / Math.max(height - thickness, 1)) * (width - 1));
+      drawRect(x, y0 + step, thickness, thickness);
+    }
+  };
+  drawZ(8, 10, 10, 10, 2);
+  drawZ(24, 24, 14, 14, 3);
+  drawZ(40, 38, 18, 18, 3);
   const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.needsUpdate = true;
@@ -274,6 +324,9 @@ export class FishEntity implements Entity {
   readonly #hungerIndicatorTexture: THREE.DataTexture;
   readonly #hungerIndicatorMaterial: THREE.SpriteMaterial;
   readonly #hungerIndicator: THREE.Sprite;
+  readonly #sleepIndicatorTexture: THREE.DataTexture;
+  readonly #sleepIndicatorMaterial: THREE.SpriteMaterial;
+  readonly #sleepIndicator: THREE.Sprite;
   readonly #indicatorOffset = new THREE.Vector3();
   readonly #inverseHeading = new THREE.Quaternion();
 
@@ -327,6 +380,21 @@ export class FishEntity implements Entity {
     this.#hungerIndicator.position.set(0, HUNGER_INDICATOR_HEIGHT, 0);
     this.#hungerIndicator.visible = false;
     this.object.add(this.#hungerIndicator);
+    // One pooled Zzz indicator per fish, stacked above the hunger cue:
+    // built once here, shown/hidden by the sleeping state (#42), and
+    // disposed with the fish. In-world only — never DOM UI.
+    this.#sleepIndicatorTexture = createSleepZzzTexture();
+    this.#sleepIndicatorMaterial = new THREE.SpriteMaterial({
+      map: this.#sleepIndicatorTexture,
+      transparent: true,
+      depthWrite: false,
+    });
+    this.#sleepIndicator = new THREE.Sprite(this.#sleepIndicatorMaterial);
+    this.#sleepIndicator.name = 'fish-sleep-indicator';
+    this.#sleepIndicator.scale.set(0.95, 0.95, 1);
+    this.#sleepIndicator.position.set(0, SLEEP_INDICATOR_HEIGHT, 0);
+    this.#sleepIndicator.visible = false;
+    this.object.add(this.#sleepIndicator);
   }
 
   readonly #handleReducedMotionChange = (event: { matches: boolean }): void => {
@@ -366,10 +434,15 @@ export class FishEntity implements Entity {
     return this.#fedCount;
   }
 
-  /** Future night-mode wiring can put a fish to sleep without a penalty. */
+  /**
+   * Put a fish to sleep (calm drifting + Zzz, #42) or wake it, restoring
+   * normal activity factors. Phase 3's Day/Night toggle will drive this;
+   * sleeping is never a penalty.
+   */
   setSleeping(sleeping: boolean): void {
     if (!this.#disposed) {
       this.#sleeping = sleeping;
+      this.#sleepIndicator.visible = sleeping;
     }
   }
 
@@ -381,6 +454,7 @@ export class FishEntity implements Entity {
     this.#feedingPellet = pellet;
     if (pellet !== null) {
       this.#sleeping = false;
+      this.#sleepIndicator.visible = false;
     }
   }
 
@@ -391,6 +465,7 @@ export class FishEntity implements Entity {
     }
     this.#feedingPellet = null;
     this.#sleeping = false;
+    this.#sleepIndicator.visible = false;
     resetFishHunger(this.#hungerState);
     this.#hungerIndicator.visible = false;
     this.#fedCount += 1;
@@ -404,6 +479,7 @@ export class FishEntity implements Entity {
     const step = clampDeltaSeconds(deltaSeconds);
     advanceFishHunger(this.#hungerState, step);
     const seekingFood = this.#feedingPellet?.active ?? false;
+    const sleepScale = fishSleepingActivityScale(this.#sleeping, seekingFood);
     updateFishSteering(
       this.#steeringState,
       step,
@@ -412,7 +488,8 @@ export class FishEntity implements Entity {
       undefined,
       this.#random,
       fishMotionSpeedScale(this.#reducedMotion) *
-        fishHungerSpeedScale(this.#hungerState, seekingFood),
+        fishHungerSpeedScale(this.#hungerState, seekingFood) *
+        sleepScale,
       this.#feedingPellet?.active ? this.#feedingPellet : undefined,
     );
     this.object.position.set(this.#steeringState.x, this.#steeringState.y, this.#steeringState.z);
@@ -445,11 +522,13 @@ export class FishEntity implements Entity {
       speed,
       this.definition.swim.maxSpeed,
       this.#reducedMotion,
+      sleepScale,
     );
     this.#mesh.tail.rotation.y = wag;
     this.#mesh.body.rotation.y = wag * 0.14;
 
     this.#updateHungerIndicator();
+    this.#updateSleepIndicator();
   }
 
   /**
@@ -472,6 +551,26 @@ export class FishEntity implements Entity {
     this.#hungerIndicator.position.copy(this.#indicatorOffset);
   };
 
+  /**
+   * Keep the pooled Zzz sprite above the fish in world space, stacked
+   * above the hunger cue; the gentle bob is removed under reduced
+   * motion (#39 policy) while the indicator still shows statically.
+   */
+  readonly #updateSleepIndicator = (): void => {
+    this.#sleepIndicator.visible = this.#sleeping;
+    if (!this.#sleepIndicator.visible) {
+      return;
+    }
+    const bob = this.#reducedMotion
+      ? 0
+      : Math.sin(this.#wagTimeSeconds * SLEEP_INDICATOR_BOB_FREQUENCY_HZ * Math.PI * 2) *
+        SLEEP_INDICATOR_BOB_AMPLITUDE;
+    this.#indicatorOffset.set(0, SLEEP_INDICATOR_HEIGHT + bob, 0);
+    this.#inverseHeading.copy(this.object.quaternion).invert();
+    this.#indicatorOffset.applyQuaternion(this.#inverseHeading);
+    this.#sleepIndicator.position.copy(this.#indicatorOffset);
+  };
+
   dispose(): void {
     if (this.#disposed) {
       return;
@@ -481,6 +580,9 @@ export class FishEntity implements Entity {
     this.#hungerIndicator.removeFromParent();
     this.#hungerIndicatorMaterial.dispose();
     this.#hungerIndicatorTexture.dispose();
+    this.#sleepIndicator.removeFromParent();
+    this.#sleepIndicatorMaterial.dispose();
+    this.#sleepIndicatorTexture.dispose();
     this.#mesh.release();
     this.object.parent?.remove(this.object);
   }

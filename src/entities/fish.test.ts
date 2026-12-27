@@ -14,6 +14,7 @@ import {
   PROTOTYPE_FISH_COUNT,
   createFoodBubbleTexture,
   createPrototypeFish,
+  createSleepZzzTexture,
 } from './fish.ts';
 import type { FishReducedMotionQueryLike } from './fish.ts';
 
@@ -65,6 +66,10 @@ function hungerIndicator(fish: FishEntity): THREE.Sprite {
   return fish.object.getObjectByName('fish-hunger-indicator') as THREE.Sprite;
 }
 
+function sleepIndicator(fish: FishEntity): THREE.Sprite {
+  return fish.object.getObjectByName('fish-sleep-indicator') as THREE.Sprite;
+}
+
 describe('prototype fish catalog and entities', () => {
   it('has two stable real definitions with distinct procedural styles', () => {
     expect(FISH_DEFS).toHaveLength(PROTOTYPE_FISH_COUNT);
@@ -88,6 +93,7 @@ describe('prototype fish catalog and entities', () => {
       'fish-eye-1',
       'fish-pupil-1',
       'fish-hunger-indicator',
+      'fish-sleep-indicator',
     ]);
     expect((fish.object.getObjectByName('fish-eye-0') as THREE.Mesh).geometry).toBeInstanceOf(
       THREE.SphereGeometry,
@@ -323,6 +329,152 @@ describe('prototype fish catalog and entities', () => {
     expect(materialDispose).toHaveBeenCalledTimes(1);
     expect(textureDispose).toHaveBeenCalledTimes(1);
     expect(fish.object.getObjectByName('fish-hunger-indicator')).toBeUndefined();
+  });
+
+  it('shows the pooled Zzz sprite, drifts slower with calmer wag while sleeping, and waking restores activity', () => {
+    const maxTailWag = (fish: FishEntity): number => {
+      let maximum = 0;
+      for (let index = 0; index < 40; index += 1) {
+        fish.update(0.05);
+        maximum = Math.max(
+          maximum,
+          Math.abs((fish.object.getObjectByName('fish-tail') as THREE.Mesh).rotation.y),
+        );
+      }
+      return maximum;
+    };
+
+    const normal = makeFish();
+    driveFrames(normal, 20);
+    const normalWag = maxTailWag(normal);
+    const normalStep = measureStepDistance(normal);
+
+    const sleeping = makeFish();
+    const indicator = sleepIndicator(sleeping);
+    expect(sleeping.isSleeping).toBe(false);
+    expect(indicator.visible).toBe(false);
+
+    sleeping.setSleeping(true);
+    expect(sleeping.isSleeping).toBe(true);
+    expect(indicator.visible).toBe(true);
+    driveFrames(sleeping, 20);
+    // Same preallocated sprite instance is reused (pooled with the fish).
+    expect(sleepIndicator(sleeping)).toBe(indicator);
+    expect(indicator.visible).toBe(true);
+
+    const sleepingWag = maxTailWag(sleeping);
+    const sleepingStep = measureStepDistance(sleeping);
+    expect(sleepingStep).toBeGreaterThan(0);
+    expect(sleepingStep).toBeLessThan(normalStep * 0.75);
+    expect(sleepingWag).toBeLessThan(normalWag * 0.75);
+
+    sleeping.setSleeping(false);
+    expect(sleeping.isSleeping).toBe(false);
+    expect(indicator.visible).toBe(false);
+    driveFrames(sleeping, 20);
+    const wokeStep = measureStepDistance(sleeping);
+    expect(wokeStep).toBeGreaterThan(sleepingStep * 1.35);
+
+    normal.dispose();
+    sleeping.dispose();
+  });
+
+  it('wakes a sleeping fish to feed, hides Zzz, and never slows seeking food', () => {
+    const fish = makeFish();
+    driveFrames(fish, 20);
+    fish.setSleeping(true);
+    expect(sleepIndicator(fish).visible).toBe(true);
+    const sleepingStep = measureStepDistance(fish);
+
+    const pellet = createFeedingPelletState(1);
+    const towardCentreX =
+      fish.feedingState.x >= 0 ? fish.feedingState.x - 2 : fish.feedingState.x + 2;
+    activateFeedingPellet(pellet, towardCentreX, fish.feedingState.y, fish.feedingState.z);
+    pellet.claimedFishId = fish.id;
+    fish.setFeedingPellet(pellet);
+
+    expect(fish.isSleeping).toBe(false);
+    expect(sleepIndicator(fish).visible).toBe(false);
+    const seekingStep = measureStepDistance(fish);
+    expect(seekingStep).toBeGreaterThan(sleepingStep * 1.35);
+
+    fish.completeFeeding();
+    expect(fish.isSleeping).toBe(false);
+    expect(sleepIndicator(fish).visible).toBe(false);
+    expect(fish.fedCount).toBe(1);
+    fish.dispose();
+  });
+
+  it('keeps the Zzz indicator still under reduced motion and bobbing otherwise', () => {
+    const worldHeight = (fish: FishEntity): number => {
+      fish.object.updateMatrixWorld(true);
+      const worldPosition = new THREE.Vector3();
+      sleepIndicator(fish).getWorldPosition(worldPosition);
+      return worldPosition.y - fish.object.position.y;
+    };
+
+    const query = new FakeReducedMotionQuery();
+    query.setMatches(true);
+    const reduced = makeFish({ reducedMotionQuery: query });
+    reduced.setSleeping(true);
+    const reducedHeights: number[] = [];
+    for (let index = 0; index < 10; index += 1) {
+      reduced.update(0.05);
+      reducedHeights.push(worldHeight(reduced));
+    }
+    expect(reduced.isSleeping).toBe(true);
+    expect(sleepIndicator(reduced).visible).toBe(true);
+    expect(Math.max(...reducedHeights) - Math.min(...reducedHeights)).toBeLessThan(0.001);
+
+    const normal = makeFish();
+    normal.setSleeping(true);
+    const normalHeights: number[] = [];
+    for (let index = 0; index < 40; index += 1) {
+      normal.update(0.05);
+      normalHeights.push(worldHeight(normal));
+    }
+    expect(Math.max(...normalHeights) - Math.min(...normalHeights)).toBeGreaterThan(0.02);
+
+    reduced.dispose();
+    normal.dispose();
+  });
+
+  it('disposes the Zzz indicator material and texture exactly once', () => {
+    const fish = makeFish();
+    const indicator = sleepIndicator(fish);
+    const materialDispose = vi.spyOn(indicator.material as THREE.SpriteMaterial, 'dispose');
+    const textureDispose = vi.spyOn(
+      (indicator.material as THREE.SpriteMaterial).map as THREE.DataTexture,
+      'dispose',
+    );
+
+    fish.dispose();
+    fish.dispose();
+
+    expect(materialDispose).toHaveBeenCalledTimes(1);
+    expect(textureDispose).toHaveBeenCalledTimes(1);
+    expect(fish.object.getObjectByName('fish-sleep-indicator')).toBeUndefined();
+  });
+
+  it('builds a 64x64 Zzz texture with opaque glyph pixels on transparency', () => {
+    const texture = createSleepZzzTexture();
+    const data = texture.image.data as Uint8Array;
+    expect(texture.image.width).toBe(64);
+    expect(texture.image.height).toBe(64);
+    expect(data[3]).toBe(0);
+    let opaquePixels = 0;
+    let hasGlyphPixel = false;
+    for (let index = 0; index < data.length; index += 4) {
+      if (data[index + 3] === 255) {
+        opaquePixels += 1;
+      }
+      if (data[index] === 214 && data[index + 1] === 228 && data[index + 2] === 255) {
+        hasGlyphPixel = true;
+      }
+    }
+    expect(hasGlyphPixel).toBe(true);
+    expect(opaquePixels).toBeGreaterThan(100);
+    texture.dispose();
   });
 
   it('builds a 64x64 food-bubble texture with a pellet on transparency', () => {

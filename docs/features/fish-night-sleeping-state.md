@@ -61,7 +61,7 @@ semantics.
 ## Context
 
 - Baseline commit (`P1_BASE` for the first phase): `912b729`
-- Phase 2 baseline (`P2_BASE`): recorded at `P2-T1` start
+- Phase 2 baseline (`P2_BASE`): `10b271b`
 - Phase 3 baseline (`P3_BASE`): recorded at `P3-T1` start
 - Branch / PR / issue: `feat/42-fish-night-sleeping-state` /
   [GitHub #42](https://github.com/toanle88/Aquarium/issues/42)
@@ -90,7 +90,7 @@ semantics.
 
 ### Phase 2: Pooled Zzz sprite and fish integration — drift, wake-to-feed, dev trigger
 
-- [ ] `P2-T1` Integrate sleeping speed/wag scales, the pooled Zzz sprite,
+- [x] `P2-T1` Integrate sleeping speed/wag scales, the pooled Zzz sprite,
   wake-to-feed visibility sync, and reduced-motion handling into
   `FishEntity`, with entity tests in the same commit so every commit
   stays green — deliverable: `src/entities/fish.ts`,
