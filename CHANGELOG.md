@@ -7,6 +7,12 @@ release is tagged; until then everything lands under `Unreleased`.
 
 ## [Unreleased]
 
+- Complete the Phase 2 Living Fish Prototype definition-of-done
+  verification gate (issue #43): automated pure-logic coverage (including a
+  long-run steering containment soak and celebration-pool cap test), agent
+  browser checks, and owner-confirmed iPad/manual checks plus the
+  Milestone 1 playtest pass. Verification record:
+  [`docs/features/phase2-verification.md`](./docs/features/phase2-verification.md).
 - Complete the Phase 1 foundation definition-of-done verification gate (issue
   #25); automated and user-confirmed manual checks pass.
 

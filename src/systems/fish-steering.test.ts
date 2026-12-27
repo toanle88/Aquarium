@@ -141,4 +141,67 @@ describe('fish steering', () => {
     expect(state.targetY).toBe(wanderTarget.y);
     expect(state.targetZ).toBe(wanderTarget.z);
   });
+
+  it('never leaves the body-aware volume during a long deterministic soak (#43)', () => {
+    // Cheap deterministic LCG so failures reproduce exactly.
+    const seededRandom = (seed: number): (() => number) => {
+      let state = seed >>> 0;
+      return () => {
+        state = (state * 1664525 + 1013904223) >>> 0;
+        return state / 4294967296;
+      };
+    };
+
+    for (const definition of FISH_DEFS) {
+      const ownBounds = getFishMovementBounds(definition.swim.bodyExtent);
+      const random = seededRandom(0x2f6e2b1);
+      // Start pressed into a corner so the soak stresses the walls first.
+      const state = createFishSteeringState(
+        ownBounds.minX,
+        ownBounds.minY,
+        ownBounds.minZ,
+        ownBounds,
+        random,
+      );
+      let violation: string | null = null;
+
+      for (let step = 0; step < 4000 && violation === null; step += 1) {
+        // Periodically aim at a corner beyond the centre bounds (e.g. a
+        // pellet at the safe-volume edge) to hold the fish against a wall.
+        const corner =
+          step % 500 < 250
+            ? { x: ownBounds.maxX + 2, y: ownBounds.maxY + 2, z: ownBounds.maxZ + 2 }
+            : { x: ownBounds.minX - 2, y: ownBounds.minY - 2, z: ownBounds.minZ - 2 };
+        const externalTarget = step % 500 >= 375 ? corner : undefined;
+        updateFishSteering(
+          state,
+          1 / 60,
+          ownBounds,
+          definition.swim,
+          undefined,
+          random,
+          1,
+          externalTarget,
+        );
+
+        const speed = Math.hypot(state.velocityX, state.velocityY, state.velocityZ);
+        if (!Number.isFinite(state.x + state.y + state.z + speed)) {
+          violation = `${definition.id} step ${step}: non-finite state`;
+        } else if (
+          state.x < ownBounds.minX ||
+          state.x > ownBounds.maxX ||
+          state.y < ownBounds.minY ||
+          state.y > ownBounds.maxY ||
+          state.z < ownBounds.minZ ||
+          state.z > ownBounds.maxZ
+        ) {
+          violation = `${definition.id} step ${step}: (${state.x}, ${state.y}, ${state.z}) outside bounds`;
+        } else if (speed > definition.swim.maxSpeed + 0.000001) {
+          violation = `${definition.id} step ${step}: speed ${speed} above catalog maximum`;
+        }
+      }
+
+      expect(violation).toBeNull();
+    }
+  });
 });
