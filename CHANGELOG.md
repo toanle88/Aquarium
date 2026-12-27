@@ -12,6 +12,12 @@ release is tagged; until then everything lands under `Unreleased`.
 
 ### Added
 
+- Added the prototype hunger cue (#41): after 45 seconds unfed a fish
+  swims slower (0.55× wander speed, never slowed while seeking food) and
+  shows a pooled in-world food-bubble sprite; eating resets it. The cue
+  is in-memory only and positive-only — persisting fed state remains
+  Phase 3 save work.
+
 - Added tap-to-feed prototype interaction (#40): taps raycast against the
   interior tank centre plane and clamp food to safe bounds, while pooled
   pellets sink, are claimed and eaten by nearby fish, and emit pooled

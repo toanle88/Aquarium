@@ -1,7 +1,7 @@
 ---
 status: current
-last_verified: 2026-12-26
-verified_at_commit: 0e03c6b
+last_verified: 2026-12-27
+verified_at_commit: 19edbba
 source_files:
   - src/types/catalog.ts
   - src/data/fish-catalog.ts
@@ -14,6 +14,8 @@ source_files:
   - src/systems/fish-wag.test.ts
   - src/systems/fish-feeding.ts
   - src/systems/fish-feeding.test.ts
+  - src/systems/fish-hunger.ts
+  - src/systems/fish-hunger.test.ts
   - src/systems/index.ts
   - src/entities/food-pellets.ts
   - src/entities/food-pellets.test.ts
@@ -27,9 +29,9 @@ source_files:
 # Fish Behaviour
 
 This spec records the implemented Phase 2 fish foundation, autonomous
-swimming, sinusoidal wag, reduced-motion presentation rules, and tap-to-feed
-interaction. Hunger visuals and the night/sleep presentation remain separate
-Phase 2 issues.
+swimming, sinusoidal wag, reduced-motion presentation rules, tap-to-feed
+interaction, and the prototype hunger cue. The night/sleep presentation
+remains a separate Phase 2 issue (#42).
 
 ## Catalog and prototype policy
 
@@ -137,15 +139,45 @@ starter-tank loading must replace this path rather than duplicate it.
   feed count, clears its hunger cue, wakes it, and emits one pooled
   celebration when capacity is available.
 - The fish feed API (`setSleeping`, `setFeedingPellet`, `completeFeeding`)
-  is presentation-ready for the later night/hunger features; no health,
+  is presentation-ready for the later night feature; no health,
   death, sickness, timer punishment, or persistence is introduced.
 - `FoodPelletPool.dispose()` is idempotent, clears fish targets, releases its
   shared geometries/materials, and removes its group. It is registered before
   `TankScene` so pagehide disposal releases the pool before scene teardown.
 
+## Hunger cue (prototype, in-memory)
+
+- The pure rules in `src/systems/fish-hunger.ts` record the numeric
+  prototype tuning: `HUNGER_INTERVAL_SECONDS = 45` seconds unfed before
+  the cue appears, and `HUNGER_SLOWED_SPEED_SCALE = 0.55` for wandering
+  while it shows. Both are provisional values to confirm at the
+  Milestone 1 playtest. A freshly spawned fish starts fed (timer 0, no
+  cue).
+- `FishEntity` advances the hunger timer by the same clamped frame step
+  as steering, so tab-hide/stall spikes cannot trigger the cue early.
+  Eating through `completeFeeding()` resets the timer, clears the cue,
+  and hides the indicator. The timer is in-memory only; persisting fed
+  state is Phase 3 save work and is not introduced here.
+- While hungry, wander speed is multiplied by 0.55 (further multiplied
+  by the 0.65 reduced-motion scale when that preference matches). A fish
+  seeking a claimed pellet is **not** slowed — it swims to food at its
+  normal (reduced-motion-adjusted) speed — so the cue invites feeding
+  and never traps a hungry fish away from food.
+- The indicator is one `fish-hunger-indicator` sprite pooled with each
+  fish: a procedural 64×64 food-bubble `DataTexture` (white thought
+  bubble holding a pellet) created once at spawn, toggled visible by the
+  hunger state, and counter-rotated each frame so it stays above the
+  fish without per-frame allocations. `FishEntity.dispose()` releases
+  its material/texture exactly once. It is in-world only — entities never
+  render DOM UI.
+- Reduced motion removes the indicator's gentle bob (0.07-unit amplitude
+  at 0.6 Hz otherwise); the cue still shows, statically, and the fish
+  keep swimming. The cue is positive-only information: no sickness,
+  death, timer punishment, or lost progress is attached to it.
+
 ## Deferred Phase 2 rules
 
-The hunger cue (#41) and sleeping presentation/night trigger (#42) are not
-implemented yet. The feed API wakes a fish and resets its positive hunger
-cue state so those later features can drive the behavior without changing
-feeding rules.
+The sleeping presentation/night trigger (#42) is not implemented yet.
+The feed API wakes a fish (`setFeedingPellet`/`completeFeeding` clear
+`isSleeping`) so that feature can drive behavior without changing
+feeding or hunger rules.
