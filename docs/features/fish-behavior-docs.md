@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 feature: fish-behavior-docs
 roadmap_ref: "Phase 2, https://github.com/toanle88/Aquarium/issues/44 (parent #36)"
 last_verified: 2026-12-27
@@ -25,7 +25,7 @@ Phase 2 wiring note in `docs/specs/render-loop.md`, `ROADMAP.md`, and
 
 ## Acceptance criteria
 
-- [ ] REQ-1: `docs/specs/fish-behavior.md` is a current living spec
+- [x] REQ-1: `docs/specs/fish-behavior.md` is a current living spec
   (frontmatter `status`/`last_verified`/`verified_at_commit`/
   `source_files` mapped to the fish source files, re-verified at the
   baseline commit) recording the #37–#42 decisions: procedural meshes
@@ -35,21 +35,21 @@ Phase 2 wiring note in `docs/specs/render-loop.md`, `ROADMAP.md`, and
   clamp, spawn at `y = TANK_HEIGHT`), hunger interval (45 s) +
   slowed factor (0.55), sleeping speed/wag factor (0.4), and the
   reduced-motion policy.
-- [ ] REQ-2: `docs/README.md` indexes the fish-behaviour spec with an
+- [x] REQ-2: `docs/README.md` indexes the fish-behaviour spec with an
   accurate status/date/issues row (covering #37–#42, incl. hunger and
   sleeping); no stale `specs/<domain>.md` candidate line remains for
   fish behaviour.
-- [ ] REQ-3: `docs/ARCHITECTURE.md` describes `entities/` and
+- [x] REQ-3: `docs/ARCHITECTURE.md` describes `entities/` and
   `systems/` as implemented (no placeholder/stale "remaining Phase 2
   issues" wording) and maps the current fish modules accurately.
-- [ ] REQ-4: `docs/specs/render-loop.md` records the completed Phase 2
+- [x] REQ-4: `docs/specs/render-loop.md` records the completed Phase 2
   wiring (fish → `FoodPelletPool` → tank → camera registration order,
   tap-to-feed gesture wiring, `?night` dev trigger) with no leftover
   "remaining Phase 2 issues" note.
-- [ ] REQ-5: `CHANGELOG.md` has a meaningful `[Unreleased]` entry for
+- [x] REQ-5: `CHANGELOG.md` has a meaningful `[Unreleased]` entry for
   this sweep, and the Phase 2 docs checkbox in `ROADMAP.md` reflects
   #44 completion (its parenthetical no longer stops at "#40").
-- [ ] REQ-6: Documentation links/frontmatter are valid, the diff is
+- [x] REQ-6: Documentation links/frontmatter are valid, the diff is
   docs-only (no runtime code, tests, or package files changed), and
   `git diff --check` is clean.
 - NFRs: docs-only change; preserve the living-spec metadata convention
@@ -85,7 +85,7 @@ verification of the fish, and opening the PR (separate step).
   the re-verified spec — deliverable: `docs/README.md`; verify:
   `git diff --check`, `pnpm format`; commit:
   `fix(docs): align render-loop index row [P1-R1]`
-- [ ] `P1-T4` Record five-gate results and close plan — deliverable:
+- [x] `P1-T4` Record five-gate results and close plan — deliverable:
   this file; verify: docs-only quality gates; commit:
   `docs(features): complete fish behavior docs after quality gates [P1-T4]`
 
@@ -113,15 +113,16 @@ changes need user confirmation.
 
 | Gate | Status | Evidence / Findings |
 | --- | --- | --- |
-| 1. Requirement Check | PASS / FAIL / NEEDS MANUAL CHECK | |
-| 2. Test Quality Check | PASS / FAIL / NEEDS MANUAL CHECK | |
-| 3. Standard Quality Check | PASS / FAIL / NEEDS MANUAL CHECK | |
-| 4. Security Review | PASS / FAIL / NEEDS MANUAL CHECK | |
-| 5. Code Review | PASS / FAIL / NEEDS MANUAL CHECK | |
+| 1. Requirement Check | PASS | `2ba85fc..HEAD` satisfies REQ-1..REQ-6: fish spec re-verified (every numeric claim spot-checked against `src/data/fish-catalog.ts` speeds/turn rates, `fish-wag.ts` 1.8–5.2 Hz/0.28 rad/0.65·0.65·0.35 reduced-motion, `fish-feeding.ts` 18/24 pools, 3 pellets/tap, 0.42 sink, 3.5 seek, 0.72 eat, `fish-hunger.ts` 45 s/0.55, `fish-sleep.ts` 0.4, `feed-target.ts` z=0 clamp + `y=TANK_HEIGHT`, `fish.ts` 0.14 body wag, 1.15/1.55 indicator heights, `main.ts` registration order + `?night`); metadata bumped to `2ba85fc`; README row covers #37–#42/#44; ARCHITECTURE/render-loop stale wording removed; CHANGELOG + ROADMAP entries present. Cycle 1 found the render-loop README row date stale → fixed as P1-R1, all gates re-run. |
+| 2. Test Quality Check | PASS | Docs-only phase (no tests added/changed/skipped): frontmatter/link inspection passed (0 broken relative links across all 7 changed files) and `git diff --check` clean; full suite re-run as regression evidence — `pnpm test`: 18 files, 182 tests passed. |
+| 3. Standard Quality Check | PASS | `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm format` all exit 0. Node v22.22.1 emits the repo's pre-existing `>=24` engine warning, plus Vite's chunk-size warning; neither fails a check (same as #26 sweep). Plan/spec metadata current; tasks ticked in their own commits. |
+| 4. Security Review | PASS | Documentation-only diff (7 Markdown files, 0 code/dependency/config changes): no injection surface, secrets, trackers, external assets, or persistence changes. Safe-check: no runtime behavior changed, so no regression risk. |
+| 5. Code Review | PASS | Reviewed full `2ba85fc..HEAD` diff and atomic commits (T1–T3, R1): claims match code, links resolve, no duplicated behavior between this plan and the domain specs, no blocking correctness/scope/maintainability issues. One nit found in cycle 1 (README render-loop row date) fixed in P1-R1 (`0183c97`). |
 
 ## Completion
 
-- Status: <in progress / done / blocked>
-- Key commits: <short hashes per task>
-- Domain spec(s): <links to docs/specs/<domain>.md>
-- Follow-ups: <deferred items, or "None">
+- Status: done
+- Key commits: P1-T1 `d3b8754`, P1-T2 `318ea5e`, P1-T3 `c2b0163`, P1-R1 `0183c97`, P1-T4 this completion commit
+- Domain spec(s): [`docs/specs/fish-behavior.md`](../specs/fish-behavior.md),
+  [`docs/specs/render-loop.md`](../specs/render-loop.md)
+- Follow-ups: opening the PR for #44 is a separate step (not part of this build)
