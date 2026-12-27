@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 feature: phase2-verification
 roadmap_ref: "Phase 2, https://github.com/toanle88/Aquarium/issues/43"
 last_verified: 2026-12-27
@@ -42,25 +42,25 @@ Milestone 1 playtest record stored with this file.
 
 ## Acceptance criteria
 
-- [ ] REQ-1: Fish never clip through glass, floor, or surface — body-aware
+- [x] REQ-1: Fish never clip through glass, floor, or surface — body-aware
   steering bounds hold over a long deterministic soak for both catalog
   profiles (automated, Phase 1); visually confirmed at every allowed
   camera azimuth/polar extreme and at closest zoom (manual, Phase 2).
-- [ ] REQ-2: Feeding works reliably in landscape and portrait and never
+- [x] REQ-2: Feeding works reliably in landscape and portrait and never
   fires on a camera drag (gesture/feed-target tests automated, Phase 1;
   orientations manually confirmed, Phase 2).
-- [ ] REQ-3: Rapid tap spam cannot exceed the pellet (18) or celebration
+- [x] REQ-3: Rapid tap spam cannot exceed the pellet (18) or celebration
   particle (24) pool caps and creates no meshes after construction
   (automated, Phase 1); smooth 60 FPS target on a mid-range iPad with the
   prototype fish count (2) manually confirmed, Phase 2.
-- [ ] REQ-4: Resize and tab-hide produce no errors (dt stays clamped, no
+- [x] REQ-4: Resize and tab-hide produce no errors (dt stays clamped, no
   fish/pellet jumps); WebGL2 fallback and reduced-motion behaviour still
   hold (automated, Phase 1; manually spot-checked, Phase 2).
-- [ ] REQ-5: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, and
+- [x] REQ-5: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, and
   `pnpm format` pass; automated coverage is pure logic only (steering
   bounds, seek/eat, pellet claim/expiry, sleeping speed factor) —
   rendering verified manually.
-- [ ] REQ-6: Milestone 1 playtest with the owner's kid is recorded with
+- [x] REQ-6: Milestone 1 playtest with the owner's kid is recorded with
   structured notes (unaided discovery of feeding, tap accuracy vs.
   accidental camera drags, pellet visibility, fish speed/calmness,
   confusion at the glass), stored with this record, and fed into the
@@ -131,7 +131,7 @@ owner's kid); gates cannot pass on agent assertion alone.
   deliverable: structured notes section in this file; verify: every
   REQ-6 prompt answered or explicitly marked not observed;
   commit: `docs(features): record Milestone 1 playtest notes [P2-T2]`
-- [ ] `P2-T3` Close the definition of done — deliverable: tick ROADMAP
+- [x] `P2-T3` Close the definition of done — deliverable: tick ROADMAP
   Phase 2 definition-of-done and Milestone 1 boxes only if evidence
   supports them, `CHANGELOG.md` `[Unreleased]` entry, final gate report
   and `status: done` here, `docs/specs/fish-behavior.md` metadata bumped
@@ -150,9 +150,9 @@ owner's kid); gates cannot pass on agent assertion alone.
 
 ## Spec updates
 
-- [x] `docs/specs/fish-behavior.md` reviewed; no behavior change in
-  Phase 1, so no metadata bump until the Phase 2 close-out recheck
-  (`P2-T3`) — or "N/A: <reason>" if superseded by a logged decision.
+- [x] `docs/specs/fish-behavior.md` reviewed and rechecked at close-out
+  (`P2-T3`); no behavior changed, so only `verified_at_commit` was bumped
+  to the Phase 2 baseline (`8770935`) with `last_verified` unchanged.
 
 ## Quality gates
 
@@ -169,6 +169,18 @@ owner's kid); gates cannot pass on agent assertion alone.
 | 5. Code Review | PASS | Production code unchanged (tests/docs only), so no runtime regression surface (safe-check: ✅ Safe). One finding fixed via `P1-R1` rework; all five gates re-run after the fix with identical results. |
 
 **Overall verdict (Phase 1): PASS.** Phase 2 manual evidence remains open.
+
+### Phase 2 / final gate report (scope `8770935..HEAD`, owner confirmation 2026-12-27)
+
+| Gate | Status | Evidence / Findings |
+| --- | --- | --- |
+| 1. Requirement Check | PASS | REQ-1..REQ-6 evidenced: automated tests (Phase 1), agent-run browser checks (`025e6d8`), owner device checks (`35d3221`), Milestone 1 playtest confirmation (`ddcce23`). Diff vs baseline is tests + docs only; no scope creep. |
+| 2. Test Quality Check | PASS | `pnpm test` exit 0: 18 files, 182 tests passed, no skipped tests; new soak/pool-cap tests deterministic with real assertions. Browser/manual evidence labelled manual, never claimed as automated. |
+| 3. Standard Quality Check | PASS | `pnpm lint`, `pnpm typecheck`, `pnpm format`, `pnpm build` all exit 0; `git diff --check` exit 0. Pre-existing warnings only (Node v22 vs `engines >=24`, Three.js chunk size). Plan ticked per-task; this close-out updates ROADMAP, CHANGELOG, and spec metadata. |
+| 4. Security Review | PASS | `pnpm audit --audit-level=moderate`: no known vulnerabilities. No production code, dependency, lockfile, secret, or runtime-URL changes in the diff; kids'-app invariants untouched. |
+| 5. Code Review | PASS | No production code changed (tests/docs only), so no runtime regression surface. Only finding was the `P1-R1` unbounded test loop, fixed and re-gated in Phase 1. |
+
+**Overall verdict (final): PASS.**
 
 ## Automated evidence (2026-12-27, Phase 1)
 
@@ -258,12 +270,12 @@ observations only.
 
 ## Completion
 
-- Status: in progress
-- Key commits: `93a7cd0` (P1-T1 plan), `35efab3` (P1-T2 gap tests),
-  `3cb6694` (P1-R1 loop bound), `P1-T3` evidence record (this commit;
-  short hash recorded at Phase 2 close-out)
+- Status: done — automated, agent-browser, and owner-confirmed manual and
+  Milestone 1 playtest verification complete
+- Key commits: `93a7cd0` (P1-T1), `35efab3` (P1-T2), `3cb6694` (P1-R1),
+  `9bc0eb0` (P1-T3), `025e6d8` (P2-T1), `35d3221` (P2-T1b), `ddcce23`
+  (P2-T2), P2-T3 close-out (this commit; short hash in PR description)
 - Domain spec(s): [`docs/specs/fish-behavior.md`](../specs/fish-behavior.md)
-- Follow-ups: `P2-T1b` owner device checks (iPad 60 FPS, WebGL2 fallback,
-  reduced-motion), `P2-T2` Milestone 1 playtest notes, then `P2-T3`
-  close-out; pre-existing `favicon.ico` 404 observed in browser (unrelated
-  follow-up, not in #43 scope)
+- Follow-ups: candidate Phase 6 decision itself (not made here; no
+  Milestone 1 blocker reported); pre-existing `favicon.ico` 404 observed
+  in browser (unrelated follow-up, not in #43 scope)

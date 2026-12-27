@@ -1,7 +1,7 @@
 ---
 status: current
 last_verified: 2026-12-27
-verified_at_commit: c040299
+verified_at_commit: 8770935
 source_files:
   - src/types/catalog.ts
   - src/data/fish-catalog.ts
