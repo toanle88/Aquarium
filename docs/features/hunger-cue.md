@@ -63,10 +63,10 @@ and any punishment/health/death semantics.
 
 ### Phase 1: Pure hunger rules — numeric interval, slowed factor, reset on eat
 
-- [ ] `P1-T0` Persist this feature plan — deliverable:
+- [x] `P1-T0` Persist this feature plan — deliverable:
   `docs/features/hunger-cue.md`; verify: `git diff --check`; commit:
   `docs(features): persist hunger cue plan [P1-T0]`
-- [ ] `P1-T1` Add pure hunger state/rules and tests — deliverable:
+- [x] `P1-T1` Add pure hunger state/rules and tests — deliverable:
   `src/systems/fish-hunger.ts`, `src/systems/fish-hunger.test.ts`,
   `src/systems/index.ts`; verify: targeted Vitest tests and typecheck;
   commit: `feat(fish): add pure prototype hunger cue rules [P1-T1]`

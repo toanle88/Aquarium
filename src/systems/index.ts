@@ -40,3 +40,12 @@ export {
   releaseFeedingPellet,
 } from './fish-feeding.ts';
 export type { FeedingFishState, FeedingPelletState } from './fish-feeding.ts';
+export {
+  HUNGER_INTERVAL_SECONDS,
+  HUNGER_SLOWED_SPEED_SCALE,
+  advanceFishHunger,
+  createFishHungerState,
+  fishHungerSpeedScale,
+  resetFishHunger,
+} from './fish-hunger.ts';
+export type { FishHungerState } from './fish-hunger.ts';
