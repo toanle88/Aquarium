@@ -1,9 +1,9 @@
 ---
-status: in-progress
+status: done
 feature: fish-night-sleeping-state
 roadmap_ref: "Phase 2, GitHub #42 (parent #36; depends on #38, #40, #41 — all merged)"
 last_verified: 2026-12-27
-verified_at_commit: 912b729
+verified_at_commit: b90c5cf
 source_files:
   - src/systems/fish-sleep.ts
   - src/systems/fish-sleep.test.ts
@@ -26,30 +26,30 @@ and persisted `theme` remain Phase 3.
 
 ## Acceptance criteria
 
-- [ ] REQ-1: Pure sleep rules record a numeric sleeping activity factor;
+- [x] REQ-1: Pure sleep rules record a numeric sleeping activity factor;
   below/waking the factor is 1, while sleeping (and not seeking food) the
   speed scale and wag frequency/amplitude scales are that factor, covered
   by a pure-logic test.
-- [ ] REQ-2: `FishEntity` applies the sleeping scales to steering speed
+- [x] REQ-2: `FishEntity` applies the sleeping scales to steering speed
   and wag; waking via `setSleeping(false)` restores normal factors.
-- [ ] REQ-3: Sleeping fish wake to feed: the existing
+- [x] REQ-3: Sleeping fish wake to feed: the existing
   `setFeedingPellet`/`completeFeeding` paths clear the sleeping state (and
   its indicator), and seeking food is never slowed by the sleep scale.
-- [ ] REQ-4: Each fish owns one preallocated "Zzz" sprite pooled with the
+- [x] REQ-4: Each fish owns one preallocated "Zzz" sprite pooled with the
   fish (created once at spawn, visibility toggled, follows the fish above
   its body, disposed with the fish); in-world only, no DOM UI from the
   entity, no per-frame allocations.
-- [ ] REQ-5: Reduced motion (existing live `prefers-reduced-motion`
+- [x] REQ-5: Reduced motion (existing live `prefers-reduced-motion`
   query, #39) removes the Zzz sprite's bob animation; the fish keep
   drifting and the indicator still shows, statically.
-- [ ] REQ-6: A temporary dev trigger in the composition root exercises
+- [x] REQ-6: A temporary dev trigger in the composition root exercises
   the sleeping state (with the existing Night Lamp preset) until Phase 3
   wires the real toggle; no kid-facing UI, persistence, or bedtime
   message is added.
-- [ ] REQ-7: `docs/specs/fish-behavior.md` records the sleeping factor,
+- [x] REQ-7: `docs/specs/fish-behavior.md` records the sleeping factor,
   wake-to-feed behaviour, pooled sprite, and reduced-motion rule;
   metadata is bumped.
-- NFRs: no persistence of sleeping/theme state (Phase 3), no new
+- [x] NFRs: no persistence of sleeping/theme state (Phase 3), no new
   dependencies or external assets, no trackers/CDNs, night dimming is
   never a punishment, and `pnpm lint`, `pnpm typecheck`, `pnpm test`,
   `pnpm build` pass.
@@ -112,7 +112,7 @@ semantics.
   `docs/ARCHITECTURE.md`, this plan; verify: full pnpm quality suite
   plus frontmatter/link/diff checks; commit:
   `docs(fish): document fish night sleeping state [P3-T1]`
-- [ ] `P3-T2` Run the final five feature gates and close the plan —
+- [x] `P3-T2` Run the final five feature gates and close the plan —
   deliverable: this plan; verify: full pnpm quality suite and
   requirement/security/code audit; commit:
   `docs(features): complete fish sleeping feature gates [P3-T2]`
@@ -157,10 +157,20 @@ semantics.
 | 4. Security Review | PASS | No dependencies, network/CDN loads, DOM sinks, persistence, deserialization, secrets, trackers, or monetization added. The only new input surface is a presence check on the `?night` URL parameter in the composition root (`URLSearchParams.has`) — the value is never read into a sink, and entities import no DOM UI. Safe-check: existing public API preserved (`setSleeping`, `isSleeping`, feeding methods), only additive sprite/behaviour behind the sleeping flag (default awake); full suite green confirms no regressions in swimming/feeding/wag/hunger. |
 | 5. Code Review | PASS | Phase diff `10b271b..c040299` is atomic by task (entity/tests `96bcd10`, dev trigger `c040299`), reuses instance vectors/quaternion in `#updateSleepIndicator` (no per-frame allocations), disposes sprite/material/texture exactly once behind the idempotent `dispose()`, and keeps the dev trigger out of entities/`ui/`. No blocking issues found. |
 
+### Phase 3 / final (`55237da..b90c5cf`, feature diff `912b729..b90c5cf`)
+
+| Gate | Status | Evidence / Findings |
+| --- | --- | --- |
+| 1. Requirement Check | PASS | Issue #42 is complete: REQ-1 `SLEEPING_ACTIVITY_SCALE = 0.4` locked by pure tests; REQ-2 entity speed/wag scaling with wake restoring activity; REQ-3 wake-to-feed (claim/eat clear sleeping + Zzz, seeking never slowed); REQ-4 pooled per-fish Zzz sprite; REQ-5 reduced-motion static Zzz; REQ-6 temporary `?night` dev trigger pairing the Night Lamp preset; REQ-7 `docs/specs/fish-behavior.md` "Night/sleeping state" section with metadata bumped (`verified_at_commit: c040299`, source files incl. `fish-sleep.ts` + test). ROADMAP Phase 2 sleeping checkbox ticked, CHANGELOG entry added, `docs/ARCHITECTURE.md` lists `fish-sleep.ts`. No toggle UI, bedtime message, persistence, or punishment scope added. |
+| 2. Test Quality Check | PASS | `pnpm test` exited 0: 18 test files, 180 tests passed, no skips (10 new tests across `fish-sleep.test.ts`, `fish-wag.test.ts`, and `fish.test.ts` covering the factor, wag sanitization/scaling, sleeping drift/wag, wake restore, wake-to-feed, reduced-motion bob, pooled-instance reuse, exactly-once disposal, and texture pixels). Rendering remains untested per repo standards. |
+| 3. Standard Quality Check | PASS | `pnpm format`, `pnpm lint`, `pnpm typecheck`, and `pnpm build` all exited 0; `git diff --check 912b729..HEAD` clean. Existing warnings only: Node v22 vs manifest >=24 and Vite's >500 kB chunk warning. Spec frontmatter verified (status/last_verified/verified_at_commit/source_files); ROADMAP checkbox ticked in the same PR. |
+| 4. Security Review | PASS | Whole-feature diff adds no dependencies, network/CDN loads, DOM sinks in entities, persistence, deserialization, secrets, trackers, external assets, or monetization (feature-diff grep hits are plan prose negations only). The `?night` check is presence-only in the composition root; sprite texture is generated pixel data; sleep state is a bounded in-memory boolean + numeric factor. No issues found. |
+| 5. Code Review | PASS | Feature diff `912b729..b90c5cf` is atomic by task (`3391776`, `7b3c1c0`, `b082009`, `10b271b`, `96bcd10`, `c040299`, `55237da`, `b90c5cf`), follows the established `systems/` (pure rules) + `entities/` (presentation) split, keeps hot paths allocation-free, and disposes GPU resources idempotently. The feature file records delivery only; behavior truth lives in `docs/specs/fish-behavior.md`. No blocking issues found. |
+
 ## Completion
 
-- Status: in progress
-- Key commits: <short hashes per task>
+- Status: done
+- Key commits: plan `3391776`, pure rules `7b3c1c0`, wag scaling `b082009`, phase 1 gates `10b271b`, entity integration + tests `96bcd10`, dev trigger `c040299`, phase 2 gates `55237da`, docs `b90c5cf`, final gates in the closing commit
 - Domain spec(s): [`docs/specs/fish-behavior.md`](../specs/fish-behavior.md)
 - Follow-ups: Phase 3 Day/Night toggle UI, bedtime message, and persisted
   `theme` replace the temporary dev trigger; tuning factor (0.4) is
