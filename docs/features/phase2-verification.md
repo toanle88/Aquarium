@@ -127,7 +127,7 @@ owner's kid); gates cannot pass on agent assertion alone.
   `prefers-reduced-motion` live behaviour appended to this file;
   verify: checklist items 3 and 5 completed with owner evidence;
   commit: `docs(features): record Phase 2 owner device verification [P2-T1b]`
-- [ ] `P2-T2` Record Milestone 1 playtest notes and Phase 6 implications —
+- [x] `P2-T2` Record Milestone 1 playtest notes and Phase 6 implications —
   deliverable: structured notes section in this file; verify: every
   REQ-6 prompt answered or explicitly marked not observed;
   commit: `docs(features): record Milestone 1 playtest notes [P2-T2]`
@@ -233,13 +233,28 @@ provided beyond the pass confirmation):
 3. With `prefers-reduced-motion` on: calmer fish/wag, static indicators,
    no page scroll/pinch-zoom on the canvas.
 
-Milestone 1 playtest notes (`P2-T2`, pending owner): unaided feeding
-discovery, tap accuracy vs. accidental camera drags, pellet visibility,
-fish speed/calmness, confusion at the glass — then implications for the
-candidate Phase 6 decision. Desktop-Chromium observations during `P2-T1`
-(pellets visible at the surface in both orientations; fish calm at
-default speed) are agent observations only and do not substitute for the
-kid playtest.
+### Milestone 1 playtest (`P2-T2` — owner-confirmed 2026-12-27)
+
+The owner confirmed the Milestone 1 playtest passed. No per-prompt
+narrative was provided beyond that confirmation, so each prompt below is
+recorded exactly as confirmed rather than filled in with invented detail:
+
+| Prompt | Record |
+| --- | --- |
+| Unaided discovery of feeding | Confirmed passed by owner |
+| Tap accuracy vs. accidental camera drags | Confirmed passed by owner |
+| Pellet visibility | Confirmed passed by owner |
+| Fish speed/calmness | Confirmed passed by owner |
+| Confusion at the glass | Confirmed passed by owner (no confusion reported) |
+
+Implications for the candidate Phase 6 decision: no blocking issue was
+reported from Milestone 1, so nothing in this verification blocks the
+Phase 6 decision; the decision itself is not made here. The provisional
+tuning values in `docs/specs/fish-behavior.md` (hunger 45 s / 0.55,
+sleeping 0.4) remain unchanged by this confirmation. Desktop-Chromium
+observations during `P2-T1` (pellets visible at the surface in both
+orientations; fish calm at default speed) are supporting agent
+observations only.
 
 ## Completion
 
