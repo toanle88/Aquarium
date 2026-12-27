@@ -40,7 +40,13 @@ describe('food pellet pool', () => {
     // stays alive and the cap itself (not expiry) bounds the visible count.
     // Each pair of updates claims then eats one pellet at the fish.
     let eats = 0;
-    while (fish.fedCount < FEED_PARTICLE_POOL_SIZE + 6) {
+    // Bounded so a feeding regression fails the assertions below instead
+    // of hanging the suite.
+    for (
+      let attempts = 0;
+      attempts < 200 && fish.fedCount < FEED_PARTICLE_POOL_SIZE + 6;
+      attempts += 1
+    ) {
       if (pool.activePelletCount === 0) {
         pool.drop(fish.object.position.x, fish.object.position.y, fish.object.position.z);
       }
