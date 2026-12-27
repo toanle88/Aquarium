@@ -1,9 +1,9 @@
 ---
-status: in-progress
+status: done
 feature: hunger-cue
 roadmap_ref: "Phase 2, GitHub #41 (parent #36; depends on #38, #40 — both merged)"
 last_verified: 2026-12-27
-verified_at_commit: a28d0c6
+verified_at_commit: fdcfc69
 source_files:
   - src/systems/fish-hunger.ts
   - src/systems/fish-hunger.test.ts
@@ -24,26 +24,26 @@ death timers, no lost progress.
 
 ## Acceptance criteria
 
-- [ ] REQ-1: Pure hunger rules record a numeric hunger interval and a
+- [x] REQ-1: Pure hunger rules record a numeric hunger interval and a
   slowed-speed factor (not "a long time"); below the interval there is no
   cue and no custom speed scale, at/after it the cue is active and the
   wander speed scale is the slowed factor.
-- [ ] REQ-2: Eating (the existing `completeFeeding()` path) resets the
+- [x] REQ-2: Eating (the existing `completeFeeding()` path) resets the
   hunger timer and clears the cue; a fish actively seeking a claimed
   pellet is not slowed by hunger (it swims to food at its normal —
   reduced-motion-adjusted — speed), so the cue can never trap a hungry
   fish away from food.
-- [ ] REQ-3: Each fish owns one preallocated food-bubble sprite pooled
+- [x] REQ-3: Each fish owns one preallocated food-bubble sprite pooled
   with the fish (created once at spawn, visibility toggled, follows the
   fish above its body, disposed with the fish); no per-frame allocations
   and no DOM UI from the entity.
-- [ ] REQ-4: Reduced motion (existing live `prefers-reduced-motion`
+- [x] REQ-4: Reduced motion (existing live `prefers-reduced-motion`
   query, #39) removes the indicator's bob animation; the fish keep
   swimming and the cue still shows, statically.
 - [x] REQ-5: `docs/specs/fish-behavior.md` records the numeric interval
   and slowed-speed factor and the reduced-motion/seeking rules; metadata
   is bumped.
-- [ ] NFRs: no persistence of fed state (Phase 3 save work, out of
+- [x] NFRs: no persistence of fed state (Phase 3 save work, out of
   scope), no new dependencies or external assets, no trackers/CDNs, and
   `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` pass.
 
@@ -100,7 +100,7 @@ and any punishment/health/death semantics.
   `docs/ARCHITECTURE.md`, this plan; verify: full pnpm quality suite
   plus frontmatter/link/diff checks; commit:
   `docs(fish): document prototype hunger cue [P3-T1]`
-- [ ] `P3-T2` Run the final five feature gates and close the plan —
+- [x] `P3-T2` Run the final five feature gates and close the plan —
   deliverable: this plan; verify: full pnpm quality suite and
   requirement/security/code audit; commit:
   `docs(features): complete hunger cue feature gates [P3-T2]`
@@ -145,10 +145,21 @@ and any punishment/health/death semantics.
 | 4. Security Review | PASS | No dependencies, network/CDN loads, DOM sinks, persistence, deserialization, secrets, trackers, or monetization added. Texture is generated pixel data; sprite is in-world only (no DOM UI from the entity). Safe-check: existing public API preserved (`hasHungerCue`, `completeFeeding`), only additive getters; full suite green confirms no regressions in swimming/feeding/wag behavior. |
 | 5. Code Review | PASS | Phase diff `bbe5fbf..19edbba` (single atomic commit `19edbba`, P2-T2 tests landed with it per plan decision) reuses instance vectors/quaternion in `#updateHungerIndicator` (no per-frame allocations), disposes sprite/material/texture exactly once behind the existing idempotent `dispose()`, and removes the old dormant `#hungerCue` boolean in favour of the pure state. No blocking issues found. |
 
+### Phase 3 / final (`0f1dcd1..fdcfc69`, feature diff `a28d0c6..fdcfc69`)
+
+| Gate | Status | Evidence / Findings |
+| --- | --- | --- |
+| 1. Requirement Check | PASS | Issue #41 is complete: REQ-1 numeric 45 s / 0.55 in `src/systems/fish-hunger.ts` (locked by tests), REQ-2 eat resets + seeking never slowed, REQ-3 pooled per-fish sprite, REQ-4 reduced-motion static indicator, REQ-5 `docs/specs/fish-behavior.md` "Hunger cue" section records both numbers, the seeking override, and in-memory-only scope with metadata bumped (`verified_at_commit: 19edbba`). ROADMAP Phase 2 hunger checkbox ticked, CHANGELOG entry added, `docs/ARCHITECTURE.md` lists `fish-hunger.ts`. No persistence, HUD, audio, currency, or punishment scope added. |
+| 2. Test Quality Check | PASS | `pnpm test` exited 0: 17 test files, 170 tests passed, no skips (11 new tests across `fish-hunger.test.ts` and `fish.test.ts` covering tuning constants, boundary timing, seeking override, eat reset, reduced-motion bob, pooled-instance reuse, exactly-once disposal, and texture pixels). Rendering remains untested per repo standards. |
+| 3. Standard Quality Check | PASS | `pnpm format`, `pnpm lint`, `pnpm typecheck`, and `pnpm build` all exited 0; `git diff --check a28d0c6..HEAD` clean. Existing warnings only: Node v22 vs manifest >=24 and Vite's >500 kB chunk warning. Spec frontmatter verified (status/last_verified/verified_at_commit/source_files incl. `fish-hunger.ts` + test); ROADMAP checkbox ticked in the same PR. |
+| 4. Security Review | PASS | Whole-feature diff adds no dependencies, network/CDN loads, DOM sinks, persistence, deserialization, secrets, trackers, or monetization. Sprite texture is generated pixel data; hunger state is bounded numeric in-memory state. No issues found. |
+| 5. Code Review | PASS | Feature diff `a28d0c6..fdcfc69` is atomic by task (`1060569`, `c245cc0`, `bbe5fbf`, `19edbba`, `0f1dcd1`, `fdcfc69`), follows the established `systems/` (pure rules) + `entities/` (presentation) split, keeps hot paths allocation-free, and disposes GPU resources idempotently. The feature file records delivery only; behavior truth lives in `docs/specs/fish-behavior.md`. No blocking issues found. |
+
 ## Completion
 
-- Status: in progress
-- Key commits: plan pending
-- Domain spec(s): [`docs/specs/fish-behavior.md`](../specs/fish-behavior.md) (to be updated in Phase 3)
+- Status: done
+- Key commits: plan `1060569`, pure rules `c245cc0`, phase 1 gates `bbe5fbf`, sprite/integration + tests `19edbba`, phase 2 gates `0f1dcd1`, docs `fdcfc69`, final gates in the closing commit
+- Domain spec(s): [`docs/specs/fish-behavior.md`](../specs/fish-behavior.md)
 - Follow-ups: persisting fed state is Phase 3 save work; tuning values
-  (45 s / 0.55) are provisional pending the Milestone 1 playtest.
+  (45 s / 0.55) are provisional pending the Milestone 1 playtest;
+  sleeping/night presentation remains #42.
