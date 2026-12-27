@@ -97,7 +97,7 @@ without playtest evidence. Tuning values (hunger 45 s / 0.55, sleeping
 - [ ] `P1-T1` Persist this verification plan — deliverable:
   `docs/features/phase2-verification.md`; verify: frontmatter and criteria
   inspection; commit: `docs(features): persist Phase 2 verification plan [P1-T1]`
-- [ ] `P1-T2` Close pure-logic coverage gaps found in audit — deliverable:
+- [x] `P1-T2` Close pure-logic coverage gaps found in audit — deliverable:
   deterministic long-run steering containment soak for both catalog
   profiles in `src/systems/fish-steering.test.ts`, and a rapid-eat
   celebration-pool cap/no-growth test in `src/entities/food-pellets.test.ts`;
