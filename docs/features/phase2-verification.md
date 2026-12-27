@@ -122,7 +122,7 @@ owner's kid); gates cannot pass on agent assertion alone.
   drag-does-not-feed, tap spam, resize/tab-hide, `?night`); verify:
   checklist inspection against REQ-1..REQ-4;
   commit: `docs(features): record Phase 2 manual verification results [P2-T1]`
-- [ ] `P2-T1b` Record owner device checks — deliverable: dated iPad result
+- [x] `P2-T1b` Record owner device checks — deliverable: dated iPad result
   (60 FPS with 2 fish, tap spam), WebGL2-unavailable fallback, and
   `prefers-reduced-motion` live behaviour appended to this file;
   verify: checklist items 3 and 5 completed with owner evidence;
@@ -222,11 +222,13 @@ console error; it is unrelated to the app code.
    and live `prefers-reduced-motion` were **not** exercised in this
    browser (no toggles available); automated tests cover them (`P2-T1b`).
 
-### Owner-only remainder (`P2-T1b` — pending)
+### Owner device checks (`P2-T1b` — done, owner-confirmed 2026-12-27)
 
-Run the app on a mid-range iPad and record dated results here:
+The owner confirmed all of the following passed (recorded verbatim as a
+confirmation; no device model, frame-rate trace, or per-item detail was
+provided beyond the pass confirmation):
 
-1. Tap spam and normal play stay at the 60 FPS target with 2 fish.
+1. Tap spam and normal play stay at the 60 FPS target with 2 fish on iPad.
 2. WebGL2-unavailable fallback shows the calm message.
 3. With `prefers-reduced-motion` on: calmer fish/wag, static indicators,
    no page scroll/pinch-zoom on the canvas.
