@@ -103,7 +103,7 @@ without playtest evidence. Tuning values (hunger 45 s / 0.55, sleeping
   celebration-pool cap/no-growth test in `src/entities/food-pellets.test.ts`;
   verify: `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm format`;
   commit: `test(fish): add Phase 2 verification soak and pool-cap coverage [P1-T2]`
-- [ ] `P1-T3` Record automated evidence — deliverable: evidence table in
+- [x] `P1-T3` Record automated evidence — deliverable: evidence table in
   this file mapping each REQ to test files and command results, with the
   Phase 2 manual checklist left explicitly pending; verify:
   `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm format`, `pnpm build`,
@@ -139,10 +139,11 @@ the playtest with the owner's kid); gates cannot pass on agent assertion.
 | --- | --- | --- | --- |
 | 2026-12-27 | Split evidence into Phase 1 (automated) and Phase 2 (manual + playtest); Phase 1 gates judge only Phase 1 criteria | Rendering, iPad FPS, and the kid playtest cannot be executed by the agent; Phase 1 pattern (#25) labelled manual evidence separately | REQ-1..REQ-6 phase assignment; no gate may PASS a manual criterion on automated evidence alone |
 | 2026-12-27 | Add only two tests in `P1-T2` (steering soak, celebration cap) instead of rewriting coverage | Audit found existing tests already cover steering bounds/clamp, seek/eat, claim/expiry, sleeping factor, gesture drag rule, dt clamp, WebGL2, reduced motion; the soak and the particle cap were the uncovered parts of REQ-1/REQ-3 | `src/systems/fish-steering.test.ts`, `src/entities/food-pellets.test.ts` |
+| 2026-12-27 | `P1-R1`: bound the rapid-eat test loop at 200 attempts | Code-review gate found the new `while` loop could hang instead of failing if eating regressed | `src/entities/food-pellets.test.ts`; all gates re-run after the fix |
 
 ## Spec updates
 
-- [ ] `docs/specs/fish-behavior.md` reviewed; no behavior change in
+- [x] `docs/specs/fish-behavior.md` reviewed; no behavior change in
   Phase 1, so no metadata bump until the Phase 2 close-out recheck
   (`P2-T3`) — or "N/A: <reason>" if superseded by a logged decision.
 
@@ -150,18 +151,60 @@ the playtest with the owner's kid); gates cannot pass on agent assertion.
 
 <!-- Append one report per cycle; latest cycle last. Full gate rules: .opencode/skills/build-feature/SKILL.md Step 4. -->
 
+### Phase 1 gate report (scope `8770935..HEAD`; manual REQ parts belong to Phase 2)
+
 | Gate | Status | Evidence / Findings |
 | --- | --- | --- |
-| 1. Requirement Check | NEEDS MANUAL CHECK | Pending Phase 1 execution |
-| 2. Test Quality Check | NEEDS MANUAL CHECK | Pending Phase 1 execution |
-| 3. Standard Quality Check | NEEDS MANUAL CHECK | Pending Phase 1 execution |
-| 4. Security Review | NEEDS MANUAL CHECK | Pending Phase 1 execution |
-| 5. Code Review | NEEDS MANUAL CHECK | Pending Phase 1 execution |
+| 1. Requirement Check | PASS | Phase 1 criteria met: `P1-T1` plan (`93a7cd0`), `P1-T2` gap tests (`35efab3`), this evidence record (`P1-T3`); diff is tests + this plan only, no unrequested scope. REQ-1..REQ-4 manual parts and REQ-6 are Phase 2 criteria and are NOT marked passed here. |
+| 2. Test Quality Check | PASS | `pnpm test` exit 0: 18 files, 182 tests (baseline 180 + 2 new), no skipped tests in changed files. New soak is deterministic (seeded LCG, 4000 steps/profile, per-step finite/bounds/speed assertions); celebration test asserts `fedCount`, visible hearts capped at 24, and unchanged pool child count. `P1-R1` (`3cb6694`) bounded the rapid-eat loop so regressions fail instead of hanging. |
+| 3. Standard Quality Check | PASS | `pnpm lint`, `pnpm typecheck`, `pnpm format`, `pnpm build` all exit 0; `git diff --check` exit 0. Pre-existing warnings only: Node v22 vs `engines >=24`, Three.js chunk size. Plan ticked in the same commit as each task; spec reviewed with no Phase 1 metadata bump (logged decision). |
+| 4. Security Review | PASS | `pnpm audit --audit-level=moderate`: no known vulnerabilities. Diff scan: no secrets, `eval`, injection sinks, or runtime URLs (only issue-reference URLs in this doc); no dependency, lockfile, or production-code changes; kids'-app invariants untouched. |
+| 5. Code Review | PASS | Production code unchanged (tests/docs only), so no runtime regression surface (safe-check: ✅ Safe). One finding fixed via `P1-R1` rework; all five gates re-run after the fix with identical results. |
+
+**Overall verdict (Phase 1): PASS.** Phase 2 manual evidence remains open.
+
+## Automated evidence (2026-12-27, Phase 1)
+
+Commands (all exit 0): `pnpm lint`, `pnpm typecheck`, `pnpm test`
+(18 files, 182 tests passed), `pnpm format`, `pnpm build`,
+`pnpm audit --audit-level=moderate` (no known vulnerabilities),
+`git diff --check`.
+
+| REQ | Automated evidence | Still manual (Phase 2) |
+| --- | --- | --- |
+| REQ-1 | `fish-steering.test.ts`: body-aware bounds, hard clamp removing outward velocity, new 4000-step soak for both catalog profiles (finite, in-bounds, speed-capped every step, incl. corner external targets); `fish.test.ts` in-bounds movement; `camera.test.ts` glass-exit/min-distance at arc extremes | Visual no-clip at azimuth/polar extremes, closest zoom |
+| REQ-2 | `gestures.test.ts`: drag/long-press/multi-pointer never emit a tap; `feed-target.test.ts`: centre-plane raycast, safe-bounds clamp, surface spawn; `camera.test.ts` landscape/portrait fit | Landscape + portrait feeding in a real browser/touch |
+| REQ-3 | `food-pellets.test.ts`: pellet pool caps at 18 under rapid drops; new test: celebrations cap at 24 visible hearts with no pool growth after 30 eats; `render-loop.test.ts` pixelRatio capped at 2 | iPad 60 FPS at prototype count (2), tap-spam smoothness |
+| REQ-4 | `render-loop.test.ts`: dt clamp (incl. invalid), resize aspect safety, visibility pause/resume with dt=0, WebGL2 detection/fallback helpers; `fish-wag.test.ts` + `fish.test.ts` reduced-motion calms movement/wag and indicator bob | Resize/tab-hide, WebGL2-unavailable fallback, reduced-motion in a real browser |
+| REQ-5 | All five `pnpm` commands above pass; coverage stays pure-logic (steering, seek/eat, claim/expiry in `fish-feeding.test.ts`, sleeping factor in `fish-sleep.test.ts`) | Rendering verified manually, as in Phase 1 |
+| REQ-6 | — | Milestone 1 playtest with the owner's kid (Phase 2) |
+
+## Manual verification checklist (Phase 2 — pending owner evidence)
+
+Run the app (`pnpm dev`) in a representative desktop browser and a
+mid-range iPad, then record dated results here (`P2-T1`):
+
+1. At closest zoom and every allowed azimuth/polar extreme: no fish
+   clipping through glass, floor, or surface from any angle.
+2. Landscape and portrait: tap-to-feed drops pellets where tapped;
+   camera drags never feed.
+3. Rapid tap spam: no pellet/particle overflow, no visible frame-rate
+   drop; iPad stays at the 60 FPS target with 2 fish.
+4. Resize and hide/restore the tab: no errors, no fish/pellet jumps.
+5. WebGL2-unavailable fallback message; `prefers-reduced-motion` calm
+   fish/wag and static indicators.
+
+Milestone 1 playtest notes (`P2-T2`): unaided feeding discovery, tap
+accuracy vs. accidental camera drags, pellet visibility, fish
+speed/calmness, confusion at the glass — then implications for the
+candidate Phase 6 decision.
 
 ## Completion
 
 - Status: in progress
-- Key commits: none yet
+- Key commits: `93a7cd0` (P1-T1 plan), `35efab3` (P1-T2 gap tests),
+  `3cb6694` (P1-R1 loop bound), `P1-T3` evidence record (this commit;
+  short hash recorded at Phase 2 close-out)
 - Domain spec(s): [`docs/specs/fish-behavior.md`](../specs/fish-behavior.md)
 - Follow-ups: Phase 2 manual checklist and Milestone 1 playtest
   (owner-supplied evidence)
