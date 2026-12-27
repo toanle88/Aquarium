@@ -83,7 +83,7 @@ semantics.
   deliverable: `src/systems/fish-wag.ts`, `src/systems/fish-wag.test.ts`;
   verify: targeted Vitest tests and typecheck; commit:
   `feat(fish): scale wag by sleeping activity factor [P1-T2]`
-- [ ] `P1-T3` Run and record the five phase gates — deliverable: this
+- [x] `P1-T3` Run and record the five phase gates — deliverable: this
   plan; verify: `pnpm format`, `pnpm lint`, `pnpm typecheck`,
   `pnpm test`, `pnpm build`, and diff review; commit:
   `docs(features): record phase one sleeping gates [P1-T3]`
@@ -136,6 +136,16 @@ semantics.
 ## Quality gates
 
 <!-- Append one report per cycle; latest cycle last. Full gate rules: .agents/skills/build-feature/SKILL.md Step 4. -->
+
+### Phase 1 (`912b729..b082009`)
+
+| Gate | Status | Evidence / Findings |
+| --- | --- | --- |
+| 1. Requirement Check | PASS | Phase 1 scope is REQ-1 (+ pure part of REQ-3): `src/systems/fish-sleep.ts` records `SLEEPING_ACTIVITY_SCALE = 0.4` and `fishSleepingActivityScale` returns 1 while awake or seeking food, 0.4 while sleeping; `fish-wag.ts` scales wag frequency/amplitude by a sanitized activity factor (default 1, backward compatible). Entity integration, sprite, and dev trigger remain Phase 2; no scope creep (no persistence, UI, or punishment semantics). Commits `3391776`, `7b3c1c0`, `b082009` match P1-T0..T2. |
+| 2. Test Quality Check | PASS | `pnpm test` exited 0: 18 test files, 175 tests passed, no skips. New tests: 3 in `fish-sleep.test.ts` (factor value/bounds, awake vs sleeping, seeking-food override) and 2 in `fish-wag.test.ts` (activity scaling of cadence/amplitude, invalid-factor sanitization). Rendering untested per repo standards. |
+| 3. Standard Quality Check | PASS | `pnpm format`, `pnpm lint`, `pnpm typecheck`, and `pnpm build` all exited 0; `git diff --check 912b729..HEAD` clean. Existing warnings only: Node v22 vs manifest >=24, and Vite's >500 kB chunk warning. Plan ticked in its own commits; no spec drift yet (behavior spec updates are Phase 3). |
+| 4. Security Review | PASS | No dependencies, network calls, DOM sinks, persistence, deserialization, secrets, trackers, external assets, or monetization added (diff grep clean apart from the issue URL in the plan). Inputs are booleans/numeric factors, sanitized by clamping. Safe-check: wag functions gain only an optional trailing parameter defaulting to full activity, so existing callers/behaviour are unchanged (full suite green confirms). No issues found. |
+| 5. Code Review | PASS | Phase diff `912b729..b082009` is atomic by task, mirrors `fish-hunger.ts` conventions (pure scalar policy, allocation-free hot path), and leaves existing fish/feeding behaviour untouched. No blocking correctness or performance issues found. |
 
 ## Completion
 
