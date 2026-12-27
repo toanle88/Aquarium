@@ -71,7 +71,7 @@ verification of the fish, and opening the PR (separate step).
 - [ ] `P1-T1` Persist this plan — deliverable:
   `docs/features/fish-behavior-docs.md`; verify: `git diff --check`;
   commit: `docs(features): persist fish behavior docs plan [P1-T1]`
-- [ ] `P1-T2` Re-verify fish spec and index row — deliverable:
+- [x] `P1-T2` Re-verify fish spec and index row — deliverable:
   `docs/specs/fish-behavior.md`, `docs/README.md`; verify:
   link/frontmatter inspection plus spot-checks of every numeric claim
   against `src/data/fish-catalog.ts`, `src/systems/fish-*.ts`;
