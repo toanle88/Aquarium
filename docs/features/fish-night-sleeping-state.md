@@ -75,7 +75,7 @@ semantics.
 - [x] `P1-T0` Persist this feature plan — deliverable:
   `docs/features/fish-night-sleeping-state.md`; verify: `git diff --check`;
   commit: `docs(features): persist fish night sleeping plan [P1-T0]`
-- [ ] `P1-T1` Add pure sleeping activity rules and tests — deliverable:
+- [x] `P1-T1` Add pure sleeping activity rules and tests — deliverable:
   `src/systems/fish-sleep.ts`, `src/systems/fish-sleep.test.ts`,
   `src/systems/index.ts`; verify: targeted Vitest tests and typecheck;
   commit: `feat(fish): add pure fish sleeping activity rules [P1-T1]`

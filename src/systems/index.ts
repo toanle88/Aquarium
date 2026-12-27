@@ -49,3 +49,4 @@ export {
   resetFishHunger,
 } from './fish-hunger.ts';
 export type { FishHungerState } from './fish-hunger.ts';
+export { SLEEPING_ACTIVITY_SCALE, fishSleepingActivityScale } from './fish-sleep.ts';
