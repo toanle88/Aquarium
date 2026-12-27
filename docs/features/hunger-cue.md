@@ -87,7 +87,7 @@ and any punishment/health/death semantics.
   deliverable: `src/entities/fish.test.ts`; verify: targeted Vitest
   tests and typecheck; commit:
   `test(fish): cover hunger cue behavior [P2-T2]`
-- [ ] `P2-T3` Run and record the five phase gates — deliverable: this
+- [x] `P2-T3` Run and record the five phase gates — deliverable: this
   plan; verify: `pnpm format`, `pnpm lint`, `pnpm typecheck`,
   `pnpm test`, `pnpm build`, and diff review; commit:
   `docs(features): record phase two hunger gates [P2-T3]`
@@ -131,6 +131,16 @@ and any punishment/health/death semantics.
 | 3. Standard Quality Check | PASS | `pnpm format`, `pnpm lint`, `pnpm typecheck`, and `pnpm build` all exited 0; `git diff --check a28d0c6..HEAD` clean. Existing warnings only: Node v22 vs manifest >=24, and Vite's >500 kB chunk warning. Plan ticked in its own commits (`1060569`, `c245cc0`); no spec drift yet (behavior spec updates are Phase 3). |
 | 4. Security Review | PASS | No dependencies, network calls, DOM sinks, persistence, deserialization, secrets, trackers, external assets, or monetization added. Inputs are numeric frame deltas, sanitized through `clampDeltaSeconds`; state is bounded scalar fields. No issues found. Safe-check: additive-only new module plus barrel exports, so no existing behavior can regress (full suite green confirms). |
 | 5. Code Review | PASS | Phase diff `a28d0c6..c245cc0` is atomic by task, mirrors `fish-wag.ts`/`fish-steering.ts` conventions (scalar mutable state, clamped dt, allocation-free hot path), and leaves existing fish/feeding behavior untouched. No blocking correctness or performance issues found. |
+
+### Phase 2 (`bbe5fbf..19edbba`)
+
+| Gate | Status | Evidence / Findings |
+| --- | --- | --- |
+| 1. Requirement Check | PASS | REQ-2/REQ-3/REQ-4 delivered in `src/entities/fish.ts`: each `FishEntity` advances `FishHungerState` per clamped frame, multiplies steering speed by `fishMotionSpeedScale × fishHungerSpeedScale(state, seekingFood)`, shows one preallocated `fish-hunger-indicator` sprite (same instance reused across frames, asserted in tests) counter-rotated above the fish, and `completeFeeding()` resets timer/cue/sprite. The 45 s / 0.55 values and seeking override are asserted end-to-end (hungry wander step < 0.75× normal; seeking step > 1.35× hungry wander). Spec/roadmap/changelog remain Phase 3 by plan. |
+| 2. Test Quality Check | PASS | `pnpm test` exited 0: 17 test files, 170 tests passed (5 new entity tests: interval→cue+sprite+slowing, seeking override + eat reset, reduced-motion static vs normal bob via world-height spread, exactly-once sprite disposal, 64×64 texture pixels). No skips; rendering itself untested per repo standards, behavior asserted through entity state/transforms. |
+| 3. Standard Quality Check | PASS | `pnpm format`, `pnpm lint`, `pnpm typecheck`, and `pnpm build` all exited 0; `git diff --check bbe5fbf..HEAD` clean. Existing warnings only (Node v22 vs >=24, Vite >500 kB chunk). Procedural `DataTexture` follows the sand/caustics pattern in `docs/standards/threejs.md`; no new assets or dependencies. |
+| 4. Security Review | PASS | No dependencies, network/CDN loads, DOM sinks, persistence, deserialization, secrets, trackers, or monetization added. Texture is generated pixel data; sprite is in-world only (no DOM UI from the entity). Safe-check: existing public API preserved (`hasHungerCue`, `completeFeeding`), only additive getters; full suite green confirms no regressions in swimming/feeding/wag behavior. |
+| 5. Code Review | PASS | Phase diff `bbe5fbf..19edbba` (single atomic commit `19edbba`, P2-T2 tests landed with it per plan decision) reuses instance vectors/quaternion in `#updateHungerIndicator` (no per-frame allocations), disposes sprite/material/texture exactly once behind the existing idempotent `dispose()`, and removes the old dormant `#hungerCue` boolean in favour of the pure state. No blocking issues found. |
 
 ## Completion
 
