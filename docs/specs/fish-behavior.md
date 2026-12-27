@@ -1,8 +1,9 @@
 ---
 status: current
 last_verified: 2026-12-27
-verified_at_commit: 8770935
+verified_at_commit: 2ba85fc
 source_files:
+  - src/core/constants.ts
   - src/types/catalog.ts
   - src/data/fish-catalog.ts
   - src/entities/fish.ts

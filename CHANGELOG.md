@@ -7,6 +7,16 @@ release is tagged; until then everything lands under `Unreleased`.
 
 ## [Unreleased]
 
+- Complete the Phase 2 fish-behavior documentation sweep (#44): re-verified
+  the living [`docs/specs/fish-behavior.md`](./docs/specs/fish-behavior.md)
+  against the #37–#42 code (procedural meshes, real `FishDef` entries,
+  2 prototype fish, centre-plane tap target, 45 s hunger cue at 0.55×,
+  0.4 sleeping activity factor, reduced-motion policy), updated its
+  `docs/README.md` index row, marked `entities/`/`systems/` implemented
+  in [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md), and refreshed the
+  Phase 2 wiring note in
+  [`docs/specs/render-loop.md`](./docs/specs/render-loop.md). Docs-only;
+  no runtime changes.
 - Complete the Phase 2 Living Fish Prototype definition-of-done
   verification gate (issue #43): automated pure-logic coverage (including a
   long-run steering containment soak and celebration-pool cap test), agent
