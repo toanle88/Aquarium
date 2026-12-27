@@ -88,7 +88,7 @@ src/
                              lifecycle contract in core/).
   systems/       Pure behaviour rules over entities
                              (`fish-steering.ts`, `fish-wag.ts`, and
-                             `fish-feeding.ts` with tests from #38/#39/#40;
+                             `fish-feeding.ts`, and `fish-hunger.ts` with tests from #38/#39/#40/#41;
                              economy and collision arrive later).
   world/         The tank itself: glass box, plinth, water surface,
                              sand, backdrops, constrained camera, day
