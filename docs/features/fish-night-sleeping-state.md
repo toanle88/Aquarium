@@ -79,7 +79,7 @@ semantics.
   `src/systems/fish-sleep.ts`, `src/systems/fish-sleep.test.ts`,
   `src/systems/index.ts`; verify: targeted Vitest tests and typecheck;
   commit: `feat(fish): add pure fish sleeping activity rules [P1-T1]`
-- [ ] `P1-T2` Scale wag frequency/amplitude by the sleeping factor —
+- [x] `P1-T2` Scale wag frequency/amplitude by the sleeping factor —
   deliverable: `src/systems/fish-wag.ts`, `src/systems/fish-wag.test.ts`;
   verify: targeted Vitest tests and typecheck; commit:
   `feat(fish): scale wag by sleeping activity factor [P1-T2]`
