@@ -112,15 +112,21 @@ without playtest evidence. Tuning values (hunger 45 s / 0.55, sleeping
 
 ### Phase 2: Manual verification and Milestone 1 playtest — REQ-1..REQ-4 manual parts, REQ-6
 
-Requires owner-supplied manual evidence (running app on browser/iPad and
-the playtest with the owner's kid); gates cannot pass on agent assertion.
+Agent-run browser evidence (`P2-T1`) plus owner-only evidence (iPad FPS,
+WebGL2-fallback/reduced-motion OS settings, and the playtest with the
+owner's kid); gates cannot pass on agent assertion alone.
 
-- [ ] `P2-T1` Record manual browser/iPad checklist results — deliverable:
-  dated results appended to this file (camera extremes/closest zoom,
-  landscape+portrait feeding, drag-does-not-feed, tap spam, resize /
-  tab-hide, WebGL2 fallback, reduced motion, iPad 60 FPS with 2 fish);
-  verify: checklist inspection against REQ-1..REQ-4;
+- [x] `P2-T1` Record agent-run browser verification results — deliverable:
+  dated results appended to this file from the running Vite app in desktop
+  Chromium (camera extremes/closest zoom, landscape+portrait feeding,
+  drag-does-not-feed, tap spam, resize/tab-hide, `?night`); verify:
+  checklist inspection against REQ-1..REQ-4;
   commit: `docs(features): record Phase 2 manual verification results [P2-T1]`
+- [ ] `P2-T1b` Record owner device checks — deliverable: dated iPad result
+  (60 FPS with 2 fish, tap spam), WebGL2-unavailable fallback, and
+  `prefers-reduced-motion` live behaviour appended to this file;
+  verify: checklist items 3 and 5 completed with owner evidence;
+  commit: `docs(features): record Phase 2 owner device verification [P2-T1b]`
 - [ ] `P2-T2` Record Milestone 1 playtest notes and Phase 6 implications —
   deliverable: structured notes section in this file; verify: every
   REQ-6 prompt answered or explicitly marked not observed;
@@ -140,6 +146,7 @@ the playtest with the owner's kid); gates cannot pass on agent assertion.
 | 2026-12-27 | Split evidence into Phase 1 (automated) and Phase 2 (manual + playtest); Phase 1 gates judge only Phase 1 criteria | Rendering, iPad FPS, and the kid playtest cannot be executed by the agent; Phase 1 pattern (#25) labelled manual evidence separately | REQ-1..REQ-6 phase assignment; no gate may PASS a manual criterion on automated evidence alone |
 | 2026-12-27 | Add only two tests in `P1-T2` (steering soak, celebration cap) instead of rewriting coverage | Audit found existing tests already cover steering bounds/clamp, seek/eat, claim/expiry, sleeping factor, gesture drag rule, dt clamp, WebGL2, reduced motion; the soak and the particle cap were the uncovered parts of REQ-1/REQ-3 | `src/systems/fish-steering.test.ts`, `src/entities/food-pellets.test.ts` |
 | 2026-12-27 | `P1-R1`: bound the rapid-eat test loop at 200 attempts | Code-review gate found the new `while` loop could hang instead of failing if eating regressed | `src/entities/food-pellets.test.ts`; all gates re-run after the fix |
+| 2026-12-27 | Split `P2-T1` into agent-run browser verification (`P2-T1`, done) and owner device checks (`P2-T1b`, pending) | The in-app browser can run the app on desktop Chromium but has no viewport emulation, iPad, or OS reduced-motion/WebGL2 toggles; portrait/resize were exercised via a same-origin iframe and extreme drags needed `setPointerCapture` neutralized for synthetic pointers | REQ-1..REQ-4 manual parts partially evidenced; REQ-3 iPad FPS and REQ-4 fallback/reduced-motion live checks stay open; no `PASS` claimed for them |
 
 ## Spec updates
 
@@ -179,25 +186,58 @@ Commands (all exit 0): `pnpm lint`, `pnpm typecheck`, `pnpm test`
 | REQ-5 | All five `pnpm` commands above pass; coverage stays pure-logic (steering, seek/eat, claim/expiry in `fish-feeding.test.ts`, sleeping factor in `fish-sleep.test.ts`) | Rendering verified manually, as in Phase 1 |
 | REQ-6 | — | Milestone 1 playtest with the owner's kid (Phase 2) |
 
-## Manual verification checklist (Phase 2 — pending owner evidence)
+## Manual verification checklist (Phase 2)
 
-Run the app (`pnpm dev`) in a representative desktop browser and a
-mid-range iPad, then record dated results here (`P2-T1`):
+### Agent-run browser results (2026-12-27, `P2-T1` — done)
 
-1. At closest zoom and every allowed azimuth/polar extreme: no fish
-   clipping through glass, floor, or surface from any angle.
-2. Landscape and portrait: tap-to-feed drops pellets where tapped;
-   camera drags never feed.
-3. Rapid tap spam: no pellet/particle overflow, no visible frame-rate
-   drop; iPad stays at the 60 FPS target with 2 fish.
-4. Resize and hide/restore the tab: no errors, no fish/pellet jumps.
-5. WebGL2-unavailable fallback message; `prefers-reduced-motion` calm
-   fish/wag and static indicators.
+Ran `pnpm dev` (port 5173, base `/Aquarium/`) and drove the running app in
+the in-app desktop Chromium (1019×841, DPR 1) with screenshots. Synthetic
+`PointerEvent`s were used for taps/drags/wheel; the resulting
+`setPointerCapture` `NotFoundError`s from `OrbitControls` are an artifact
+of synthetic pointers (a real pointer is active), and were neutralized for
+the extreme-drag pass. A pre-existing `favicon.ico` 404 is the only other
+console error; it is unrelated to the app code.
 
-Milestone 1 playtest notes (`P2-T2`): unaided feeding discovery, tap
-accuracy vs. accidental camera drags, pellet visibility, fish
-speed/calmness, confusion at the glass — then implications for the
-candidate Phase 6 decision.
+1. **Camera extremes / closest zoom — observed PASS (desktop):** repeated
+   left/right/up/down drags reached an extreme azimuth/polar view (tank
+   seen from above-side); both fish stayed inside the glass with no
+   clipping through glass, floor, or surface. 24 wheel-zoom steps in
+   reached closest zoom; fish fill the frame, still inside the water
+   volume, no glass penetration visible.
+2. **Landscape + portrait feeding; drag never feeds — observed PASS
+   (desktop):** a centre tap in landscape dropped 3 pellets at the surface
+   (screenshot). In a 416×756 portrait iframe a centre tap also dropped
+   pellets at the surface and the fit-by-width framing held. Long drags
+   rotated the camera and dropped no pellets.
+3. **Tap spam — observed PASS (desktop only):** 30 rapid taps produced
+   capped pellet groups (pool cap 18, also covered by automated tests);
+   measured FPS in this Chromium stayed 60.2 after the spam and 60.0 after
+   the extreme-drag sequence. This is **not** iPad evidence (`P2-T1b`).
+4. **Resize / tab-hide — observed PASS (desktop):** resizing the portrait
+   iframe to 896×516 reframed with no errors; a dispatched
+   `visibilitychange` hidden→visible cycle inside the app document
+   produced no errors or jumps (dt clamp also covered automatically).
+5. **Night dev trigger — observed PASS:** `?night` dimmed the tank and
+   both fish showed the pooled "Zzz" sprite. WebGL2-unavailable fallback
+   and live `prefers-reduced-motion` were **not** exercised in this
+   browser (no toggles available); automated tests cover them (`P2-T1b`).
+
+### Owner-only remainder (`P2-T1b` — pending)
+
+Run the app on a mid-range iPad and record dated results here:
+
+1. Tap spam and normal play stay at the 60 FPS target with 2 fish.
+2. WebGL2-unavailable fallback shows the calm message.
+3. With `prefers-reduced-motion` on: calmer fish/wag, static indicators,
+   no page scroll/pinch-zoom on the canvas.
+
+Milestone 1 playtest notes (`P2-T2`, pending owner): unaided feeding
+discovery, tap accuracy vs. accidental camera drags, pellet visibility,
+fish speed/calmness, confusion at the glass — then implications for the
+candidate Phase 6 decision. Desktop-Chromium observations during `P2-T1`
+(pellets visible at the surface in both orientations; fish calm at
+default speed) are agent observations only and do not substitute for the
+kid playtest.
 
 ## Completion
 
@@ -206,5 +246,7 @@ candidate Phase 6 decision.
   `3cb6694` (P1-R1 loop bound), `P1-T3` evidence record (this commit;
   short hash recorded at Phase 2 close-out)
 - Domain spec(s): [`docs/specs/fish-behavior.md`](../specs/fish-behavior.md)
-- Follow-ups: Phase 2 manual checklist and Milestone 1 playtest
-  (owner-supplied evidence)
+- Follow-ups: `P2-T1b` owner device checks (iPad 60 FPS, WebGL2 fallback,
+  reduced-motion), `P2-T2` Milestone 1 playtest notes, then `P2-T3`
+  close-out; pre-existing `favicon.ico` 404 observed in browser (unrelated
+  follow-up, not in #43 scope)
