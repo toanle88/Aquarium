@@ -100,7 +100,7 @@ semantics.
   sleep under the Night Lamp preset — deliverable: `src/main.ts`;
   verify: typecheck, lint, and build; commit:
   `feat(fish): add temporary night dev trigger [P2-T2]`
-- [ ] `P2-T3` Run and record the five phase gates — deliverable: this
+- [x] `P2-T3` Run and record the five phase gates — deliverable: this
   plan; verify: `pnpm format`, `pnpm lint`, `pnpm typecheck`,
   `pnpm test`, `pnpm build`, and diff review; commit:
   `docs(features): record phase two sleeping gates [P2-T3]`
@@ -146,6 +146,16 @@ semantics.
 | 3. Standard Quality Check | PASS | `pnpm format`, `pnpm lint`, `pnpm typecheck`, and `pnpm build` all exited 0; `git diff --check 912b729..HEAD` clean. Existing warnings only: Node v22 vs manifest >=24, and Vite's >500 kB chunk warning. Plan ticked in its own commits; no spec drift yet (behavior spec updates are Phase 3). |
 | 4. Security Review | PASS | No dependencies, network calls, DOM sinks, persistence, deserialization, secrets, trackers, external assets, or monetization added (diff grep clean apart from the issue URL in the plan). Inputs are booleans/numeric factors, sanitized by clamping. Safe-check: wag functions gain only an optional trailing parameter defaulting to full activity, so existing callers/behaviour are unchanged (full suite green confirms). No issues found. |
 | 5. Code Review | PASS | Phase diff `912b729..b082009` is atomic by task, mirrors `fish-hunger.ts` conventions (pure scalar policy, allocation-free hot path), and leaves existing fish/feeding behaviour untouched. No blocking correctness or performance issues found. |
+
+### Phase 2 (`10b271b..c040299`)
+
+| Gate | Status | Evidence / Findings |
+| --- | --- | --- |
+| 1. Requirement Check | PASS | REQ-2..REQ-6 delivered: `FishEntity` multiplies steering speed by `fishSleepingActivityScale` and passes it to `fishWagAngle`; waking via `setSleeping(false)` restores activity (asserted end-to-end). REQ-3: `setFeedingPellet`/`completeFeeding` clear `#sleeping` and hide `fish-sleep-indicator`, and seeking food bypasses the sleep scale. REQ-4: one preallocated Zzz sprite per fish (same instance reused across frames, asserted), counter-rotated above the fish at 1.55 units (stacked above the 1.15 hunger cue), disposed with the fish. REQ-5: reduced motion zeroes the Zzz bob while the sprite still shows. REQ-6: `?night` in `main.ts` applies `tank.lighting.setMode('night')` + `setSleeping(true)` with no UI/persistence. Spec/roadmap/changelog remain Phase 3 by plan. Commits `96bcd10`, `c040299` match P2-T1/T2. |
+| 2. Test Quality Check | PASS | `pnpm test` exited 0: 18 test files, 180 tests passed (5 new entity tests: sleeping drift/wag + wake restore, wake-to-feed hiding Zzz with seeking-speed override, reduced-motion static vs bobbing Zzz, exactly-once sprite disposal, 64×64 Zzz texture pixels). No skips; rendering itself untested per repo standards, behaviour asserted through entity state/transforms. |
+| 3. Standard Quality Check | PASS | `pnpm format`, `pnpm lint`, `pnpm typecheck`, and `pnpm build` all exited 0; `git diff --check 10b271b..HEAD` clean. Existing warnings only (Node v22 vs >=24, Vite >500 kB chunk). Procedural `DataTexture` follows the food-bubble/sand pattern in `docs/standards/threejs.md`; no new assets or dependencies. |
+| 4. Security Review | PASS | No dependencies, network/CDN loads, DOM sinks, persistence, deserialization, secrets, trackers, or monetization added. The only new input surface is a presence check on the `?night` URL parameter in the composition root (`URLSearchParams.has`) — the value is never read into a sink, and entities import no DOM UI. Safe-check: existing public API preserved (`setSleeping`, `isSleeping`, feeding methods), only additive sprite/behaviour behind the sleeping flag (default awake); full suite green confirms no regressions in swimming/feeding/wag/hunger. |
+| 5. Code Review | PASS | Phase diff `10b271b..c040299` is atomic by task (entity/tests `96bcd10`, dev trigger `c040299`), reuses instance vectors/quaternion in `#updateSleepIndicator` (no per-frame allocations), disposes sprite/material/texture exactly once behind the idempotent `dispose()`, and keeps the dev trigger out of entities/`ui/`. No blocking issues found. |
 
 ## Completion
 
