@@ -70,7 +70,7 @@ and any punishment/health/death semantics.
   `src/systems/fish-hunger.ts`, `src/systems/fish-hunger.test.ts`,
   `src/systems/index.ts`; verify: targeted Vitest tests and typecheck;
   commit: `feat(fish): add pure prototype hunger cue rules [P1-T1]`
-- [ ] `P1-T2` Run and record the five phase gates — deliverable: this
+- [x] `P1-T2` Run and record the five phase gates — deliverable: this
   plan; verify: `pnpm format`, `pnpm lint`, `pnpm typecheck`,
   `pnpm test`, `pnpm build`, and diff review; commit:
   `docs(features): record phase one hunger gates [P1-T2]`
@@ -120,13 +120,15 @@ and any punishment/health/death semantics.
 
 <!-- Append one report per cycle; latest cycle last. Full gate rules: .agents/skills/build-feature/SKILL.md Step 4. -->
 
+### Phase 1 (`a28d0c6..c245cc0`)
+
 | Gate | Status | Evidence / Findings |
 | --- | --- | --- |
-| 1. Requirement Check | PASS / FAIL / NEEDS MANUAL CHECK | |
-| 2. Test Quality Check | PASS / FAIL / NEEDS MANUAL CHECK | |
-| 3. Standard Quality Check | PASS / FAIL / NEEDS MANUAL CHECK | |
-| 4. Security Review | PASS / FAIL / NEEDS MANUAL CHECK | |
-| 5. Code Review | PASS / FAIL / NEEDS MANUAL CHECK | |
+| 1. Requirement Check | PASS | Phase 1 scope is REQ-1 + the pure part of REQ-2: `src/systems/fish-hunger.ts` records `HUNGER_INTERVAL_SECONDS = 45` and `HUNGER_SLOWED_SPEED_SCALE = 0.55`, `advanceFishHunger` clamps each step and sets the cue at the interval, `resetFishHunger` clears timer/cue, and `fishHungerSpeedScale` returns 1 while seeking food. Entity integration and the sprite remain assigned to Phase 2; no scope creep (no persistence, HUD, or punishment semantics). |
+| 2. Test Quality Check | PASS | `pnpm test` exited 0: 17 test files, 165 tests passed, no skips. Six new tests in `src/systems/fish-hunger.test.ts` assert the recorded tuning numbers, fresh-fed state, below/at-interval boundary, seeking-food override, reset-on-eat, and clamped/non-finite/negative delta handling. |
+| 3. Standard Quality Check | PASS | `pnpm format`, `pnpm lint`, `pnpm typecheck`, and `pnpm build` all exited 0; `git diff --check a28d0c6..HEAD` clean. Existing warnings only: Node v22 vs manifest >=24, and Vite's >500 kB chunk warning. Plan ticked in its own commits (`1060569`, `c245cc0`); no spec drift yet (behavior spec updates are Phase 3). |
+| 4. Security Review | PASS | No dependencies, network calls, DOM sinks, persistence, deserialization, secrets, trackers, external assets, or monetization added. Inputs are numeric frame deltas, sanitized through `clampDeltaSeconds`; state is bounded scalar fields. No issues found. Safe-check: additive-only new module plus barrel exports, so no existing behavior can regress (full suite green confirms). |
+| 5. Code Review | PASS | Phase diff `a28d0c6..c245cc0` is atomic by task, mirrors `fish-wag.ts`/`fish-steering.ts` conventions (scalar mutable state, clamped dt, allocation-free hot path), and leaves existing fish/feeding behavior untouched. No blocking correctness or performance issues found. |
 
 ## Completion
 
