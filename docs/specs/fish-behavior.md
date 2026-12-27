@@ -1,7 +1,7 @@
 ---
 status: current
 last_verified: 2026-12-27
-verified_at_commit: 19edbba
+verified_at_commit: c040299
 source_files:
   - src/types/catalog.ts
   - src/data/fish-catalog.ts
@@ -16,6 +16,8 @@ source_files:
   - src/systems/fish-feeding.test.ts
   - src/systems/fish-hunger.ts
   - src/systems/fish-hunger.test.ts
+  - src/systems/fish-sleep.ts
+  - src/systems/fish-sleep.test.ts
   - src/systems/index.ts
   - src/entities/food-pellets.ts
   - src/entities/food-pellets.test.ts
@@ -30,8 +32,8 @@ source_files:
 
 This spec records the implemented Phase 2 fish foundation, autonomous
 swimming, sinusoidal wag, reduced-motion presentation rules, tap-to-feed
-interaction, and the prototype hunger cue. The night/sleep presentation
-remains a separate Phase 2 issue (#42).
+interaction, the prototype hunger cue, and the fish-side night/sleeping
+state (#42). The Day/Night toggle UI that will drive sleeping is Phase 3.
 
 ## Catalog and prototype policy
 
@@ -139,8 +141,9 @@ starter-tank loading must replace this path rather than duplicate it.
   feed count, clears its hunger cue, wakes it, and emits one pooled
   celebration when capacity is available.
 - The fish feed API (`setSleeping`, `setFeedingPellet`, `completeFeeding`)
-  is presentation-ready for the later night feature; no health,
-  death, sickness, timer punishment, or persistence is introduced.
+  drives the sleeping state below: claiming/eating a pellet wakes a
+  sleeping fish; no health, death, sickness, timer punishment, or
+  persistence is introduced.
 - `FoodPelletPool.dispose()` is idempotent, clears fish targets, releases its
   shared geometries/materials, and removes its group. It is registered before
   `TankScene` so pagehide disposal releases the pool before scene teardown.
@@ -175,9 +178,39 @@ starter-tank loading must replace this path rather than duplicate it.
   keep swimming. The cue is positive-only information: no sickness,
   death, timer punishment, or lost progress is attached to it.
 
-## Deferred Phase 2 rules
+## Night/sleeping state (prototype, in-memory development trigger)
 
-The sleeping presentation/night trigger (#42) is not implemented yet.
-The feed API wakes a fish (`setFeedingPellet`/`completeFeeding` clear
-`isSleeping`) so that feature can drive behavior without changing
-feeding or hunger rules.
+- The pure rules in `src/systems/fish-sleep.ts` record the numeric
+  prototype tuning: `SLEEPING_ACTIVITY_SCALE = 0.4`, a single activity
+  factor applied to steering speed and to wag frequency/amplitude while
+  a fish sleeps. It is provisional, to confirm at the Milestone 1
+  playtest. `fishSleepingActivityScale` returns 1 while awake and while
+  seeking a claimed pellet, and 0.4 only while sleeping without food.
+- `FishEntity.setSleeping(true)` puts a fish to sleep (the API Phase 3's
+  Day/Night toggle will drive); `setSleeping(false)` wakes it and the
+  normal factors return. The sleep scale multiplies with the hunger and
+  reduced-motion scales for steering, and is passed to `fishWagAngle`
+  as its activity factor (sanitized: non-finite falls back to 1, finite
+  values clamp to `[0, 1]`), so sleeping reduces both cadence and
+  amplitude on top of the slower swim speed. Sleeping is presentation
+  only — never a penalty, and no state is persisted.
+- Sleeping fish wake to feed: `setFeedingPellet` with a claimed pellet
+  and `completeFeeding` both clear `isSleeping` and hide the indicator,
+  and the activity scale is 1 while seeking food, so a sleeping fish is
+  never slowed away from a pellet.
+- The indicator is one `fish-sleep-indicator` sprite pooled with each
+  fish: a procedural 64×64 "Zzz" `DataTexture` (three growing Z glyphs)
+  created once at spawn, toggled visible by the sleeping state, and
+  counter-rotated each frame at 1.55 units above the fish (stacked
+  above the 1.15-unit hunger cue, so both can show together) without
+  per-frame allocations. `FishEntity.dispose()` releases its
+  material/texture exactly once. It is in-world only — entities never
+  render DOM UI.
+- Reduced motion removes the indicator's gentle bob (0.07-unit
+  amplitude at 0.4 Hz otherwise); the Zzz still shows, statically, and
+  the fish keep drifting. Night dimming is never a punishment.
+- Until Phase 3, the state is exercised only via a temporary dev
+  trigger in the composition root: the `?night` URL parameter applies
+  the existing Night Lamp preset (`TankLightingRig.setMode('night')`)
+  and puts both prototype fish to sleep. The toggle UI, bedtime
+  message, and persisted `theme` are Phase 3 and replace this trigger.

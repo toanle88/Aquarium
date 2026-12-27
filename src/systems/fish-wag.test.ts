@@ -42,6 +42,35 @@ describe('fish wag policy', () => {
     );
   });
 
+  it('scales cadence and amplitude by an activity factor such as sleeping (#42)', () => {
+    const speed = maxSpeed * 0.8;
+    const scale = 0.4;
+    expect(fishWagFrequency(speed, maxSpeed, false, scale)).toBe(
+      fishWagFrequency(speed, maxSpeed, false) * scale,
+    );
+    expect(fishWagAmplitude(speed, maxSpeed, false, scale)).toBe(
+      fishWagAmplitude(speed, maxSpeed, false) * scale,
+    );
+    // Default activity is full: existing callers are unchanged.
+    expect(fishWagFrequency(speed, maxSpeed, false, 1)).toBe(
+      fishWagFrequency(speed, maxSpeed, false),
+    );
+  });
+
+  it('sanitizes invalid activity factors without breaking the wag angle', () => {
+    const speed = maxSpeed * 0.8;
+    expect(fishWagFrequency(speed, maxSpeed, false, Number.NaN)).toBe(
+      fishWagFrequency(speed, maxSpeed, false),
+    );
+    expect(fishWagAmplitude(speed, maxSpeed, false, Number.POSITIVE_INFINITY)).toBe(
+      fishWagAmplitude(speed, maxSpeed, false),
+    );
+    expect(fishWagAmplitude(speed, maxSpeed, false, -1)).toBe(0);
+    expect(fishWagAngle(0.25, speed, maxSpeed, false, Number.NaN)).toBe(
+      fishWagAngle(0.25, speed, maxSpeed, false),
+    );
+  });
+
   it('keeps the angle finite for invalid time and clamps invalid speed inputs', () => {
     expect(fishWagAngle(Number.NaN, maxSpeed, maxSpeed, false)).toBe(0);
     expect(fishWagFrequency(Number.POSITIVE_INFINITY, maxSpeed, false)).toBe(

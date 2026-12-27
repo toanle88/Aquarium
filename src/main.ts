@@ -55,6 +55,16 @@ function init(): void {
   for (const fish of prototypeFish) {
     tank.object.add(fish.object);
   }
+  // Temporary Phase 2 dev trigger (#42): `?night` in the URL pairs the
+  // existing Night Lamp preset with the fish-side sleeping state so the
+  // behaviour can be exercised before Phase 3 wires the real Day/Night
+  // toggle. No UI, persistence, or bedtime message is added here.
+  if (new URLSearchParams(window.location.search).has('night')) {
+    tank.lighting.setMode('night');
+    for (const fish of prototypeFish) {
+      fish.setSleeping(true);
+    }
+  }
   const foodPellets = new FoodPelletPool(prototypeFish);
   tank.scene.add(foodPellets.object);
   const { scene, camera } = tank;
