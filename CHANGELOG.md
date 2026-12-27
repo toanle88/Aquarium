@@ -12,6 +12,13 @@ release is tagged; until then everything lands under `Unreleased`.
 
 ### Added
 
+- Added the fish-side night/sleeping state (#42): sleeping fish drift at
+  a 0.4 activity factor (speed and wag), show a pooled in-world "Zzz"
+  sprite, respect reduced motion, and wake to feed without ever being
+  slowed while seeking food. Exercised via a temporary `?night` dev
+  trigger pairing the Night Lamp preset; the Phase 3 Day/Night toggle,
+  bedtime message, and persisted `theme` replace it.
+
 - Added the prototype hunger cue (#41): after 45 seconds unfed a fish
   swims slower (0.55× wander speed, never slowed while seeking food) and
   shows a pooled in-world food-bubble sprite; eating resets it. The cue

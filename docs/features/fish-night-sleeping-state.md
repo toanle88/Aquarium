@@ -62,7 +62,7 @@ semantics.
 
 - Baseline commit (`P1_BASE` for the first phase): `912b729`
 - Phase 2 baseline (`P2_BASE`): `10b271b`
-- Phase 3 baseline (`P3_BASE`): recorded at `P3-T1` start
+- Phase 3 baseline (`P3_BASE`): `55237da`
 - Branch / PR / issue: `feat/42-fish-night-sleeping-state` /
   [GitHub #42](https://github.com/toanle88/Aquarium/issues/42)
   (parent #36; dependencies #38, #40, #41 already merged to `main`, so
@@ -107,7 +107,7 @@ semantics.
 
 ### Phase 3: Documented contract — fish spec, roadmap, changelog
 
-- [ ] `P3-T1` Update living docs for the sleeping state — deliverable:
+- [x] `P3-T1` Update living docs for the sleeping state — deliverable:
   `docs/specs/fish-behavior.md`, `ROADMAP.md`, `CHANGELOG.md`,
   `docs/ARCHITECTURE.md`, this plan; verify: full pnpm quality suite
   plus frontmatter/link/diff checks; commit:
@@ -129,7 +129,7 @@ semantics.
 
 ## Spec updates
 
-- [ ] `docs/specs/fish-behavior.md` updated for the implemented sleeping
+- [x] `docs/specs/fish-behavior.md` updated for the implemented sleeping
   state; metadata (`last_verified`, `verified_at_commit`, `source_files`)
   bumped.
 
