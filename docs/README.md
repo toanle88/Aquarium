@@ -56,7 +56,7 @@ PR and bump `last_verified` + `verified_at_commit`. One doc per *domain*
 | [`features/README.md`](./features/README.md) | current | 2026-12-25 | Persisted feature plans (template + lifecycle); delivery records linking to domain specs |
 | [`bugs/README.md`](./bugs/README.md) | current | 2026-12-25 | Persisted bug records (template + lifecycle); repair records linking to domain specs |
 | [`standards/README.md`](./standards/README.md) | draft | — | Per-technology coding standards index (TypeScript, Three.js, DOM UI, Web Audio, toolchain) |
-| [`ARCHITECTURE.md`](./ARCHITECTURE.md) | current | 2026-12-25 | Folder map (current vs. planned), dependency rules, layering, save schema summary (Phase 0 issue #5) |
+| [`ARCHITECTURE.md`](./ARCHITECTURE.md) | current | 2026-12-27 | Folder map (current vs. planned), dependency rules, layering, save schema summary (Phase 0 issue #5) |
 | [`specs/save-data.md`](./specs/save-data.md) | current | 2026-12-25 | Save-data contract: versions, migrations, corrupt fallback, validation, IDs (Phase 0 issue #6) |
 | [`specs/render-loop.md`](./specs/render-loop.md) | current | 2026-12-26 | Render loop (clamped dt, resize/pixel-ratio cap, visibility pause), Entity lifecycle, WebGL2 fallback + support matrix (Phase 0 issue #7) |
 | [`specs/tank-scene.md`](./specs/tank-scene.md) | current | 2026-12-26 | Tank scene: glass box/plinth, water surface, procedural sand, room + water-gradient backdrops, kid-proof camera, gesture arbitration, lighting rig, pooled bubbles, sand-only caustics, reduced-motion policy (Phase 1 issues #20/#21/#22/#23/#24/#26) |
