@@ -81,6 +81,10 @@ verification of the fish, and opening the PR (separate step).
   `ROADMAP.md`, `CHANGELOG.md`; verify: `git diff --check` and scoped
   content inspection; commit:
   `docs(project): complete fish behavior docs sweep [P1-T3]`
+- [x] `P1-R1` (gate rework) Align render-loop index row date/scope with
+  the re-verified spec — deliverable: `docs/README.md`; verify:
+  `git diff --check`, `pnpm format`; commit:
+  `fix(docs): align render-loop index row [P1-R1]`
 - [ ] `P1-T4` Record five-gate results and close plan — deliverable:
   this file; verify: docs-only quality gates; commit:
   `docs(features): complete fish behavior docs after quality gates [P1-T4]`
