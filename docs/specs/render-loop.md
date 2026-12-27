@@ -1,7 +1,7 @@
 ---
 status: current
-last_verified: 2026-12-26
-verified_at_commit: 0e03c6b
+last_verified: 2026-12-27
+verified_at_commit: 2ba85fc
 source_files:
   - src/core/render-loop.ts
   - src/core/render-loop.test.ts
@@ -112,9 +112,20 @@ the loop's clamped seconds, then applies the result to its mesh. The scene's
 `update(dt)` delegates the pooled bubbles/caustics atmosphere (#24); on
 `pagehide`, the loop disposes fish handles before the scene's remaining
 world-owned GPU resources. Camera controls (#22) are updated by their own rig.
-Feeding and other behavior systems extend these registered fish in the
-remaining Phase 2 issues.
-`FoodPelletPool` is registered before `TankScene` and after fish so it can
+`FoodPelletPool` is registered after the fish and before `TankScene` so it can
 assign next-frame seek targets, sink pellets, resolve eating, and animate
 pooled celebrations without per-frame allocations. Frequent particles and
-pellets are fixed-cap pools.
+pellets are fixed-cap pools. Registration order on the loop is therefore:
+prototype fish → `FoodPelletPool` → `TankScene` → camera rig.
+
+The completed Phase 2 behavior (see
+[`fish-behavior.md`](./fish-behavior.md)) runs inside those updates:
+each fish's `update(dt)` applies steering, speed-responsive wag, the
+hunger cue, and the sleeping activity scale from the pure `systems/`
+rules. Tap-to-feed is event-driven, not a loop entity: `main.ts` wires
+`GestureArbiter`'s tap callback through `FeedTapTargetCalculator`
+(interior centre plane `z = 0`, clamped to safe bounds, spawn at
+`y = TANK_HEIGHT`) into `FoodPelletPool.drop(...)`; a drag still orbits
+the camera and never feeds. Until Phase 3's Day/Night toggle, the
+temporary `?night` URL trigger in `main.ts` pairs the Night Lamp
+preset with `FishEntity.setSleeping(true)` for both prototype fish.

@@ -1,7 +1,7 @@
 ---
 status: current
 last_verified: 2026-12-27
-verified_at_commit: 0b0be2b
+verified_at_commit: 2ba85fc
 source_files:
   - src/main.ts
   - src/core/constants.ts
@@ -57,8 +57,9 @@ the loop, resize, and visibility handling) and `style.css` exist, plus
 the folder structure, tank constants, and core types from #4: every
 folder below now exists, with `core/constants.ts`, `types/`
 (`SaveData`, `FishDef`, `DecorDef`), and typed catalogs in
-`data/` carrying fish content, while `systems/` and `ui/` are
-compiling placeholders only, while `state/` carries the implemented
+`data/` carrying fish content, while `systems/` carries the
+implemented pure fish rules (#38–#42) and `ui/` is still a compiling
+placeholder, while `state/` carries the implemented
 save-data contract core (#6, pure logic; Phase 3 wires it into the
 game). The render loop + `Entity` lifecycle (#7,
 [`docs/specs/render-loop.md`](./specs/render-loop.md)) fills `core/`
@@ -69,8 +70,13 @@ implemented `tank-scene.ts`, `lighting.ts`, `camera.ts`, `gestures.ts`, and
 constrained camera, day/night-ready lights, pooled bubbles, and sand
 caustics). The Phase 0 demo entity was removed once the tank scene landed.
 Catalog-backed procedural fish entities now live in `entities/` (#37) against
-the same contract; pure autonomous steering lives in `systems/` (#38), while
-feeding and additional fish behavior arrive in the remaining Phase 2 issues.
+the same contract; the pure Phase 2 fish rules live in `systems/`
+(autonomous steering #38, sinusoidal wag #39, tap-to-feed decisions #40,
+hunger cue #41, sleeping state #42) — see
+[`docs/specs/fish-behavior.md`](./specs/fish-behavior.md). The fixed-cap
+food/celebration pool (`entities/food-pellets.ts`, #40) is likewise
+implemented; only `ui/` (Phase 3) and later-phase systems remain
+placeholders.
 
 ## Folder map
 

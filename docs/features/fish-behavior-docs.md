@@ -76,7 +76,7 @@ verification of the fish, and opening the PR (separate step).
   link/frontmatter inspection plus spot-checks of every numeric claim
   against `src/data/fish-catalog.ts`, `src/systems/fish-*.ts`;
   commit: `docs(specs): re-verify fish behavior present truth [P1-T2]`
-- [ ] `P1-T3` Update architecture, render-loop, roadmap, and changelog —
+- [x] `P1-T3` Update architecture, render-loop, roadmap, and changelog —
   deliverable: `docs/ARCHITECTURE.md`, `docs/specs/render-loop.md`,
   `ROADMAP.md`, `CHANGELOG.md`; verify: `git diff --check` and scoped
   content inspection; commit:
@@ -98,7 +98,7 @@ changes need user confirmation.
 
 ## Spec updates
 
-- [ ] `docs/specs/fish-behavior.md` re-verified against the baseline
+- [x] `docs/specs/fish-behavior.md` re-verified against the baseline
   code; metadata (`last_verified`, `verified_at_commit`,
   `source_files`) bumped; `docs/specs/render-loop.md` Phase 2 wiring
   note updated.
