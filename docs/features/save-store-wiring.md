@@ -108,7 +108,7 @@ v2 migration for fish position/fed state.
   save) + mapping tests in `src/entities/fish.test.ts`; verify:
   `pnpm test src/entities/fish.test.ts`; commit:
   `feat(entities): spawn fish entities from saved fish [P1-T4]`
-- [ ] `P1-T5` Wire loaded tank into `main.ts` — deliverable:
+- [x] `P1-T5` Wire loaded tank into `main.ts` — deliverable:
   `src/main.ts` (store from `localStorage` adapter before first frame,
   loaded fish replace `createPrototypeFish`, `FoodPelletPool` from
   loaded fish, `?night` dev trigger retargeted at loaded fish,

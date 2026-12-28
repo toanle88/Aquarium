@@ -6,7 +6,9 @@ import {
   applyResize,
   isWebGL2Available,
 } from './core/index.ts';
-import { FoodPelletPool, createPrototypeFish } from './entities/index.ts';
+import { FoodPelletPool, createFishEntitiesFromSave } from './entities/index.ts';
+import { TankStore } from './state/index.ts';
+import type { SaveStorage } from './state/index.ts';
 import {
   FeedTapTargetCalculator,
   GestureArbiter,
@@ -48,24 +50,40 @@ function init(): void {
   // the composition root wiring renderer + loop + resize + visibility.
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const tank = new TankScene({ reducedMotionQuery });
-  // Phase 2 prototypes are code-spawned, not save-loaded. Fish entities are
-  // registered before the tank so pagehide disposes their shared GPU handles
-  // before TankScene traverses its remaining scene resources.
-  const prototypeFish = createPrototypeFish(reducedMotionQuery);
-  for (const fish of prototypeFish) {
+  // Save/store wiring (#56): load the tank through TankStore before the
+  // first frame (seeding + persisting the starter tank only when there
+  // is no save; corrupt/future saves fall back in memory with writes
+  // blocked — see docs/specs/save-data.md). Storage access itself can
+  // throw in locked-down contexts; the store absorbs that fail-soft.
+  const tankStorage: SaveStorage = {
+    getItem: (key) => window.localStorage.getItem(key),
+    setItem: (key, value) => {
+      window.localStorage.setItem(key, value);
+    },
+  };
+  const tankStore = new TankStore(tankStorage);
+  // Loaded fish REPLACE the Phase 2 code-spawned prototypes (no
+  // duplicates). Unknown saved species are skipped for spawning but
+  // stay in the store snapshot. Fish entities are registered before
+  // the tank so pagehide disposes their shared GPU handles before
+  // TankScene traverses its remaining scene resources.
+  const { fish: loadedFish } = createFishEntitiesFromSave(
+    tankStore.getSave().fish,
+    reducedMotionQuery,
+  );
+  for (const fish of loadedFish) {
     tank.object.add(fish.object);
   }
-  // Temporary Phase 2 dev trigger (#42): `?night` in the URL pairs the
-  // existing Night Lamp preset with the fish-side sleeping state so the
-  // behaviour can be exercised before Phase 3 wires the real Day/Night
-  // toggle. No UI, persistence, or bedtime message is added here.
+  // Temporary Phase 2 dev trigger (#42, removed by the Phase 3 Day/Night
+  // toggle in #59): `?night` in the URL pairs the existing Night Lamp
+  // preset with the fish-side sleeping state on the loaded fish.
   if (new URLSearchParams(window.location.search).has('night')) {
     tank.lighting.setMode('night');
-    for (const fish of prototypeFish) {
+    for (const fish of loadedFish) {
       fish.setSleeping(true);
     }
   }
-  const foodPellets = new FoodPelletPool(prototypeFish);
+  const foodPellets = new FoodPelletPool(loadedFish);
   tank.scene.add(foodPellets.object);
   const { scene, camera } = tank;
 
@@ -101,12 +119,24 @@ function init(): void {
       renderer.render(scene, camera);
     },
   });
-  for (const fish of prototypeFish) {
+  for (const fish of loadedFish) {
     loop.addEntity(fish);
   }
   loop.addEntity(foodPellets);
   loop.addEntity(tank);
   loop.addEntity(cameraRig);
+  // Auto-save on tab-hide (#56): registered BEFORE the loop's pause
+  // listener so the flush always runs first. The store's own ~30 s
+  // dirty-only periodic save runs from its constructor timer;
+  // immediate saves happen inside the store's currency/theme/muted
+  // mutators (their callers — pearls/HUD/night/audio — land in
+  // #57–#60 and subscribe through the store's public API).
+  function handleVisibilityChange(): void {
+    if (document.hidden) {
+      tankStore.flush();
+    }
+  }
+  document.addEventListener('visibilitychange', handleVisibilityChange);
   loop.attachVisibility(document);
 
   function handleResize(): void {
@@ -127,11 +157,15 @@ function init(): void {
 
   function handlePageHide(): void {
     window.removeEventListener('resize', handleResize);
-    // Disposes the tank scene (GPU resources) and the camera rig
-    // (OrbitControls listeners) and detaches the visibility listener;
+    document.removeEventListener('visibilitychange', handleVisibilityChange);
+    // Flush pending auto-save BEFORE loop disposal (#56 ordering rule),
+    // then dispose the store (stops its periodic timer), the tank scene
+    // (GPU resources), and the camera rig (OrbitControls listeners);
     // nothing leaks on unmount.
+    tankStore.flush();
     gestureArbiter.dispose();
     loop.dispose();
+    tankStore.dispose();
     renderer.dispose();
   }
   window.addEventListener('pagehide', handlePageHide);
