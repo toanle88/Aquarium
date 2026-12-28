@@ -82,7 +82,7 @@ and any pearl→coin award (Phase 5), decoration-driven multiplier
   clamp, ray-tap finder, earn-rate sum), `src/systems/index.ts`
   re-exports; verify: `pnpm typecheck` + `pnpm lint`; commit:
   `feat(systems): add pure pearl economy rules [P1-T2]`
-- [ ] `P1-T3` Cover the economy rules with pure-logic tests —
+- [x] `P1-T3` Cover the economy rules with pure-logic tests —
   deliverable: `src/systems/economy.test.ts` (fractional accumulation
   with no partial pearls, 20 s starter-tank pearl, ×2 multiplier,
   pool-full clamp/no-burst, invalid-input and oversized-dt calm
