@@ -101,7 +101,7 @@ v2 migration for fish position/fed state.
   read-error fallback, invalid mutation args, event emission/unsubscribe,
   snapshot isolation); verify: `pnpm test src/state/tank-store.test.ts`;
   commit: `test(state): cover tank store load and auto-save rules [P1-T3]`
-- [ ] `P1-T4` Map `SavedFish` → `FishEntity` in `entities/` —
+- [x] `P1-T4` Map `SavedFish` → `FishEntity` in `entities/` —
   deliverable: `src/entities/fish.ts` (`size`/`displayName` options,
   `createFishEntitiesFromSave` returning spawned fish + skipped species,
   deterministic spawn slots; unknowns skipped without dropping the

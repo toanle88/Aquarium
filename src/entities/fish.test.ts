@@ -12,9 +12,11 @@ import {
   FishEntity,
   FishMeshFactory,
   PROTOTYPE_FISH_COUNT,
+  createFishEntitiesFromSave,
   createFoodBubbleTexture,
   createPrototypeFish,
   createSleepZzzTexture,
+  getSavedFishSpawnPosition,
 } from './fish.ts';
 import type { FishReducedMotionQueryLike } from './fish.ts';
 
@@ -492,5 +494,78 @@ describe('prototype fish catalog and entities', () => {
     }
     expect(hasPelletPixel).toBe(true);
     texture.dispose();
+  });
+});
+
+describe('saved fish mapping (#56)', () => {
+  const savedFish = [
+    { id: 'save-fish-1', species: 'clownfish', name: 'Nemo', size: 1.25, happiness: 80 },
+    { id: 'save-fish-2', species: 'neon-tetra', name: 'Sparkle', size: 0.85, happiness: 100 },
+  ];
+
+  it('maps id, species, name, and size from the save onto live entities', () => {
+    const { fish, skippedSpecies } = createFishEntitiesFromSave(savedFish);
+    expect(skippedSpecies).toEqual([]);
+    expect(fish).toHaveLength(2);
+    expect(fish[0].id).toBe('save-fish-1');
+    expect(fish[0].definition.id).toBe('clownfish');
+    expect(fish[0].displayName).toBe('Nemo');
+    expect(fish[0].size).toBe(1.25);
+    expect(fish[0].object.scale.x).toBe(1.25);
+    expect(fish[0].object.position.toArray()).toEqual([-2, 2.6, 0.5]);
+    expect(fish[1].id).toBe('save-fish-2');
+    expect(fish[1].displayName).toBe('Sparkle');
+    expect(fish[1].object.position.toArray()).toEqual([2, 3.5, -0.5]);
+    // Respawn semantics: SavedFish carries no fed state, so a loaded
+    // fish starts fed with no hunger cue.
+    expect(fish[0].hasHungerCue).toBe(false);
+    expect(fish[0].hungerSecondsSinceFed).toBe(0);
+    for (const entity of fish) {
+      entity.dispose();
+    }
+  });
+
+  it('skips unknown species without crashing or dropping known fish', () => {
+    const { fish, skippedSpecies } = createFishEntitiesFromSave([
+      savedFish[0],
+      { id: 'save-fish-x', species: 'mystery-fish', name: '???', size: 1, happiness: 50 },
+      savedFish[1],
+    ]);
+    expect(skippedSpecies).toEqual(['mystery-fish']);
+    expect(fish.map((entity) => entity.id)).toEqual(['save-fish-1', 'save-fish-2']);
+    for (const entity of fish) {
+      entity.dispose();
+    }
+  });
+
+  it('spawns nothing (and throws nothing) when every species is unknown', () => {
+    const result = createFishEntitiesFromSave([
+      { id: 'a', species: 'nope-1', name: 'A', size: 1, happiness: 1 },
+      { id: 'b', species: 'nope-2', name: 'B', size: 1, happiness: 1 },
+    ]);
+    expect(result.fish).toEqual([]);
+    expect(result.skippedSpecies).toEqual(['nope-1', 'nope-2']);
+  });
+
+  it('falls back to def defaults for invalid saved size and empty name', () => {
+    const { fish } = createFishEntitiesFromSave([
+      { id: 'save-fish-1', species: 'clownfish', name: '', size: 0, happiness: 10 },
+      { id: 'save-fish-2', species: 'neon-tetra', name: 'T', size: Number.NaN, happiness: 10 },
+    ]);
+    expect(fish[0].size).toBe(FISH_DEFS[0].defaultSize);
+    expect(fish[0].displayName).toBe('Clownfish');
+    expect(fish[1].size).toBe(FISH_DEFS[1].defaultSize);
+    for (const entity of fish) {
+      entity.dispose();
+    }
+  });
+
+  it('assigns deterministic cycling spawn slots', () => {
+    expect(getSavedFishSpawnPosition(0)).toEqual({ x: -2, y: 2.6, z: 0.5 });
+    expect(getSavedFishSpawnPosition(1)).toEqual({ x: 2, y: 3.5, z: -0.5 });
+    expect(getSavedFishSpawnPosition(4)).toEqual(getSavedFishSpawnPosition(0));
+    expect(getSavedFishSpawnPosition(-1)).toEqual(getSavedFishSpawnPosition(3));
+    // Callers get a copy, never the shared slot object.
+    expect(getSavedFishSpawnPosition(0)).not.toBe(getSavedFishSpawnPosition(0));
   });
 });
