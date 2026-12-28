@@ -88,7 +88,7 @@ sets the live value via the HUD setter).
   ×0/×1/×2/overflow/invalid, toggle derivations); verify:
   `pnpm test src/ui/hud-model.test.ts`; commit:
   `test(ui): cover HUD counter and toggle derivations [P1-T3]`
-- [ ] `P1-T4` Build the `TankHud` DOM overlay + styles — deliverable:
+- [x] `P1-T4` Build the `TankHud` DOM overlay + styles — deliverable:
   `src/ui/hud.ts` (counters, Happy Tank meter, Day/Night + Mute,
   Feed/Shop/Decorate dock, inline SVG, store-driven setters, idempotent
   `dispose()`), `src/ui/index.ts` re-exports, HUD section in
