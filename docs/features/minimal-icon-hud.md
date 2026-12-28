@@ -83,7 +83,7 @@ sets the live value via the HUD setter).
   multiplier, toggle derivations: feed active → gesture mode, theme →
   night pressed, muted → mute pressed); verify: `pnpm typecheck` +
   `pnpm lint`; commit: `feat(ui): add pure HUD view-model rules [P1-T2]`
-- [ ] `P1-T3` Cover the HUD model with pure-logic tests — deliverable:
+- [x] `P1-T3` Cover the HUD model with pure-logic tests — deliverable:
   `src/ui/hud-model.test.ts` (counter grouping/floor/clamps, hearts at
   ×0/×1/×2/overflow/invalid, toggle derivations); verify:
   `pnpm test src/ui/hud-model.test.ts`; commit:
