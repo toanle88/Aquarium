@@ -93,7 +93,7 @@ v2 migration for fish position/fed state.
   typed change events, defensive snapshot copies), `src/state/index.ts`
   re-exports; verify: `pnpm typecheck` + `pnpm lint`; commit:
   `feat(state): add tank store with load outcomes and auto-save [P1-T2]`
-- [ ] `P1-T3` Cover the store with pure-logic tests — deliverable:
+- [x] `P1-T3` Cover the store with pure-logic tests — deliverable:
   `src/state/tank-store.test.ts` (no-save seeding + persistence +
   reload-no-duplicate, loaded round-trip, corrupt/future preservation
   incl. blocked writes and `beginNewPlay`, immediate saves on
