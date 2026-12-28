@@ -1,7 +1,7 @@
 ---
 status: current
 last_verified: 2026-12-28
-verified_at_commit: e5a0a30
+verified_at_commit: 5abf20c
 source_files:
   - src/state/save-data.ts
   - src/state/save-data.test.ts
@@ -138,4 +138,7 @@ stay distinguishable (`TankLoadOutcome`):
   isolated and cannot crash play or starve other listeners. The
   initial tank is read via `getSave()`/`loadOutcome`. `ui/` and
   entities subscribe through this public API only (dependency rules
-  in `docs/ARCHITECTURE.md`); their call sites land in #57–#60.
+  in `docs/ARCHITECTURE.md`); call sites: pearls via `addPearls`
+  (#57), the HUD counters/toggles via subscription + `setTheme`/
+  `setMuted` callbacks (#58, see [`hud.md`](./hud.md)); night-scene
+  and audio effects follow in #59/#60.

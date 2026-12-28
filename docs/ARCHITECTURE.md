@@ -1,7 +1,7 @@
 ---
 status: current
 last_verified: 2026-12-28
-verified_at_commit: 779ef67
+verified_at_commit: 5abf20c
 source_files:
   - src/main.ts
   - src/state/tank-store.ts
@@ -36,6 +36,10 @@ source_files:
   - src/systems/fish-steering.ts
   - src/systems/fish-feeding.ts
   - src/systems/fish-feeding.test.ts
+  - src/ui/hud.ts
+  - src/ui/hud-model.ts
+  - src/ui/hud-model.test.ts
+  - src/style.css
   - vite.config.ts
   - tsconfig.json
   - index.html
@@ -62,8 +66,10 @@ the folder structure, tank constants, and core types from #4: every
 folder below now exists, with `core/constants.ts`, `types/`
 (`SaveData`, `FishDef`, `DecorDef`), and typed catalogs in
 `data/` carrying fish content, while `systems/` carries the
-implemented pure fish rules (#38–#42) and `ui/` is still a compiling
-placeholder, while `state/` carries the implemented
+implemented pure fish rules (#38–#42) and `ui/` carries the
+implemented minimal HUD (#58: `TankHud` DOM overlay + pure
+`hud-model.ts`, store-event driven — see
+[`docs/specs/hud.md`](./specs/hud.md)), while `state/` carries the implemented
 save-data contract core (#6, pure logic) plus the Phase 3
 `TankStore` wiring (#56: load outcomes, starter seeding, fail-soft
 auto-save, change events — `main.ts` now spawns fish from the loaded
@@ -84,9 +90,11 @@ food/celebration pool (`entities/food-pellets.ts`, #40) is likewise
 implemented, as is the pooled pearl economy (#57: pure generation/
 lifecycle/tap rules in `systems/economy.ts`, fixed-cap presentation in
 `entities/pearls.ts`, collection wired to `TankStore.addPearls` in
-`main.ts` — see [`docs/specs/economy.md`](./specs/economy.md)); only
-`ui/` (Phase 3) and later-phase systems (decor, shop) remain
-placeholders.
+`main.ts` — see [`docs/specs/economy.md`](./specs/economy.md)); the
+HUD (#58) renders counters/toggles from `TankStore` events with Feed
+driving `GestureArbiter` modes — see
+[`docs/specs/hud.md`](./specs/hud.md)); only later-phase systems
+(decor, shop) remain placeholders.
 
 ## Folder map
 
@@ -120,8 +128,9 @@ src/
                              events; never renders. Contract core in
                              `save-data.ts` (#6); runtime `TankStore`
                              wiring in `tank-store.ts` (#56).
-  ui/            DOM overlay on top of the canvas (HUD, dock,
-                             shop/decor panels). Placeholder until Phase 3.
+  ui/            DOM overlay on top of the canvas (HUD + dock
+                             implemented in hud.ts (#58); shop/decor
+                             panels arrive in Phases 5/4).
   types/         Shared types only (SaveData, catalog-def
                              shapes, event contracts). Co-locate
                              non-shared types with their module instead

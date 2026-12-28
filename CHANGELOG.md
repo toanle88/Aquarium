@@ -28,6 +28,16 @@ release is tagged; until then everything lands under `Unreleased`.
 
 ### Added
 
+- Added the minimal icon HUD (#58, Phase 3): `TankHud` DOM overlay in
+  `src/ui/` — coin/pearl counters and Happy Tank meter (×1 no-decor
+  baseline, 1 of 3 hearts) from `TankStore` events, Day/Night + Mute
+  toggles persisted via store mutators, and a bottom dock whose Feed
+  toggle switches `GestureArbiter` between `interact` (camera locked
+  off while feeding) and `view`, with Shop/Decorate as disabled
+  placeholders. Kid-proof targets/ARIA, inline SVG only, no per-change
+  `aria-live`. Night-scene effects (#59) and audio (#60) follow. See
+  [`docs/specs/hud.md`](./docs/specs/hud.md).
+
 - Added the idle pearl economy (#57, Phase 3): fish generate pearl
   bubbles from `FishDef.earnRatePerMinute` (pure fractional-credit rules
   in `src/systems/economy.ts`, Happy Tank ×1 no-decor baseline) shown by

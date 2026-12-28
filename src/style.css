@@ -19,6 +19,192 @@ body {
   touch-action: none;
 }
 
+/* Minimal icon HUD (#58): overlay chrome only. The root never blocks
+   canvas taps (pointer-events: none); controls opt back in. Every
+   interactive element is at least 48x48 CSS px (docs/standards/dom-ui.md). */
+.hud {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+  color: #164e63;
+}
+
+.hud-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0
+    max(12px, env(safe-area-inset-left));
+}
+
+.hud-top-group {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.hud-pill,
+.hud-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 6px 14px;
+  background-color: rgb(255 255 255 / 85%);
+  border: 2px solid rgb(22 78 99 / 18%);
+  border-radius: 999px;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.hud-counter {
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-meter {
+  align-self: center;
+}
+
+.hud-meter-label {
+  font-size: 0.85rem;
+}
+
+.hud-heart {
+  display: inline-flex;
+  color: #e11d48;
+  opacity: 0.3;
+}
+
+.hud-heart-filled {
+  opacity: 1;
+}
+
+.hud-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hud-icon svg,
+.hud-heart svg {
+  display: block;
+  flex: none;
+}
+
+.hud-icon-btn,
+.hud-dock-btn {
+  pointer-events: auto;
+  font: inherit;
+  color: #164e63;
+  background-color: rgb(255 255 255 / 92%);
+  border: 2px solid rgb(22 78 99 / 20%);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.hud-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 999px;
+}
+
+.hud-icon-btn[aria-pressed='true'],
+.hud-dock-btn[aria-pressed='true'] {
+  background-color: #0369a1;
+  border-color: #0369a1;
+  color: #ffffff;
+}
+
+.hud-icon-btn:focus-visible,
+.hud-dock-btn:focus-visible {
+  outline: 3px solid #0369a1;
+  outline-offset: 2px;
+}
+
+.hud-dock {
+  margin-top: auto;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
+}
+
+.hud-dock-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 76px;
+  min-height: 60px;
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-weight: 700;
+}
+
+.hud-dock-label {
+  font-size: 0.85rem;
+  line-height: 1.1;
+}
+
+.hud-dock-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.hud-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Small/portrait widths: keep the tank centre clear by trimming the
+   meter's words and tightening pills (targets stay ≥48px). */
+@media (max-width: 640px) {
+  .hud-meter-label {
+    display: none;
+  }
+
+  .hud-pill,
+  .hud-meter {
+    padding-inline: 10px;
+    font-size: 0.95rem;
+  }
+
+  .hud-dock-btn {
+    min-width: 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-icon-btn,
+  .hud-dock-btn {
+    transition: none;
+  }
+}
+
 .webgl-fallback {
   display: flex;
   align-items: center;
