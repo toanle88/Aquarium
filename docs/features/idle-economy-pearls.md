@@ -76,7 +76,7 @@ and any pearl→coin award (Phase 5), decoration-driven multiplier
   `docs/features/idle-economy-pearls.md`; verify: frontmatter present,
   `git diff --check`; commit:
   `docs(features): persist idle economy pearls plan [P1-T1]`
-- [ ] `P1-T2` Add pure pearl economy rules in `systems/` —
+- [x] `P1-T2` Add pure pearl economy rules in `systems/` —
   deliverable: `src/systems/economy.ts` (tuning constants, pearl state
   advance/auto-collect, fractional generation with pool-full credit
   clamp, ray-tap finder, earn-rate sum), `src/systems/index.ts`
