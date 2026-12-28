@@ -9,6 +9,8 @@ import {
 import { FoodPelletPool, PearlPool, createFishEntitiesFromSave } from './entities/index.ts';
 import { TankStore } from './state/index.ts';
 import type { SaveStorage } from './state/index.ts';
+import { HAPPY_TANK_BASE_MULTIPLIER } from './systems/index.ts';
+import { TankHud } from './ui/index.ts';
 import {
   FeedTapTargetCalculator,
   GestureArbiter,
@@ -130,6 +132,36 @@ function init(): void {
     },
   });
 
+  // Minimal icon HUD (#58): created after the store load so the first
+  // render already shows the saved counters/theme/muted (no flash of
+  // wrong values). Counters and toggle pressed states follow TankStore
+  // `changed` events (initial snapshot via getSave()); intents return
+  // through callbacks — Feed drives the GestureArbiter mode (interact
+  // locks the camera off while feeding, view restores it), Day/Night
+  // and Mute persist through the store mutators. Their scene/audio
+  // effects land in #59/#60. The Happy Tank meter shows the ×1
+  // no-decor baseline until Phase 4 drives the live multiplier.
+  const hud = new TankHud(document.body, {
+    happyTankMultiplier: HAPPY_TANK_BASE_MULTIPLIER,
+    callbacks: {
+      onFeedModeChange: (mode) => {
+        gestureArbiter.setMode(mode);
+      },
+      onToggleDayNight: () => {
+        tankStore.setTheme(tankStore.getSave().theme === 'night' ? 'day' : 'night');
+      },
+      onToggleMute: () => {
+        tankStore.setMuted(!tankStore.getSave().muted);
+      },
+    },
+  });
+  hud.updateFromSave(tankStore.getSave());
+  const unsubscribeHud = tankStore.subscribe((event) => {
+    if (event.type === 'changed') {
+      hud.updateFromSave(event.save);
+    }
+  });
+
   const loop = new RenderLoop({
     onFrame: () => {
       renderer.render(scene, camera);
@@ -146,8 +178,9 @@ function init(): void {
   // listener so the flush always runs first. The store's own ~30 s
   // dirty-only periodic save runs from its constructor timer;
   // immediate saves happen inside the store's currency/theme/muted
-  // mutators (pearls already call `addPearls` here, #57; HUD/night/
-  // audio callers land in #58–#60 through the store's public API).
+  // mutators (pearls call `addPearls` here, #57; the HUD's Day/Night +
+  // Mute toggles call `setTheme`/`setMuted` through its callbacks, #58;
+  // night-scene/audio effects land in #59/#60 via the same API).
   function handleVisibilityChange(): void {
     if (document.hidden) {
       tankStore.flush();
@@ -180,6 +213,8 @@ function init(): void {
     // (GPU resources), and the camera rig (OrbitControls listeners);
     // nothing leaks on unmount.
     tankStore.flush();
+    unsubscribeHud();
+    hud.dispose();
     gestureArbiter.dispose();
     loop.dispose();
     tankStore.dispose();

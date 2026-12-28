@@ -95,7 +95,7 @@ sets the live value via the HUD setter).
   `src/style.css` (≥48px targets, focus-visible, reduced-motion);
   verify: `pnpm lint` + `pnpm typecheck` + `pnpm build`; commit:
   `feat(ui): add TankHud DOM overlay [P1-T4]`
-- [ ] `P1-T5` Wire the HUD in `main.ts` — deliverable: `src/main.ts`
+- [x] `P1-T5` Wire the HUD in `main.ts` — deliverable: `src/main.ts`
   (HUD created after the store load, initial render from `getSave()`,
   `TankStore` subscription, Feed → `GestureArbiter.setMode`,
   Day/Night/Mute clicks → store mutators, HUD disposed on `pagehide`
