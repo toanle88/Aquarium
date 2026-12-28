@@ -102,7 +102,7 @@ sets the live value via the HUD setter).
   after the store flush); verify: `pnpm lint`, `pnpm typecheck`,
   `pnpm test`, `pnpm build`; commit:
   `feat(main): wire HUD counters and Feed toggle [P1-T5]`
-- [ ] `P1-T6` Update living specs and roadmap — deliverable:
+- [x] `P1-T6` Update living specs and roadmap — deliverable:
   `docs/specs/hud.md` (new), `docs/README.md` index row,
   `docs/ARCHITECTURE.md` current-state/source files,
   `docs/specs/save-data.md` wiring note (HUD call site landed),
@@ -129,7 +129,7 @@ sets the live value via the HUD setter).
 
 ## Spec updates
 
-- [ ] `docs/specs/hud.md` created for implemented behavior; metadata (`last_verified`, `verified_at_commit`, `source_files`) set — delivery record stays in this file, behavior rules in the spec
+- [x] `docs/specs/hud.md` created for implemented behavior; metadata (`last_verified`, `verified_at_commit`, `source_files`) set — delivery record stays in this file, behavior rules in the spec
 
 ## Quality gates
 
