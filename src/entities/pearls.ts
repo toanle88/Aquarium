@@ -148,8 +148,14 @@ export class PearlPool implements Entity {
     const riseSpeed =
       PEARL_RISE_SPEED * (this.#reducedMotion ? PEARL_REDUCED_MOTION_RISE_SCALE : 1);
     for (let index = 0; index < this.#pearls.length; index += 1) {
-      if (advancePearl(this.#pearls[index], deltaSeconds, riseSpeed)) {
+      const pearl = this.#pearls[index];
+      if (!pearl.active) {
+        continue;
+      }
+      if (advancePearl(pearl, deltaSeconds, riseSpeed)) {
         this.collectAt(index);
+      } else {
+        this.#meshes[index].position.set(pearl.x, pearl.y, pearl.z);
       }
     }
   }
