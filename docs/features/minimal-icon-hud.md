@@ -78,7 +78,7 @@ sets the live value via the HUD setter).
   `docs/features/minimal-icon-hud.md`; verify: frontmatter present,
   `git diff --check`; commit:
   `docs(features): persist minimal icon HUD plan [P1-T1]`
-- [ ] `P1-T2` Add pure HUD view-model rules in `ui/` — deliverable:
+- [x] `P1-T2` Add pure HUD view-model rules in `ui/` — deliverable:
   `src/ui/hud-model.ts` (counter formatting, Happy Tank hearts for a
   multiplier, toggle derivations: feed active → gesture mode, theme →
   night pressed, muted → mute pressed); verify: `pnpm typecheck` +
