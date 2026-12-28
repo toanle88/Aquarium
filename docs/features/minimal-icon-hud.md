@@ -1,9 +1,9 @@
 ---
-status: in-progress
+status: done
 feature: minimal-icon-hud
 roadmap_ref: "Phase 3, https://github.com/toanle88/Aquarium/issues/58 (parent #55)"
 last_verified: 2026-12-28
-verified_at_commit: 5598208
+verified_at_commit: 115bfda
 source_files:
   - src/ui/hud-model.ts
   - src/ui/hud.ts
@@ -24,30 +24,30 @@ public callbacks only, never entity internals.
 
 ## Acceptance criteria
 
-- [ ] REQ-1: HUD layout per `docs/concepts/ui/01_main_tank.png` —
+- [x] REQ-1: HUD layout per `docs/concepts/ui/01_main_tank.png` —
   counters top-left, Happy Tank meter top-center, Day/Night + Mute
   top-right, bottom dock (Feed; Shop + Decorate disabled placeholders
   until Phases 5/4). No Collection/Photo buttons, level badge, or
   Settings (deferred to candidate Phase 6 by
   `docs/specs/concept-decisions.md`).
-- [ ] REQ-2: Kid-proof rules (`docs/standards/dom-ui.md`): real
+- [x] REQ-2: Kid-proof rules (`docs/standards/dom-ui.md`): real
   `<button>`s, ≥48px targets, `aria-label` on icon-only buttons,
   `aria-pressed` on Feed/Day-Night/Mute toggles, visible focus, inline
   SVG icons only (no external fonts/CDNs), counters never spam assistive
   tech (no per-change `aria-live`).
-- [ ] REQ-3: Overlay container `pointer-events: none` with `auto` only
+- [x] REQ-3: Overlay container `pointer-events: none` with `auto` only
   on controls, so HUD chrome never blocks canvas taps; landscape +
   portrait layouts keep the tank centre unobstructed (Phase 1 camera
   already reserves 1.12× HUD headroom).
-- [ ] REQ-4: Feed toggle switches `GestureArbiter` to `interact` mode
+- [x] REQ-4: Feed toggle switches `GestureArbiter` to `interact` mode
   (feeding taps never orbit); tapping Feed again exits to `view` mode
   (camera never locked); active state visibly highlighted.
-- [ ] REQ-5: Counters render live `TankStore` state (initial
+- [x] REQ-5: Counters render live `TankStore` state (initial
   `getSave()` + `changed` events); Day/Night and Mute `aria-pressed`
   reflect the store, and their clicks persist through the store
   mutators. Lighting/sleeping/bedtime message (#59) and audio gain
   (#60) effects are deferred — see Decisions.
-- [ ] REQ-6: Living spec `docs/specs/hud.md`, `docs/README.md` index
+- [x] REQ-6: Living spec `docs/specs/hud.md`, `docs/README.md` index
   row, `docs/ARCHITECTURE.md` current-state, `docs/specs/save-data.md`
   wiring note, ROADMAP Phase 3 HUD checkbox, and `CHANGELOG.md`
   `[Unreleased]` updated; spec frontmatter metadata bumped.
@@ -109,7 +109,7 @@ sets the live value via the HUD setter).
   `ROADMAP.md` Phase 3 HUD box ticked, `CHANGELOG.md` `[Unreleased]`
   entry; verify: links/frontmatter, `git diff --check`, `pnpm format`;
   commit: `docs(hud): document minimal icon HUD and tick roadmap [P1-T6]`
-- [ ] `P1-T7` Run all five quality gates and record completion
+- [x] `P1-T7` Run all five quality gates and record completion
   (rework loops as needed) — deliverable: gate report + Completion in
   this file, `status: done`; verify: `pnpm lint && pnpm typecheck &&
   pnpm test && pnpm build` on `5598208..HEAD`; commit:
@@ -137,17 +137,20 @@ sets the live value via the HUD setter).
 
 | Gate | Status | Evidence / Findings |
 | --- | --- | --- |
-| 1. Requirement Check | PASS / FAIL / NEEDS MANUAL CHECK | |
-| 2. Test Quality Check | PASS / FAIL / NEEDS MANUAL CHECK | |
-| 3. Standard Quality Check | PASS / FAIL / NEEDS MANUAL CHECK | |
-| 4. Security Review | PASS / FAIL / NEEDS MANUAL CHECK | |
-| 5. Code Review | PASS / FAIL / NEEDS MANUAL CHECK | |
+| 1. Requirement Check | PASS | Issue #58 (fetched via GitHub MCP) mapped REQ-1–REQ-6 to `src/ui/hud.ts` (counters top-left, Happy Tank meter top-center at ×1 baseline, Day/Night + Mute top-right, Feed dock with disabled Shop/Decorate; no Collection/Photo/level/Settings), `src/ui/hud-model.ts` (formatting/hearts/toggle derivations), `src/style.css` (≥48px targets, focus-visible, pointer-events rule), and `src/main.ts` (initial `getSave()` render + `changed` subscription; Feed → `GestureArbiter.setMode(interact/view)`; Day/Night/Mute clicks persist via store mutators). Deferred effects (#59 lighting/sleeping/message, #60 audio) logged in Decisions, not silent gaps. Ticked tasks P1-T1–P1-T6 ↔ commits `3967653`, `b1ccb51`, `28e6eba`, `c23165d`, `5abf20c`, `38cc906` (+ `115bfda` formatting) in `5598208..HEAD`. No scope creep: `package.json`/`pnpm-lock.yaml` diff = 0 lines; no shop/decor/audio/night-effect code. |
+| 2. Test Quality Check | PASS | Fresh `pnpm test` exit 0: 22 files, 241 tests passed (baseline 230 + 11 HUD model). `hud-model.test.ts` asserts counter grouping/floor/clamps (incl. NaN/Infinity/negative → `0`), hearts at ×0/×1/×2/overflow/invalid + custom-max fallback, and Feed/night/mute toggle derivations. No `.skip`/suppressions in diff (grep clean); tests are pure/deterministic. DOM rendering is not unit-tested (Node test env, no jsdom — repo rule); visual/tap verification belongs to the Phase 3 gate (#61), as in #56/#57. |
+| 3. Standard Quality Check | PASS | Fresh `pnpm format`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` all exit 0 on `5598208..HEAD`; `git diff --check` clean; working tree clean. Environment runs Node v22.22.1 vs the repo `>=24` engines pin (pre-existing warning; all commands still executed). Build shows only the pre-existing three.js >500 kB chunk warning. Dependency direction preserved (`ui/` → `types/` + own model only; selectors/callbacks at the `main.ts` composition root; no entity/world imports). Plan ticked per task in its own commit; decisions logged with dates; `docs/specs/hud.md` + save-data note + ARCHITECTURE/README/ROADMAP/CHANGELOG updated with bumped metadata (`verified_at_commit: 5abf20c` = last behavior commit). |
+| 4. Security Review | PASS | No issues found. No new dependencies (manifest/lockfile diff = 0 lines); `src/` diff grep clean for fetch/XHR/eval/URLs/console/secrets. The only `innerHTML` writes use compile-time static SVG icon constants (no interpolation); all dynamic values (counters/labels) go through `textContent`. Persistence stays `localStorage`-only through existing store mutators — no new storage, network, trackers, CDNs, or fonts (inline SVG + system font stack). Throwing HUD callbacks are isolated; store listeners already isolate HUD errors. No real-money surface. |
+| 5. Code Review | PASS | `safe-check` assessment: changes are additive except `main.ts` wiring — default `view` gesture mode is identical to before, so tap-to-feed/pearl priority (#40/#57) is untouched and all 230 baseline tests stay green (241 total). The one intentional behavior change (Feed ON disables OrbitControls) is user-explicit and reversible by tapping Feed again; `GestureArbiter.dispose()` re-enables controls if disposed while interacting. No per-frame work added (renders run on rare store events; hearts are pre-created spans toggled by class). `dispose()` removes listeners + root, idempotent, ordered after the pagehide store flush. Non-blocking notes: the sr-only counter labels sit in unpositioned pills (clipped/invisible regardless — cosmetic only); DOM look/tap feel unverified here (no browser in this env) and scheduled for the Phase 3 verification gate (#61). |
 
 ## Completion
 
-- Status: in progress
-- Key commits: pending
-- Domain spec(s): `docs/specs/hud.md` (planned)
+- Status: done
+- Key commits: `3967653` [P1-T1], `b1ccb51` [P1-T2], `28e6eba`
+  [P1-T3], `c23165d` [P1-T4], `5abf20c` [P1-T5], `38cc906` [P1-T6] +
+  `115bfda` [P1-T6 formatting], final gate record = this commit
+  [P1-T7]
+- Domain spec(s): `docs/specs/hud.md` (new)
 - Follow-ups: #59 day/night effects + `?night` removal; #60 audio +
   audible mute; Phase 4 live Happy Tank multiplier; manual browser
   playtest belongs to the Phase 3 verification gate (#61).
