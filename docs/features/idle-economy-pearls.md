@@ -112,7 +112,7 @@ and any pearl→coin award (Phase 5), decoration-driven multiplier
   after the store flush); verify: `pnpm lint`, `pnpm typecheck`,
   `pnpm test`, `pnpm build`; commit:
   `feat(main): wire pearl economy with tap priority over feeding [P1-T6]`
-- [ ] `P1-T7` Update living specs and roadmap — deliverable:
+- [x] `P1-T7` Update living specs and roadmap — deliverable:
   `docs/specs/economy.md` (new), `docs/README.md` index row,
   `docs/ARCHITECTURE.md` current-state/source files, `ROADMAP.md`
   Phase 3 economy box ticked, `CHANGELOG.md` `[Unreleased]` entry;
@@ -137,7 +137,7 @@ and any pearl→coin award (Phase 5), decoration-driven multiplier
 
 ## Spec updates
 
-- [ ] `docs/specs/economy.md` created for implemented behavior; metadata (`last_verified`, `verified_at_commit`, `source_files`) set — delivery record stays in this file, behavior rules in the spec
+- [x] `docs/specs/economy.md` created for implemented behavior; metadata (`last_verified`, `verified_at_commit`, `source_files`) set — delivery record stays in this file, behavior rules in the spec
 
 ## Quality gates
 

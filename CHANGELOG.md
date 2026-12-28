@@ -28,6 +28,16 @@ release is tagged; until then everything lands under `Unreleased`.
 
 ### Added
 
+- Added the idle pearl economy (#57, Phase 3): fish generate pearl
+  bubbles from `FishDef.earnRatePerMinute` (pure fractional-credit rules
+  in `src/systems/economy.ts`, Happy Tank ×1 no-decor baseline) shown by
+  a fixed 12-pearl pool (`src/entities/pearls.ts`). Tapping a pearl
+  collects it before any food drops; ignored pearls auto-collect after
+  12 s. Each pearl banks +1 via `TankStore.addPearls`; coins unchanged
+  this phase. No accrual while the tab is hidden/offline, and sleeping
+  fish still generate. See
+  [`docs/specs/economy.md`](./docs/specs/economy.md).
+
 - Wired the save/store into the game (#56, Phase 3): `TankStore` in
   `src/state/` loads the tank with explicit outcomes (`loaded` /
   starter-`seeded` on a first-ever load / corrupt- or future-version
