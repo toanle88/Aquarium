@@ -98,7 +98,7 @@ and any pearl→coin award (Phase 5), decoration-driven multiplier
   `src/entities/index.ts` re-exports; verify: `pnpm typecheck` +
   `pnpm lint`; commit:
   `feat(entities): add pooled pearl bubbles [P1-T4]`
-- [ ] `P1-T5` Cover the pearl pool with entity tests — deliverable:
+- [x] `P1-T5` Cover the pearl pool with entity tests — deliverable:
   `src/entities/pearls.test.ts` (update-driven spawn at the starter
   rate, auto-collect awards once, tap collect via projected screen
   point + miss leaves the pearl, pool cap + constant child count under
