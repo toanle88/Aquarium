@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 feature: idle-economy-pearls
 roadmap_ref: "Phase 3, https://github.com/toanle88/Aquarium/issues/57 (parent #55)"
 last_verified: 2026-12-28
@@ -24,30 +24,30 @@ or let them auto-collect — with no punishment anywhere.
 
 ## Acceptance criteria
 
-- [ ] REQ-1: Pure economy rules in `systems/economy.ts` — fractional
+- [x] REQ-1: Pure economy rules in `systems/economy.ts` — fractional
   credit accumulates from summed `earnRatePerMinute` × Happy Tank
   multiplier; whole pearls only (no partial pearls); a full pool clamps
   pending credit to one pearl (no burst spawning, no unbounded credit).
-- [ ] REQ-2: Numeric tuning recorded in the new economy spec (not "a few
+- [x] REQ-2: Numeric tuning recorded in the new economy spec (not "a few
   seconds"): starter tank (2 + 1 /min) = one pearl per 20 s at the ×1
   no-decor Happy Tank baseline; auto-collect delay 12 s; pearl pool cap
   12; rise speed 0.35 u/s (×0.25 under reduced motion); tap radius
   0.6 world units. Phase 4 connects decoration count to the multiplier.
-- [ ] REQ-3: Pooled pearl presentation in `entities/pearls.ts` — fixed
+- [x] REQ-3: Pooled pearl presentation in `entities/pearls.ts` — fixed
   pool created once (shared geometry/material), no per-frame
   allocations, `dispose()` frees GPU resources and listeners; pearls
   spawn in the safe water volume near a contributing fish and rise
   gently, respecting `prefers-reduced-motion`.
-- [ ] REQ-4: Tap priority — a `GestureArbiter` tap (never a camera drag)
+- [x] REQ-4: Tap priority — a `GestureArbiter` tap (never a camera drag)
   raycast within the tap radius of a pearl collects it (+1 pearl) and
   drops **no** food; a miss feeds exactly as in Phase 2. Auto-collect
   after the recorded delay awards the same +1.
-- [ ] REQ-5: No accrual while hidden/offline — generation advances only
+- [x] REQ-5: No accrual while hidden/offline — generation advances only
   from render-loop frame `dt` (clamped ≤ 0.05 s), so a hidden tab earns
   nothing and resumes without a burst. Sleeping fish still generate
   (night is never a penalty). Collected pearls increment the persisted
   pearl balance only; coins are unchanged (pearl→coin is Phase 5).
-- [ ] REQ-6: Living spec `docs/specs/economy.md`, `docs/README.md`
+- [x] REQ-6: Living spec `docs/specs/economy.md`, `docs/README.md`
   index row, `docs/ARCHITECTURE.md` current-state, ROADMAP Phase 3
   economy checkbox, and `CHANGELOG.md` `[Unreleased]` updated; spec
   frontmatter metadata bumped.
@@ -118,7 +118,7 @@ and any pearl→coin award (Phase 5), decoration-driven multiplier
   Phase 3 economy box ticked, `CHANGELOG.md` `[Unreleased]` entry;
   verify: links/frontmatter, `git diff --check`, `pnpm format`;
   commit: `docs(economy): document idle pearl economy and tick roadmap [P1-T7]`
-- [ ] `P1-T8` Run all five quality gates and record completion
+- [x] `P1-T8` Run all five quality gates and record completion
   (rework loops as needed) — deliverable: gate report + Completion in
   this file, `status: done`; verify: `pnpm lint && pnpm typecheck &&
   pnpm test && pnpm build` on `2d18aac..HEAD`; commit:
@@ -145,16 +145,19 @@ and any pearl→coin award (Phase 5), decoration-driven multiplier
 
 | Gate | Status | Evidence / Findings |
 | --- | --- | --- |
-| 1. Requirement Check | PASS / FAIL / NEEDS MANUAL CHECK | |
-| 2. Test Quality Check | PASS / FAIL / NEEDS MANUAL CHECK | |
-| 3. Standard Quality Check | PASS / FAIL / NEEDS MANUAL CHECK | |
-| 4. Security Review | PASS / FAIL / NEEDS MANUAL CHECK | |
-| 5. Code Review | PASS / FAIL / NEEDS MANUAL CHECK | |
+| 1. Requirement Check | PASS | Issue #57 (fetched via `gh`) mapped REQ-1–REQ-6 to `src/systems/economy.ts` (fractional credit, whole pearls only, ×1 baseline, pool-full clamp to 1 pending pearl), `src/entities/pearls.ts` (12-pool, safe-volume spawn near contributing fish, rise/auto-collect, reduced-motion), and `src/main.ts` (pearl tap before feed drop; hit collects +1 via `TankStore.addPearls`, miss feeds as Phase 2). Tuning recorded in `docs/specs/economy.md` (starter pearl ≈20 s, auto-collect 12 s, pool 12, rise 0.35 u/s ×0.25 reduced-motion, tap radius 0.6u); hidden/offline = frame-dt only with clamped steps (no accrual, no burst); sleeping fish generate (pool never reads sleeping state); coins untouched. Conditional Blender route not taken (procedural sphere, decision logged). Ticked tasks P1-T1–P1-T7 ↔ commits `100f120`, `746f51a`, `1682b0a`, `e0a4591` (+ `f993a86` mesh-sync fix), `75a73e2`, `779ef67`, `47b7c07` in `2d18aac..HEAD`. No scope creep: `package.json`/`pnpm-lock.yaml` diff = 0 lines; no HUD/audio/shop code. |
+| 2. Test Quality Check | PASS | Fresh `pnpm test` exit 0: 21 files, 230 tests passed (baseline 207 + 18 economy + 5 pearl pool). `economy.test.ts` asserts fractional accumulation/no partial pearls, ≈20 s starter-tank first pearl and ×2-multiplier pace (bounded step windows, float-safe), pool-full credit clamp with single-pending no-burst release, free-slot bound, invalid rate/multiplier/dt no-ops, oversized-dt clamp (hidden-tab burst guard), rise/surface-clamp/auto-collect timing, reduced-motion rise, tap hit/forgiveness-boundary/miss/behind/zero-direction/inactive/nearest-wins, earn-rate sum. `pearls.test.ts` asserts update-driven spawn then exactly-once auto-collect, tap collect via projected screen point + miss-then-hit + re-tap miss, cap binds at 12 with constant child count (36 fish), reduced-motion slower mesh rise, dispose inertness. The reduced-motion test caught a real mesh-sync bug during development (fixed in `f993a86`). No `.skip`/suppressions in diff (grep clean); clocks/timers untouched, randomness injected — deterministic. Rendering not unit-tested, per repo rule. |
+| 3. Standard Quality Check | PASS | Fresh `pnpm format`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` all exit 0 on `2d18aac..HEAD`; `git diff --check` clean. Environment runs Node v22.22.1 vs the repo `>=24` engines pin (pre-existing warning; all commands still executed). Build shows only the pre-existing three.js >500 kB chunk warning. Dependency direction preserved (`systems/` → core constants/clamp only; `entities/pearls.ts` → systems/core/same-layer fish types, collector injected as a callback from `main.ts` — no concrete store import, no DOM). Plan ticked per task in its own commit; decisions logged with dates; `docs/specs/economy.md` + ARCHITECTURE/README/ROADMAP/CHANGELOG updated with bumped metadata (`verified_at_commit: 779ef67` = last code commit). |
+| 4. Security Review | PASS | No issues found. No new dependencies (manifest/lockfile diff = 0); `src/` diff grep clean for fetch/XHR/eval/innerHTML/URLs/console/secrets. Persistence stays `localStorage`-only through the existing `TankStore.addPearls(1)` mutator — no new storage, network, trackers, CDNs, or fonts. All external-ish inputs validated fail-soft: tap coordinates/rect finiteness, generation rates/multipliers, clamped `dt`, and random rolls. Collection releases the pearl before notifying and isolates a throwing collector, so awards happen exactly once and a bad listener can never crash play. No real-money surface; coins untouched. |
+| 5. Code Review | PASS | `safe-check` assessment: changes are additive except `main.ts`'s tap handler, which prepends the pearl check — the miss path into the untouched Phase 2 feed logic is identical, and no existing signature changed (new exports only), so the 207 baseline tests stay green (230 total). No per-frame allocations added (constant 12-slot loops, earn sum cached at construction, reused raycaster/NDC fields; the store's clone runs only on rare collect events). `dispose()` frees shared geometry/material and removes the reduced-motion listener, idempotent; pagehide still flushes the store before loop disposal (existing ordering). Non-blocking notes: the generous 0.6u tap radius intentionally captures near-pearl feed taps per the issue's priority rule — tap feel/pearl look get manual playtest at the Phase 3 verification gate (#61); `centeredUnit01` doc says [0,1) though the clamp permits 1 (index is min-guarded). |
 
 ## Completion
 
-- Status: in progress
-- Key commits: (filled in per task / at gates)
+- Status: done
+- Key commits: `100f120` [P1-T1], `746f51a` [P1-T2], `1682b0a` [P1-T3],
+  `e0a4591` [P1-T4] + `f993a86` [P1-T4 fix], `75a73e2` [P1-T5],
+  `779ef67` [P1-T6], `47b7c07` [P1-T7], final gate record = this
+  commit [P1-T8]
 - Domain spec(s): `docs/specs/economy.md` (new)
 - Follow-ups: #58 HUD subscribes to pearl balance via store events; #59
   Day/Night toggle (sleeping fish keep generating); Phase 4 raises the
