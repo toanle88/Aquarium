@@ -50,3 +50,20 @@ export {
 } from './fish-hunger.ts';
 export type { FishHungerState } from './fish-hunger.ts';
 export { SLEEPING_ACTIVITY_SCALE, fishSleepingActivityScale } from './fish-sleep.ts';
+export {
+  HAPPY_TANK_BASE_MULTIPLIER,
+  PEARL_AUTO_COLLECT_DELAY_SECONDS,
+  PEARL_POOL_SIZE,
+  PEARL_REDUCED_MOTION_RISE_SCALE,
+  PEARL_RISE_SPEED,
+  PEARL_TAP_RADIUS,
+  activatePearl,
+  advancePearl,
+  advancePearlGeneration,
+  createPearlEconomyState,
+  createPearlState,
+  findPearlAtTap,
+  releasePearl,
+  totalEarnRatePerMinute,
+} from './economy.ts';
+export type { PearlEconomyState, PearlPoint, PearlState } from './economy.ts';

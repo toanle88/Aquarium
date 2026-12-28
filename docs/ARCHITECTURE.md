@@ -1,7 +1,7 @@
 ---
 status: current
 last_verified: 2026-12-28
-verified_at_commit: e5a0a30
+verified_at_commit: 779ef67
 source_files:
   - src/main.ts
   - src/state/tank-store.ts
@@ -31,6 +31,8 @@ source_files:
   - src/entities/fish.ts
   - src/entities/food-pellets.ts
   - src/entities/food-pellets.test.ts
+  - src/entities/pearls.ts
+  - src/systems/economy.ts
   - src/systems/fish-steering.ts
   - src/systems/fish-feeding.ts
   - src/systems/fish-feeding.test.ts
@@ -79,7 +81,11 @@ the same contract; the pure Phase 2 fish rules live in `systems/`
 hunger cue #41, sleeping state #42) — see
 [`docs/specs/fish-behavior.md`](./specs/fish-behavior.md). The fixed-cap
 food/celebration pool (`entities/food-pellets.ts`, #40) is likewise
-implemented; only `ui/` (Phase 3) and later-phase systems remain
+implemented, as is the pooled pearl economy (#57: pure generation/
+lifecycle/tap rules in `systems/economy.ts`, fixed-cap presentation in
+`entities/pearls.ts`, collection wired to `TankStore.addPearls` in
+`main.ts` — see [`docs/specs/economy.md`](./specs/economy.md)); only
+`ui/` (Phase 3) and later-phase systems (decor, shop) remain
 placeholders.
 
 ## Folder map
@@ -93,14 +99,16 @@ src/
                              SAFE_MARGIN; `render-loop.ts`, `entity.ts`,
                              `webgl.ts` from #7 — see
                              specs/render-loop.md).
-  entities/      Live runtime objects (prototype fish and the fixed-cap food /
-                             celebration pool are implemented in `fish.ts` and
-                             `food-pellets.ts`; decorations arrive in Phase 4;
+  entities/      Live runtime objects (prototype fish, the fixed-cap food /
+                             celebration pool, and the pooled pearls are
+                             implemented in `fish.ts`, `food-pellets.ts`, and
+                             `pearls.ts`; decorations arrive in Phase 4;
                              lifecycle contract in core/).
   systems/       Pure behaviour rules over entities
                              (`fish-steering.ts`, `fish-wag.ts`, and
                              `fish-feeding.ts`, `fish-hunger.ts`, and `fish-sleep.ts` with tests from #38/#39/#40/#41/#42;
-                             economy and collision arrive later).
+                             pearl economy in `economy.ts` (#57); collision
+                             arrives later).
   world/         The tank itself: glass box, plinth, water surface,
                              sand, backdrops, constrained camera, day
                              lights, atmosphere, and safe interior feed-tap
@@ -249,8 +257,9 @@ browser `localStorage` holding `version`, `coins`, `pearls`, `theme`,
 implemented by `TankStore` in `src/state/tank-store.ts` (#56):
 immediately on currency/`theme`/`muted` changes, dirty-only every
 ~30 s, and on tab-hide/`pagehide` before loop disposal — against the
-contract core in `src/state/save-data.ts`. Purchase/placement/rename
-triggers arrive with their phases via the same mutators. Concept
+contract core in `src/state/save-data.ts`. Pearl collection (#57) saves
+immediately via `addPearls`; purchase/placement/rename triggers arrive
+with their phases via the same mutators. Concept
 candidate fields (tank level/XP, decor inventory counts, per-fish
 fed-stats) are added to the schema only when approved in the Phase 0
 concept decision — keep `SaveData` minimal until then. Nothing is
