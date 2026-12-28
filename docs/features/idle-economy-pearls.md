@@ -90,7 +90,7 @@ and any pearl→coin award (Phase 5), decoration-driven multiplier
   behind/nearest/inactive, earn-rate sum); verify:
   `pnpm test src/systems/economy.test.ts`; commit:
   `test(systems): cover pearl economy generation and collection rules [P1-T3]`
-- [ ] `P1-T4` Add pooled pearl presentation in `entities/` —
+- [x] `P1-T4` Add pooled pearl presentation in `entities/` —
   deliverable: `src/entities/pearls.ts` (`PearlPool`: fixed pool,
   shared procedural geometry/material, generation near contributing
   fish, rise/auto-collect, `tryCollectAtTap` raycast priority,
