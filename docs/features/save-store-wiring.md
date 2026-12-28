@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 feature: save-store-wiring
 roadmap_ref: "Phase 3, https://github.com/toanle88/Aquarium/issues/56 (parent #55)"
 last_verified: 2026-12-28
@@ -26,25 +26,25 @@ duplicated starter fish.
 
 ## Acceptance criteria
 
-- [ ] REQ-1: Load outcome is explicit — `loaded` (usable save),
+- [x] REQ-1: Load outcome is explicit — `loaded` (usable save),
   `seeded` (no save at all), `corrupt-fallback` (unparseable/invalid/
   unreadable), `future-version-fallback` (version > current). Corrupt
   and future-version saves are **never auto-overwritten on load or by
   later auto-save**; writes stay blocked until an explicit
   `beginNewPlay()`. A failed save never throws/crashes play and stays
   dirty for a later retry.
-- [ ] REQ-2: Starter tank is seeded **and persisted** only when there is
+- [x] REQ-2: Starter tank is seeded **and persisted** only when there is
   no save: `clownfish` + `neon-tetra` with `FishDef.defaultSize`,
   default display names, and `generateSaveId()` IDs — a reload loads
   those same fish and never re-seeds or duplicates them. Corrupt/future
   fallback shows the starter tank in memory only (unpersisted).
-- [ ] REQ-3: Auto-save fires immediately on currency collection
+- [x] REQ-3: Auto-save fires immediately on currency collection
   (`addCoins`/`addPearls`) and on `theme`/`muted` changes
   (`setTheme`/`setMuted`), periodically every ~30 s **dirty-only**
   (injectable scheduler, never per frame), and on
   `visibilitychange`-hidden / `pagehide` **before** loop disposal
   (wired in `main.ts`).
-- [ ] REQ-4: Loading replaces the code-spawned prototype fish in
+- [x] REQ-4: Loading replaces the code-spawned prototype fish in
   `main.ts`; `FoodPelletPool` is built from the loaded fish. The
   `SavedFish` → `FishEntity` mapping is recorded in the fish/save
   specs: species resolves via `FISH_DEFS`, unknown species are skipped
@@ -52,10 +52,10 @@ duplicated starter fish.
   snapshot), `id`/`name`/`size` carry over, `happiness` stays in the
   save only, and — since `SavedFish` has no position/fed state — fish
   respawn at spawn positions with hunger reset on reload.
-- [ ] REQ-5: `state/` emits typed events subscribers receive via the
+- [x] REQ-5: `state/` emits typed events subscribers receive via the
   public store API; dependency direction holds (`state/` imports only
   `types/`/`data/` + its own contract core; no entity imports DOM UI).
-- [ ] REQ-6: Living specs (`save-data.md`, `fish-behavior.md`,
+- [x] REQ-6: Living specs (`save-data.md`, `fish-behavior.md`,
   `render-loop.md` wiring), `docs/ARCHITECTURE.md`, the ROADMAP Phase 3
   save/store checkbox, and `CHANGELOG.md` are updated; spec frontmatter
   metadata is bumped.
@@ -81,7 +81,7 @@ v2 migration for fish position/fed state.
 
 ### Phase 1: Save/store wiring — load outcomes, auto-save, loaded fish
 
-- [ ] `P1-T1` Persist this feature plan — deliverable:
+- [x] `P1-T1` Persist this feature plan — deliverable:
   `docs/features/save-store-wiring.md`; verify: frontmatter present,
   `git diff --check`; commit:
   `docs(features): persist save-store wiring plan [P1-T1]`
@@ -125,7 +125,7 @@ v2 migration for fish position/fed state.
   `[Unreleased]` entry; verify: links/frontmatter, `git diff --check`,
   `pnpm format`; commit:
   `docs(state): document save-store wiring and tick roadmap [P1-T6]`
-- [ ] `P1-T7` Run all five quality gates and record completion
+- [x] `P1-T7` Run all five quality gates and record completion
   (rework loops as needed) — deliverable: gate report + Completion in
   this file, `status: done`; verify: `pnpm lint && pnpm typecheck &&
   pnpm test && pnpm build` on `4471997..HEAD`; commit:
@@ -153,17 +153,22 @@ v2 migration for fish position/fed state.
 
 | Gate | Status | Evidence / Findings |
 | --- | --- | --- |
-| 1. Requirement Check | PASS / FAIL / NEEDS MANUAL CHECK | |
-| 2. Test Quality Check | PASS / FAIL / NEEDS MANUAL CHECK | |
-| 3. Standard Quality Check | PASS / FAIL / NEEDS MANUAL CHECK | |
-| 4. Security Review | PASS / FAIL / NEEDS MANUAL CHECK | |
-| 5. Code Review | PASS / FAIL / NEEDS MANUAL CHECK | |
+| 1. Requirement Check | PASS | Issue #56 (fetched via GitHub MCP) mapped REQ-1–REQ-6 to `src/state/tank-store.ts` (four load outcomes, blocked writes, `beginNewPlay`, starter seeding, immediate + ~30 s dirty-only + lifecycle saves), `src/entities/fish.ts` mapping, and `src/main.ts` wiring (loaded fish replace prototypes, `FoodPelletPool` from loaded fish, flush before loop disposal). Ticked tasks `P1-T1`–`P1-T6` correspond to commits `c535024`, `9292401`, `ae972fd`, `205913d`, `e5a0a30`, `b86326a` in `4471997..HEAD`. Two documented readings: usable saves load through `migrateSaveData` (the core `loadSaveData` runs post-parse) because `loadSaveData` alone cannot distinguish no-save from future-version; immediate-save triggers are the store mutators, whose gameplay callers land in #57–#60. No scope creep: `package.json`/`pnpm-lock.yaml` diff = 0 lines; no HUD/economy/audio code. |
+| 2. Test Quality Check | PASS | `pnpm test` exit 0: 19 files, 207 tests passed (baseline 182 + 20 store + 5 mapping). `tank-store.test.ts` asserts raw stored bytes preserved verbatim for corrupt/future saves (string equality + write counts), seeded-ID reload without duplication, empty-fish usable save not re-seeded, immediate saves per mutator, 30 s dirty-only periodic flush via fake scheduler, failed-write dirty retry, invalid/unchanged no-ops, throwing-listener isolation, snapshot/event copy isolation, dispose inertness. `fish.test.ts` mapping tests assert id/name/size carry-over, unknown-species skip, def-default fallbacks, spawn-slot cycling, hunger reset. No `.skip`/suppressions in the `src/` diff (grep clean); clocks/ids/timers injected, storage faked — deterministic. Rendering not unit-tested, per repo rule. |
+| 3. Standard Quality Check | PASS | `pnpm lint`, `pnpm typecheck`, `pnpm format`, `pnpm test`, `pnpm build` all exit 0 on `4471997..HEAD`; `git diff --check` clean. Environment runs Node v22.22.1 vs the repo's `>=24` engines pin (pre-existing warning; all commands still executed). Build shows only the pre-existing three.js >500 kB chunk warning. Dependency direction preserved (`state/` imports `types/`/`data/` + own core only; entities import no DOM UI). Plan ticked per task in its own commit; specs/ARCHITECTURE/ROADMAP/CHANGELOG updated with bumped metadata (`verified_at_commit: e5a0a30`). |
+| 4. Security Review | PASS | No issues found. No new dependencies (manifest/lockfile diff = 0), no network/fetch/eval/innerHTML/secrets/debug output in the `src/` diff (grep clean). Persistence stays `localStorage`-only via the `main.ts` adapter; stored JSON is guarded `JSON.parse` + contract migration/validation before use, unknown fields stripped by the existing validator; IDs via the contract's `generateSaveId` (`crypto.randomUUID()` + documented fallback, non-credential use). No trackers/CDNs/external fonts; no real-money surface (positive-integer coin/pearl adds only, no spending). |
+| 5. Code Review | PASS | `safe-check` assessment: changes are additive except `main.ts`'s intended spawn-path replacement — `createPrototypeFish` retained for Phase 2 tests, `FishMeshFactory.create` gains a defaulted scale param and `FishEntity` defaults preserve prior behaviour (existing 182 tests green). No per-frame work added (store is timer/event driven; 30 s dirty check only); periodic timer and listeners are cleared in `dispose()`, and `pagehide` flushes before loop disposal as required. Non-blocking follow-up: manual browser playtest of reload persistence/visuals (owned by the Phase 3 verification gate #61; rendering is never unit-tested in this repo). One documented programmer-error throw: starter seeding throws if a starter species were removed from the static catalog — intentional, catalog-guarded by tests. |
 
 ## Completion
 
-- Status: in progress
-- Key commits: (filled per task)
-- Domain spec(s): `docs/specs/save-data.md`, `docs/specs/fish-behavior.md`
+- Status: done
+- Key commits: `c535024` [P1-T1], `9292401` [P1-T2], `ae972fd` [P1-T3],
+  `205913d` [P1-T4], `e5a0a30` [P1-T5], `b86326a` [P1-T6],
+  final gate record = this commit [P1-T7]
+- Domain spec(s): `docs/specs/save-data.md`, `docs/specs/fish-behavior.md`,
+  `docs/specs/render-loop.md` (wiring note)
 - Follow-ups: #57 economy calls `addPearls` on collect; #58 HUD subscribes
   to store events; #59 applies `theme` + removes `?night`; #60 applies
   `muted`. Explicit new-play UI (if ever) calls `beginNewPlay()`.
+  Manual browser playtest of reload persistence belongs to the Phase 3
+  verification gate (#61).
