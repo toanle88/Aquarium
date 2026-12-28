@@ -1,19 +1,23 @@
 ---
 status: current
-last_verified: 2026-12-25
-verified_at_commit: c4bc539
+last_verified: 2026-12-28
+verified_at_commit: e5a0a30
 source_files:
   - src/state/save-data.ts
   - src/state/save-data.test.ts
+  - src/state/tank-store.ts
+  - src/state/tank-store.test.ts
   - src/types/save.ts
+  - src/main.ts
 ---
 
 # Save Data — Contract
 
 Present truth for how Little Reef persists a tank (issue #6). The
 executable form is `src/state/save-data.ts`; the shape is `SaveData` in
-`src/types/save.ts`. Phase 3 wires auto-save triggers and the store
-against this contract — it must not redefine it.
+`src/types/save.ts`. The Phase 3 store wiring (#56) lives in
+`src/state/tank-store.ts` and consumes this contract as-is — it must
+not redefine it.
 
 ## Storage
 
@@ -42,8 +46,9 @@ against this contract — it must not redefine it.
   meaning, and never skip a step.
 - **Future saves are never downgraded.** A save with
   `version > CURRENT_SAVE_VERSION` migrates to `null` (loads as a fresh
-  tank — see fallback). Phase 3 must therefore not auto-overwrite a
-  future-version save on load; only explicit new play may write.
+  tank — see fallback). `TankStore` therefore never auto-overwrites a
+  future-version save; only explicit new play (`beginNewPlay()`) may
+  write over it (see Wiring).
 
 ## Corrupt-save fallback
 
@@ -83,9 +88,54 @@ fallback token. IDs are opaque strings, unique per collection
 (validation rejects duplicates/empties), and stable once saved —
 renames and moves never regenerate them.
 
-## Wiring (Phase 3, not yet implemented)
+## Wiring (Phase 3, implemented in #56)
 
-Auto-save on purchase/placement/rename and periodically (~30s),
-store/event emission, and starter tank contents are Phase 3 work
-(ROADMAP §Phase 3). They consume `loadSaveData` / `saveToStorage` /
-`generateSaveId` from `src/state/` as-is.
+`TankStore` (`src/state/tank-store.ts`) is the runtime owner of the
+tank snapshot. It consumes `loadSaveData`'s contract core
+(`migrateSaveData`/`saveToStorage`/`generateSaveId`) as-is; because
+`loadSaveData` collapses every failure to a fresh tank, the store
+classifies the raw stored value once at construction so the outcomes
+stay distinguishable (`TankLoadOutcome`):
+
+| Outcome | Stored value | In-memory tank | Persisted on load? |
+| --- | --- | --- | --- |
+| `loaded` | usable save (migrates + validates) | the saved tank, exactly | no write |
+| `seeded` | no save (`getItem` → `null`) | starter tank (below) | **yes, immediately** |
+| `corrupt-fallback` | unparseable/invalid, or storage read throws | starter tank in memory | **no — writes blocked** |
+| `future-version-fallback` | `version > CURRENT_SAVE_VERSION` | starter tank in memory | **no — writes blocked** |
+
+- **Preserved saves are never auto-overwritten.** While an outcome is
+  `corrupt-fallback`/`future-version-fallback`, `canPersist` is false:
+  `flush()` and every mutator keep changes in memory only and the
+  stored bytes stay untouched. `beginNewPlay()` is the only write
+  path — it keeps the currently displayed tank (including
+  fallback-session changes, so no shown progress is lost), unblocks
+  writes, and persists immediately. No UI calls it yet (a parent/reset
+  surface would be Phase 6); lifecycle flushes never do.
+- **Starter tank** (`createStarterSave`): `clownfish` + `neon-tetra`
+  (the Phase 2 catalog entries) at `FishDef.defaultSize` with the
+  defs' display names and `generateSaveId()` IDs, 0 coins/pearls, day,
+  unmuted. Seeding persists those IDs at once, so a reload loads the
+  same fish (`loaded`) and never re-seeds or duplicates them. A usable
+  save with an empty fish list is still `loaded` — seeding never
+  overrides it.
+- **Auto-save triggers.** Mutators save immediately after applying:
+  `addCoins`/`addPearls` (positive safe integers only; invalid or
+  unchanged values are calm no-ops) and `setTheme`/`setMuted`
+  (changed values only). A periodic timer (~30 s, injectable
+  scheduler) flushes **dirty-only** — never per frame. `main.ts`
+  additionally flushes on `visibilitychange`-hidden (registered
+  before the render loop's pause listener) and on `pagehide`
+  **before** loop disposal, then disposes the store. Purchase/
+  placement/rename triggers arrive with their phases and call the
+  same mutators.
+- **Fail-soft.** A failed `saveToStorage` never throws or punishes
+  play: the snapshot stays dirty, a `save-failed` event is emitted,
+  and the next mutator/periodic/`flush()` retries the write.
+- **Events.** `subscribe()` delivers typed `changed` (with reason:
+  `coins`/`pearls`/`theme`/`muted`/`new-play`) and `save-failed`
+  events carrying defensive snapshot copies; a throwing listener is
+  isolated and cannot crash play or starve other listeners. The
+  initial tank is read via `getSave()`/`loadOutcome`. `ui/` and
+  entities subscribe through this public API only (dependency rules
+  in `docs/ARCHITECTURE.md`); their call sites land in #57–#60.

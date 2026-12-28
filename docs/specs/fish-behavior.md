@@ -1,11 +1,12 @@
 ---
 status: current
-last_verified: 2026-12-27
-verified_at_commit: 2ba85fc
+last_verified: 2026-12-28
+verified_at_commit: e5a0a30
 source_files:
   - src/core/constants.ts
   - src/types/catalog.ts
   - src/data/fish-catalog.ts
+  - src/state/tank-store.ts
   - src/entities/fish.ts
   - src/entities/fish.test.ts
   - src/entities/index.ts
@@ -33,8 +34,9 @@ source_files:
 
 This spec records the implemented Phase 2 fish foundation, autonomous
 swimming, sinusoidal wag, reduced-motion presentation rules, tap-to-feed
-interaction, the prototype hunger cue, and the fish-side night/sleeping
-state (#42). The Day/Night toggle UI that will drive sleeping is Phase 3.
+interaction, the prototype hunger cue, the fish-side night/sleeping
+state (#42), and save-loaded spawning (#56). The Day/Night toggle UI
+that will drive sleeping is Phase 3 (#59).
 
 ## Catalog and prototype policy
 
@@ -45,10 +47,11 @@ state (#42). The Day/Night toggle UI that will drive sleeping is Phase 3.
   `clownfish` and `neon-tetra`. Their positive coin prices and earn rates are
   provisional until the Phase 5 economy/shop pass; they are not real-money
   purchase values.
-- The first prototype spawns exactly two code-created fish: one entity for
-  each catalog entry. They are not read from or written to `SaveData`; Phase 3
-  starter-tank loading must replace this code-spawn path rather than duplicate
-  its fish.
+- Phase 2 spawned exactly two code-created fish (one per catalog entry).
+  Since #56 the composition root spawns fish from the loaded save instead
+  (see "Save-loaded spawning" below) — the code-spawn path is retained
+  only as `createPrototypeFish` for Phase 2 tests and is no longer used
+  by `main.ts`, so loading can never duplicate starter fish.
 
 ## Mesh decision
 
@@ -67,13 +70,44 @@ factory disposes a shared resource only when its final reference is released.
 ## Runtime lifecycle
 
 `FishEntity` implements the core `Entity` contract. The composition root adds
-both prototype fish to the tank group and registers them with the render loop
+the save-loaded fish to the tank group and registers them with the render loop
 before registering `TankScene`, so pagehide teardown disposes fish handles
 before the tank's remaining scene resources. `update(dt)` advances a numeric
 steering state through the pure rules in `src/systems/fish-steering.ts`, then
-applies the resulting position and smooth heading to the fish group. The two
-prototype spawns begin apart from one another and remain code-created; Phase 3
-starter-tank loading must replace this path rather than duplicate it.
+applies the resulting position and smooth heading to the fish group. Loaded
+fish begin apart from one another at deterministic spawn slots (below).
+
+## Save-loaded spawning (#56)
+
+- `createFishEntitiesFromSave(savedFish, reducedMotionQuery?)` in
+  `src/entities/fish.ts` maps each persisted `SavedFish` to a live
+  `FishEntity` sharing one `FishMeshFactory`: `species` resolves
+  through `FISH_DEFS`; the entity's `id` is the saved id; `displayName`
+  is the saved `name` (empty names fall back to the def's display
+  name); `size` is the saved `size` applied to mesh scale and
+  movement bounds (non-positive/non-finite values fall back to
+  `FishDef.defaultSize`).
+- **Unknown species are skipped for spawning only.** A saved species
+  with no catalog entry is reported in the result's
+  `skippedSpecies`, spawns nothing, and never crashes the load or
+  drops the save — its record stays verbatim in the `TankStore`
+  snapshot, so currency/theme writes round-trip it unchanged and a
+  future catalog can spawn it later.
+- `happiness` is save-only in Phase 3: no entity field or mechanic
+  consumes it, and it round-trips through the snapshot untouched
+  (positive-only by the save contract; never a penalty).
+- **Respawn semantics.** `SavedFish` carries no position and no fed
+  state, so every load spawns fish at deterministic slots
+  (`getSavedFishSpawnPosition`: the two Phase 2 prototype spawns
+  first, then two more slots, cycling) with hunger reset — a fresh
+  fish starts fed. Persisting positions/fed state would need a v2
+  save migration and is out of scope (see
+  [`save-data.md`](./save-data.md)).
+- The starter tank seeded by `TankStore` on a first-ever load (two
+  species at default size/names, persisted generated IDs) flows
+  through this same mapping, and `FoodPelletPool` is rebuilt from
+  the resulting fish list in `main.ts`. Reloading loads the same
+  saved fish — no re-seeding, no duplicates.
 
 ## Autonomous swimming
 
@@ -110,7 +144,7 @@ starter-tank loading must replace this path rather than duplicate it.
   from 1.8 to 5.2 cycles per second as speed rises, so faster swimming visibly
   wags faster. The elapsed phase is a scalar owned by `FishEntity`.
 - `main.ts` creates one live `prefers-reduced-motion: reduce` media query and
-  passes it to both prototype fish. Fish listen for its `change` event and do
+  passes it to every spawned fish. Fish listen for its `change` event and do
   not need to be rebuilt when the preference changes.
 - Reduced motion scales movement speed to 0.65, wag frequency to 0.65 of its
   normal value, and wag amplitude to 0.35 of its normal value. Fish keep
@@ -210,8 +244,9 @@ starter-tank loading must replace this path rather than duplicate it.
 - Reduced motion removes the indicator's gentle bob (0.07-unit
   amplitude at 0.4 Hz otherwise); the Zzz still shows, statically, and
   the fish keep drifting. Night dimming is never a punishment.
-- Until Phase 3, the state is exercised only via a temporary dev
-  trigger in the composition root: the `?night` URL parameter applies
-  the existing Night Lamp preset (`TankLightingRig.setMode('night')`)
-  and puts both prototype fish to sleep. The toggle UI, bedtime
-  message, and persisted `theme` are Phase 3 and replace this trigger.
+- Until the #59 toggle lands, the state is exercised only via a
+  temporary dev trigger in the composition root: the `?night` URL
+  parameter applies the existing Night Lamp preset
+  (`TankLightingRig.setMode('night')`) and puts every loaded fish to
+  sleep. The toggle UI, bedtime message, and applying the persisted
+  `theme` are #59 and replace this trigger.

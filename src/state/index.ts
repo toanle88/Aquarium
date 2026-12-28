@@ -1,6 +1,6 @@
 // Save store + persistence + migrations (issue #6 contract core).
-// Pure logic only here; runtime wiring (auto-save, store events) is
-// Phase 3 work against docs/specs/save-data.md.
+// TankStore (#56) wires the contract into the running game: load
+// outcomes, starter seeding, fail-soft auto-save, and change events.
 export {
   CURRENT_SAVE_VERSION,
   SAVE_MIGRATIONS,
@@ -15,3 +15,17 @@ export {
   validateSaveData,
 } from './save-data.ts';
 export type { SaveMigration, SaveStorage } from './save-data.ts';
+export {
+  AUTO_SAVE_INTERVAL_MS,
+  STARTER_FISH_SPECIES_IDS,
+  TankStore,
+  createStarterSave,
+} from './tank-store.ts';
+export type {
+  TankLoadOutcome,
+  TankStoreChangeReason,
+  TankStoreEvent,
+  TankStoreListener,
+  TankStoreOptions,
+  TankStoreScheduler,
+} from './tank-store.ts';

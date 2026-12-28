@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 import { clampDeltaSeconds } from '@/core/render-loop.ts';
-import { PROTOTYPE_FISH_DEFS } from '@/data/fish-catalog.ts';
+import { FISH_DEFS, PROTOTYPE_FISH_DEFS } from '@/data/fish-catalog.ts';
 import {
   advanceFishHunger,
   createFishHungerState,
@@ -22,7 +22,7 @@ import type {
   FishMovementBounds,
   FishSteeringState,
 } from '@/systems/index.ts';
-import type { FishDef, FishMeshStyle } from '@/types/index.ts';
+import type { FishDef, FishMeshStyle, SavedFish } from '@/types/index.ts';
 
 interface FishGeometrySet {
   body: THREE.SphereGeometry;
@@ -56,6 +56,13 @@ export interface FishReducedMotionQueryLike {
 
 export interface FishEntityOptions {
   id?: string;
+  /** Overall scale applied to the mesh and movement bounds. Defaults
+   *  to `FishDef.defaultSize`; non-positive/non-finite values fall back
+   *  to it so a malformed saved size can never break the tank. */
+  size?: number;
+  /** Player-facing name carried from the save record (nicknames are
+   *  Phase 5 UI; the entity only preserves the value). */
+  displayName?: string;
   reducedMotionQuery?: FishReducedMotionQueryLike;
   initialReducedMotion?: boolean;
 }
@@ -216,7 +223,7 @@ export class FishMeshFactory {
   readonly #geometries = new Map<FishMeshStyle, FishGeometrySet>();
   readonly #materials = new Map<string, FishMaterialSet>();
 
-  create(definition: FishDef): FishMeshHandle {
+  create(definition: FishDef, scale: number = definition.defaultSize): FishMeshHandle {
     const geometry = this.#geometries.get(definition.meshStyle) ?? createGeometrySet();
     this.#geometries.set(definition.meshStyle, geometry);
     geometry.references += 1;
@@ -260,7 +267,7 @@ export class FishMeshFactory {
       object.add(pupil);
     }
 
-    object.scale.setScalar(definition.defaultSize);
+    object.scale.setScalar(scale);
     let released = false;
     return {
       object,
@@ -305,6 +312,10 @@ export class FishEntity implements Entity {
   readonly object: THREE.Group;
   readonly definition: FishDef;
   readonly id: string;
+  /** Display name carried from the save (or the def default). */
+  readonly displayName: string;
+  /** Overall scale actually applied (saved size, or the def default). */
+  readonly size: number;
   #disposed = false;
   readonly #mesh: FishMeshHandle;
   readonly #bounds: FishMovementBounds;
@@ -339,13 +350,18 @@ export class FishEntity implements Entity {
   ) {
     this.definition = definition;
     this.id = options.id ?? definition.id;
-    this.#mesh = factory.create(definition);
+    this.size =
+      options.size !== undefined && Number.isFinite(options.size) && options.size > 0
+        ? options.size
+        : definition.defaultSize;
+    this.displayName = options.displayName ?? definition.displayName;
+    this.#mesh = factory.create(definition, this.size);
     this.object = this.#mesh.object;
     this.object.position.set(spawnPosition.x, spawnPosition.y, spawnPosition.z);
     this.#bounds = getFishMovementBounds({
-      x: definition.swim.bodyExtent.x * definition.defaultSize,
-      y: definition.swim.bodyExtent.y * definition.defaultSize,
-      z: definition.swim.bodyExtent.z * definition.defaultSize,
+      x: definition.swim.bodyExtent.x * this.size,
+      y: definition.swim.bodyExtent.y * this.size,
+      z: definition.swim.bodyExtent.z * this.size,
     });
     this.#random = random;
     this.#feedingState = {
@@ -607,3 +623,70 @@ export function createPrototypeFish(reducedMotionQuery?: FishReducedMotionQueryL
 }
 
 export const PROTOTYPE_FISH_COUNT = 2;
+
+/**
+ * Deterministic spawn slots for save-loaded fish (issue #56). The
+ * first two mirror the Phase 2 prototype spawns; further fish cycle
+ * through the remaining slots so a larger saved tank still spreads
+ * out instead of stacking every fish on one point. `SavedFish`
+ * carries no position, so respawning at a slot on every load is the
+ * recorded v1 behaviour — persisting positions would need a v2
+ * migration (see docs/specs/fish-behavior.md).
+ */
+const SAVED_FISH_SPAWN_SLOTS: readonly FishSpawnPosition[] = [
+  { x: -2, y: 2.6, z: 0.5 },
+  { x: 2, y: 3.5, z: -0.5 },
+  { x: -1, y: 3.8, z: -0.5 },
+  { x: 1.5, y: 2.2, z: 0.8 },
+];
+
+/** Spawn slot for the `index`-th spawned fish (wraps; negatives wrap too). */
+export function getSavedFishSpawnPosition(index: number): FishSpawnPosition {
+  const count = SAVED_FISH_SPAWN_SLOTS.length;
+  const normalized = ((Math.floor(index) % count) + count) % count;
+  const slot = SAVED_FISH_SPAWN_SLOTS[normalized] ?? SAVED_FISH_SPAWN_SLOTS[0];
+  return { ...slot };
+}
+
+/** Outcome of mapping saved fish to live entities. */
+export interface CreateFishEntitiesFromSaveResult {
+  /** Live fish, in saved order, sharing one mesh factory. */
+  fish: FishEntity[];
+  /** Species ids with no catalog entry, in saved order. Those records
+   *  stay untouched in the store snapshot — skipping is spawn-only. */
+  skippedSpecies: string[];
+}
+
+/**
+ * Map persisted `SavedFish` records to live `FishEntity` instances
+ * (issue #56): species resolves through `FISH_DEFS`; `id`, `name`, and
+ * `size` carry over (invalid sizes fall back to the def default, empty
+ * names to the def display name). `happiness` has no entity state in
+ * Phase 3 and stays in the save only. An unknown species is skipped —
+ * never a crash, never a dropped save. Fresh spawns start fed, so the
+ * hunger cue is reset on every load by construction.
+ */
+export function createFishEntitiesFromSave(
+  savedFish: readonly SavedFish[],
+  reducedMotionQuery?: FishReducedMotionQueryLike,
+): CreateFishEntitiesFromSaveResult {
+  const factory = new FishMeshFactory();
+  const fish: FishEntity[] = [];
+  const skippedSpecies: string[] = [];
+  for (const saved of savedFish) {
+    const definition = FISH_DEFS.find((candidate) => candidate.id === saved.species);
+    if (!definition) {
+      skippedSpecies.push(saved.species);
+      continue;
+    }
+    fish.push(
+      new FishEntity(definition, factory, getSavedFishSpawnPosition(fish.length), Math.random, {
+        id: saved.id,
+        size: saved.size,
+        displayName: saved.name.length > 0 ? saved.name : definition.displayName,
+        reducedMotionQuery,
+      }),
+    );
+  }
+  return { fish, skippedSpecies };
+}

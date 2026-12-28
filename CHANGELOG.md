@@ -28,6 +28,18 @@ release is tagged; until then everything lands under `Unreleased`.
 
 ### Added
 
+- Wired the save/store into the game (#56, Phase 3): `TankStore` in
+  `src/state/` loads the tank with explicit outcomes (`loaded` /
+  starter-`seeded` on a first-ever load / corrupt- or future-version
+  fallback with writes blocked until explicit new play, so preserved
+  saves are never auto-overwritten), auto-saves immediately on
+  currency/`theme`/`muted` changes, dirty-only every ~30 s, and on
+  tab-hide/`pagehide` before loop disposal — fail-soft throughout.
+  `main.ts` now spawns fish from the loaded save (unknown species
+  skipped for spawning but retained in the save) instead of the
+  code-spawned Phase 2 prototypes, and `FoodPelletPool` is rebuilt
+  from the loaded fish. See [`docs/specs/save-data.md`](./docs/specs/save-data.md).
+
 - Added the fish-side night/sleeping state (#42): sleeping fish drift at
   a 0.4 activity factor (speed and wag), show a pooled in-world "Zzz"
   sprite, respect reduced motion, and wake to feed without ever being
