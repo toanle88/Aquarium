@@ -55,9 +55,7 @@ export function happyTankHeartsForMultiplier(
   maxHearts: number = HAPPY_TANK_MAX_HEARTS,
 ): number {
   const safeMax =
-    Number.isFinite(maxHearts) && maxHearts > 0
-      ? Math.floor(maxHearts)
-      : HAPPY_TANK_MAX_HEARTS;
+    Number.isFinite(maxHearts) && maxHearts > 0 ? Math.floor(maxHearts) : HAPPY_TANK_MAX_HEARTS;
   if (!Number.isFinite(multiplier) || multiplier <= 0) {
     return 0;
   }
