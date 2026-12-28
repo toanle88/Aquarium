@@ -1,9 +1,11 @@
 ---
 status: current
-last_verified: 2026-12-27
-verified_at_commit: 2ba85fc
+last_verified: 2026-12-28
+verified_at_commit: e5a0a30
 source_files:
   - src/main.ts
+  - src/state/tank-store.ts
+  - src/state/tank-store.test.ts
   - src/core/constants.ts
   - src/core/render-loop.ts
   - src/core/entity.ts
@@ -60,8 +62,10 @@ folder below now exists, with `core/constants.ts`, `types/`
 `data/` carrying fish content, while `systems/` carries the
 implemented pure fish rules (#38–#42) and `ui/` is still a compiling
 placeholder, while `state/` carries the implemented
-save-data contract core (#6, pure logic; Phase 3 wires it into the
-game). The render loop + `Entity` lifecycle (#7,
+save-data contract core (#6, pure logic) plus the Phase 3
+`TankStore` wiring (#56: load outcomes, starter seeding, fail-soft
+auto-save, change events — `main.ts` now spawns fish from the loaded
+save). The render loop + `Entity` lifecycle (#7,
 [`docs/specs/render-loop.md`](./specs/render-loop.md)) fills `core/`
 (`render-loop.ts`, `entity.ts`, `webgl.ts`). The tank scene (#20–#24,
 [`docs/specs/tank-scene.md`](./specs/tank-scene.md)) fills `world/` with the
@@ -106,7 +110,8 @@ src/
                              fish entries now live in `fish-catalog.ts`.
   state/         Save store + persistence + migrations. Emits
                              events; never renders. Contract core in
-                             `save-data.ts` (#6); store wiring is Phase 3.
+                             `save-data.ts` (#6); runtime `TankStore`
+                             wiring in `tank-store.ts` (#56).
   ui/            DOM overlay on top of the canvas (HUD, dock,
                              shop/decor panels). Placeholder until Phase 3.
   types/         Shared types only (SaveData, catalog-def
@@ -240,9 +245,12 @@ fresh tank, `crypto.randomUUID()` IDs, storage key) — this section is a
 summary, not a second copy of the rules. In short: one JSON object in
 browser `localStorage` holding `version`, `coins`, `pearls`, `theme`,
 `muted`, `fish[]` (id/species/name/size/happiness), `decorations[]`
-(id/type/position/rotationY/scale), and `lastSavedAt`. Auto-save on
-purchase/placement/rename and periodically (~30s) is Phase 3 wiring
-against the contract core in `src/state/save-data.ts`. Concept
+(id/type/position/rotationY/scale), and `lastSavedAt`. Auto-save is
+implemented by `TankStore` in `src/state/tank-store.ts` (#56):
+immediately on currency/`theme`/`muted` changes, dirty-only every
+~30 s, and on tab-hide/`pagehide` before loop disposal — against the
+contract core in `src/state/save-data.ts`. Purchase/placement/rename
+triggers arrive with their phases via the same mutators. Concept
 candidate fields (tank level/XP, decor inventory counts, per-fish
 fed-stats) are added to the schema only when approved in the Phase 0
 concept decision — keep `SaveData` minimal until then. Nothing is

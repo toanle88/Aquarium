@@ -1,9 +1,10 @@
 ---
 status: current
-last_verified: 2026-12-27
-verified_at_commit: 2ba85fc
+last_verified: 2026-12-28
+verified_at_commit: e5a0a30
 source_files:
   - src/core/render-loop.ts
+  - src/state/tank-store.ts
   - src/core/render-loop.test.ts
   - src/core/entity.ts
   - src/core/entity.test.ts
@@ -104,19 +105,29 @@ calm rather than broken.
 
 ## Wiring (Phase 1+)
 
-The composition root in `src/main.ts` creates the `TankScene`, constructs its
-camera/gesture wiring, creates the two code-spawned prototype fish (#37), and
-registers fish before the scene on this loop. Each fish's `update(dt)` advances
+The composition root in `src/main.ts` creates the `TankScene`, loads the tank
+through `TankStore` (#56 — starter-seeded on a first-ever load, corrupt/
+future saves preserved in memory; see [`save-data.md`](./save-data.md)),
+spawns live fish from the loaded save via `createFishEntitiesFromSave`
+(replacing the Phase 2 code-spawned prototypes), constructs its
+camera/gesture wiring, and registers fish before the scene on this loop.
+Each fish's `update(dt)` advances
 the pure autonomous steering rules from `systems/fish-steering.ts` (#38) using
 the loop's clamped seconds, then applies the result to its mesh. The scene's
 `update(dt)` delegates the pooled bubbles/caustics atmosphere (#24); on
-`pagehide`, the loop disposes fish handles before the scene's remaining
+`pagehide`, the composition root flushes the store's pending auto-save
+**before** disposing the loop (then disposes the store), and the loop
+disposes fish handles before the scene's remaining
 world-owned GPU resources. Camera controls (#22) are updated by their own rig.
-`FoodPelletPool` is registered after the fish and before `TankScene` so it can
+`FoodPelletPool` is built from the loaded fish and
+registered after the fish and before `TankScene` so it can
 assign next-frame seek targets, sink pellets, resolve eating, and animate
 pooled celebrations without per-frame allocations. Frequent particles and
 pellets are fixed-cap pools. Registration order on the loop is therefore:
-prototype fish → `FoodPelletPool` → `TankScene` → camera rig.
+loaded fish → `FoodPelletPool` → `TankScene` → camera rig. The store's
+~30 s periodic auto-save is a plain timer (dirty-only), not a loop entity,
+and its `visibilitychange`-hidden flush listener is registered before the
+loop's pause listener so the save always lands first.
 
 The completed Phase 2 behavior (see
 [`fish-behavior.md`](./fish-behavior.md)) runs inside those updates:
@@ -126,6 +137,6 @@ rules. Tap-to-feed is event-driven, not a loop entity: `main.ts` wires
 `GestureArbiter`'s tap callback through `FeedTapTargetCalculator`
 (interior centre plane `z = 0`, clamped to safe bounds, spawn at
 `y = TANK_HEIGHT`) into `FoodPelletPool.drop(...)`; a drag still orbits
-the camera and never feeds. Until Phase 3's Day/Night toggle, the
+the camera and never feeds. Until #59's Day/Night toggle, the
 temporary `?night` URL trigger in `main.ts` pairs the Night Lamp
-preset with `FishEntity.setSleeping(true)` for both prototype fish.
+preset with `FishEntity.setSleeping(true)` for every loaded fish.

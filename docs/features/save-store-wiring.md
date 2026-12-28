@@ -116,7 +116,7 @@ v2 migration for fish position/fed state.
   store disposed on `pagehide`); verify: `pnpm lint`, `pnpm typecheck`,
   `pnpm test`, `pnpm build`; commit:
   `feat(main): load tank from save instead of prototype fish [P1-T5]`
-- [ ] `P1-T6` Update living specs and roadmap — deliverable:
+- [x] `P1-T6` Update living specs and roadmap — deliverable:
   `docs/specs/save-data.md` wiring section replaced with implemented
   rules, `docs/specs/fish-behavior.md` mapping + replaced spawn path,
   `docs/specs/render-loop.md` wiring note, `docs/ARCHITECTURE.md`
@@ -143,9 +143,9 @@ v2 migration for fish position/fed state.
 
 ## Spec updates
 
-- [ ] `docs/specs/save-data.md` updated for implemented wiring; metadata bumped
-- [ ] `docs/specs/fish-behavior.md` updated for `SavedFish` mapping + replaced spawn path; metadata bumped
-- [ ] `docs/specs/render-loop.md` wiring note updated; metadata bumped
+- [x] `docs/specs/save-data.md` updated for implemented wiring; metadata bumped
+- [x] `docs/specs/fish-behavior.md` updated for `SavedFish` mapping + replaced spawn path; metadata bumped
+- [x] `docs/specs/render-loop.md` wiring note updated; metadata bumped
 
 ## Quality gates
 
