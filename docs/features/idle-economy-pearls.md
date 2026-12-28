@@ -105,7 +105,7 @@ and any pearl→coin award (Phase 5), decoration-driven multiplier
   many fish, reduced-motion slower rise, dispose inertness); verify:
   `pnpm test src/entities/pearls.test.ts`; commit:
   `test(entities): cover pearl pool spawn collect and cap [P1-T5]`
-- [ ] `P1-T6` Wire pearls into `main.ts` — deliverable: `src/main.ts`
+- [x] `P1-T6` Wire pearls into `main.ts` — deliverable: `src/main.ts`
   (`PearlPool` from loaded fish with `onCollect` →
   `tankStore.addPearls(1)`, pearl tap checked **before** feed drop,
   pool registered on the render loop so pagehide disposal still runs
