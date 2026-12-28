@@ -85,7 +85,7 @@ v2 migration for fish position/fed state.
   `docs/features/save-store-wiring.md`; verify: frontmatter present,
   `git diff --check`; commit:
   `docs(features): persist save-store wiring plan [P1-T1]`
-- [ ] `P1-T2` Implement `TankStore` in `state/` — deliverable:
+- [x] `P1-T2` Implement `TankStore` in `state/` — deliverable:
   `src/state/tank-store.ts` (load-outcome classification against
   `save-data.ts` contract as-is, starter seeding, dirty/blocked-write
   rules, immediate currency/theme/muted saves, ~30 s dirty-only
