@@ -24,6 +24,15 @@ const PARTICLE_RADIUS = 0.13;
 const PARTICLE_LIFETIME_SECONDS = 0.8;
 const PARTICLE_RISE_SPEED = 0.8;
 
+export interface FoodPelletPoolOptions {
+  /**
+   * Called once per pellet a fish eats. The composition root wires
+   * this to the audio layer's eat chime (#60); entities never import
+   * audio or the concrete store (dependency rules).
+   */
+  onEat?: () => void;
+}
+
 interface CelebrationParticleState {
   active: boolean;
   ageSeconds: number;
@@ -48,13 +57,15 @@ export class FoodPelletPool implements Entity {
   readonly #particles: CelebrationParticleState[] = [];
   readonly #particleMeshes: THREE.Mesh[] = [];
   readonly #fish: FishEntity[] = [];
+  readonly #onEat: (() => void) | undefined;
   readonly #pelletGeometry = new THREE.SphereGeometry(PELLET_RADIUS, 8, 6);
   readonly #pelletMaterial = new THREE.MeshStandardMaterial({ color: 0xf4c36a, roughness: 0.8 });
   readonly #particleGeometry = new THREE.IcosahedronGeometry(PARTICLE_RADIUS, 0);
   readonly #particleMaterial = new THREE.MeshStandardMaterial({ color: 0xff8fb1, roughness: 0.6 });
   #disposed = false;
 
-  constructor(fish: readonly FishEntity[] = []) {
+  constructor(fish: readonly FishEntity[] = [], options: FoodPelletPoolOptions = {}) {
+    this.#onEat = options.onEat;
     this.object.name = 'food-pellet-pool';
     for (const fishEntity of fish) {
       this.#fish.push(fishEntity);
@@ -152,6 +163,12 @@ export class FoodPelletPool implements Entity {
             fish.completeFeeding();
             this.emitCelebration(fish.feedingState.x, fish.feedingState.y, fish.feedingState.z);
             this.hidePellet(currentPellet);
+            try {
+              this.#onEat?.();
+            } catch {
+              // A misbehaving listener must never crash play
+              // (zero-stress invariant); the eat is already recorded.
+            }
           }
         }
         continue;

@@ -1,7 +1,7 @@
 ---
 status: current
 last_verified: 2026-12-29
-verified_at_commit: 7c37410
+verified_at_commit: 10f8675
 source_files:
   - src/ui/hud.ts
   - src/ui/hud-model.ts
@@ -68,22 +68,13 @@ unobstructed (the Phase 1 camera reserves 1.12× HUD headroom).
   HUD renders pressed state **from store events only** — the store is
   the single source of truth, so a blocked/preserved save can never
   show a state the tank does not have.
-- **Night effects landed (#59):** the same store `theme` changes drive
-  `TankLightingRig.setMode(theme)` (Night Lamp dim) and
-  `FishEntity.setSleeping` on every loaded fish from `main.ts`
-  (`applyTheme`, applied with the saved theme before the first frame —
-  no day-flash; the temporary `?night` dev trigger is removed). The
-  HUD additionally shows a gentle bedtime message in night theme only:
-  a non-interactive pill under the top row (`aria-live="polite"`,
-  short English copy from `bedtimeMessageForTheme` in `hud-model.ts`,
-  set via `textContent`), hidden and cleared on return to day.
-  Counters stay non-live. Sleeping fish still wake to feed and still
-  generate pearls — night is never a punishment.
-- **Audio effects are still #60:** Web Audio with audible mute. Until
-  it lands, Mute persists and displays correctly (pressed state from
-  the loaded save before the first frame) without changing sound —
-  there is no audio engine to apply it to yet, and none is created on
-  load (autoplay rules).
+- Their **effects** are separate sub-issues: the Mute toggle is
+  audible since #60 (persisted `muted` drives the `TankAudio` master
+  gain immediately; toggle clicks also play the quiet `ui-tap` —
+  see [`audio.md`](./audio.md)). The Day/Night scene effect (lighting
+  dim + sleeping fish + bedtime message + apply-before-first-frame +
+  `?night` removal) is still #59; until it lands, that toggle persists
+  and displays correctly without changing the scene.
 
 ## Overlay & accessibility rules in force
 
@@ -120,6 +111,8 @@ unobstructed (the Phase 1 camera reserves 1.12× HUD headroom).
 
 ## Out of scope here
 
-Web Audio and audible mute (#60), shop behaviour (Phase 5), decor mode and the live
-Happy Tank multiplier (Phase 4), nicknames/Tap the Glass (Phase 5),
-levels/Collection/Photo/Settings (candidate Phase 6).
+Day/night scene effects and bedtime message (#59), shop behaviour
+(Phase 5), decor mode and the live Happy Tank multiplier (Phase 4),
+nicknames/Tap the Glass (Phase 5), levels/Collection/Photo/Settings
+(candidate Phase 6). (Web Audio + audible mute landed in #60 — see
+[`audio.md`](./audio.md).)
