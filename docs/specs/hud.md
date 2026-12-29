@@ -1,7 +1,7 @@
 ---
 status: current
-last_verified: 2026-12-28
-verified_at_commit: 5abf20c
+last_verified: 2026-12-29
+verified_at_commit: 7c37410
 source_files:
   - src/ui/hud.ts
   - src/ui/hud-model.ts
@@ -68,11 +68,22 @@ unobstructed (the Phase 1 camera reserves 1.12× HUD headroom).
   HUD renders pressed state **from store events only** — the store is
   the single source of truth, so a blocked/preserved save can never
   show a state the tank does not have.
-- Their scene/audio **effects** are separate sub-issues and are not
-  part of this spec yet: lighting dim + sleeping fish + bedtime
-  message + apply-before-first-frame + `?night` removal (#59), and
-  Web Audio with audible mute (#60). Until they land, the toggles
-  persist and display correctly without changing the scene/sound.
+- **Night effects landed (#59):** the same store `theme` changes drive
+  `TankLightingRig.setMode(theme)` (Night Lamp dim) and
+  `FishEntity.setSleeping` on every loaded fish from `main.ts`
+  (`applyTheme`, applied with the saved theme before the first frame —
+  no day-flash; the temporary `?night` dev trigger is removed). The
+  HUD additionally shows a gentle bedtime message in night theme only:
+  a non-interactive pill under the top row (`aria-live="polite"`,
+  short English copy from `bedtimeMessageForTheme` in `hud-model.ts`,
+  set via `textContent`), hidden and cleared on return to day.
+  Counters stay non-live. Sleeping fish still wake to feed and still
+  generate pearls — night is never a punishment.
+- **Audio effects are still #60:** Web Audio with audible mute. Until
+  it lands, Mute persists and displays correctly (pressed state from
+  the loaded save before the first frame) without changing sound —
+  there is no audio engine to apply it to yet, and none is created on
+  load (autoplay rules).
 
 ## Overlay & accessibility rules in force
 
@@ -109,7 +120,6 @@ unobstructed (the Phase 1 camera reserves 1.12× HUD headroom).
 
 ## Out of scope here
 
-Day/night scene effects and bedtime message (#59), Web Audio and
-audible mute (#60), shop behaviour (Phase 5), decor mode and the live
+Web Audio and audible mute (#60), shop behaviour (Phase 5), decor mode and the live
 Happy Tank multiplier (Phase 4), nicknames/Tap the Glass (Phase 5),
 levels/Collection/Photo/Settings (candidate Phase 6).

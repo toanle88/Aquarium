@@ -1,7 +1,7 @@
 ---
 status: current
-last_verified: 2026-12-28
-verified_at_commit: 5abf20c
+last_verified: 2026-12-29
+verified_at_commit: 7c37410
 source_files:
   - src/state/save-data.ts
   - src/state/save-data.test.ts
@@ -140,5 +140,10 @@ stay distinguishable (`TankLoadOutcome`):
   entities subscribe through this public API only (dependency rules
   in `docs/ARCHITECTURE.md`); call sites: pearls via `addPearls`
   (#57), the HUD counters/toggles via subscription + `setTheme`/
-  `setMuted` callbacks (#58, see [`hud.md`](./hud.md)); night-scene
-  and audio effects follow in #59/#60.
+  `setMuted` callbacks (#58, see [`hud.md`](./hud.md)). The **theme
+  wiring landed in #59**: `main.ts` applies the saved `theme` (Night
+  Lamp lighting + sleeping fish + bedtime message) before the first
+  frame and reapplies on every `theme`-reason `changed` event, so an
+  in-memory theme from a blocked/corrupt-fallback save still drives
+  the scene exactly as the HUD displays it; only the audible-mute
+  effect follows in #60 (no `AudioContext` is created on load).

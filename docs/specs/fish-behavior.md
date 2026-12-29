@@ -1,7 +1,7 @@
 ---
 status: current
-last_verified: 2026-12-28
-verified_at_commit: e5a0a30
+last_verified: 2026-12-29
+verified_at_commit: 7c37410
 source_files:
   - src/core/constants.ts
   - src/types/catalog.ts
@@ -244,9 +244,11 @@ fish begin apart from one another at deterministic spawn slots (below).
 - Reduced motion removes the indicator's gentle bob (0.07-unit
   amplitude at 0.4 Hz otherwise); the Zzz still shows, statically, and
   the fish keep drifting. Night dimming is never a punishment.
-- Until the #59 toggle lands, the state is exercised only via a
-  temporary dev trigger in the composition root: the `?night` URL
-  parameter applies the existing Night Lamp preset
-  (`TankLightingRig.setMode('night')`) and puts every loaded fish to
-  sleep. The toggle UI, bedtime message, and applying the persisted
-  `theme` are #59 and replace this trigger.
+- The #59 Day/Night toggle now drives this state: `main.ts`
+  `applyTheme(theme)` pairs the Night Lamp preset
+  (`TankLightingRig.setMode(theme)`) with `setSleeping` on every loaded
+  fish, applied from the saved `theme` before the first frame and on
+  every store `theme` change (see [`hud.md`](./hud.md)). The temporary
+  `?night` dev trigger is removed. A fish that wakes to feed at night
+  stays awake until the next toggle (the wake-to-feed rule above
+  stands); sleeping fish still generate pearls.

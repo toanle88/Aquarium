@@ -1,7 +1,7 @@
 ---
 status: current
-last_verified: 2026-12-28
-verified_at_commit: e5a0a30
+last_verified: 2026-12-29
+verified_at_commit: 7c37410
 source_files:
   - src/core/render-loop.ts
   - src/state/tank-store.ts
@@ -137,6 +137,9 @@ rules. Tap-to-feed is event-driven, not a loop entity: `main.ts` wires
 `GestureArbiter`'s tap callback through `FeedTapTargetCalculator`
 (interior centre plane `z = 0`, clamped to safe bounds, spawn at
 `y = TANK_HEIGHT`) into `FoodPelletPool.drop(...)`; a drag still orbits
-the camera and never feeds. Until #59's Day/Night toggle, the
-temporary `?night` URL trigger in `main.ts` pairs the Night Lamp
-preset with `FishEntity.setSleeping(true)` for every loaded fish.
+the camera and never feeds. Night mode (#59) is likewise wired in
+`main.ts`, not a loop entity: `applyTheme` applies the saved `theme`
+to the Night Lamp preset and `FishEntity.setSleeping` on every loaded
+fish before `loop.start()` (no day-flash on a night tank), and reapplies
+on store `theme`-change events; the temporary `?night` URL trigger is
+removed.

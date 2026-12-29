@@ -1,7 +1,7 @@
 ---
 status: current
-last_verified: 2026-12-26
-verified_at_commit: 84c93b8
+last_verified: 2026-12-29
+verified_at_commit: 7c37410
 source_files:
   - src/core/constants.ts
   - src/world/tank-scene.ts
@@ -146,10 +146,13 @@ backdrop edge can appear at any camera azimuth:
   `ambient`/`key`/`mode`/`setMode`) and `TankScene.lights` (the rig's
   group, kept for #20 callers). Day preset values are the #20 look
   (ambient `0xfff2df` @ 1.1, key `0xffe9c4` @ 1.6).
-- **Night dimming (for Phase 3):** `setMode('night')` applies the dim
-  cool preset (ambient `0x8fa8d8` @ 0.35, key `0xaac4ff` @ 0.45) so the
-  Phase 3 "Night Lamp" toggle needs no rewiring; `setMode('day')`
-  restores. The toggle UI itself is Phase 3, not this rig.
+- **Night dimming (Phase 3, #59):** `setMode('night')` applies the dim
+  cool preset (ambient `0x8fa8d8` @ 0.35, key `0xaac4ff` @ 0.45);
+  `setMode('day')` restores. The Day/Night toggle now drives the rig
+  from `main.ts` (`applyTheme`, applied with the saved theme before
+  the first frame and on every store `theme` change) together with
+  the fish sleeping state — the rig itself still owns only the
+  presets, no rewiring was needed.
 - **Shadow policy: no shadow maps.** Every light ships with
   `castShadow = false`, and `applyPreset` re-asserts it even for custom
   presets — shadow maps cost a second render pass plus memory, against
