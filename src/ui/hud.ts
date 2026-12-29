@@ -11,6 +11,7 @@ import type { SaveData, TankTheme } from '../types/save.ts';
 import {
   HAPPY_TANK_BASELINE_HEARTS,
   HAPPY_TANK_MAX_HEARTS,
+  bedtimeMessageForTheme,
   feedGestureMode,
   formatHudCounter,
   happyTankHeartsForMultiplier,
@@ -88,6 +89,7 @@ export class TankHud {
   readonly #muteButton: HTMLButtonElement;
   readonly #muteIcon: HTMLSpanElement;
   readonly #feedButton: HTMLButtonElement;
+  readonly #bedtimeMessage: HTMLDivElement;
   #feedActive = false;
   #disposed = false;
 
@@ -134,6 +136,15 @@ export class TankHud {
     toggles.append(this.#dayNightButton, this.#muteButton);
     topRow.append(counters, this.#meter, toggles);
 
+    // Gentle bedtime message (#59): shown only in the night theme,
+    // `aria-live="polite"` so screen readers announce it without
+    // interrupting; hidden + cleared on return to day (see setTheme).
+    // Non-interactive chrome: never re-enables pointer events.
+    this.#bedtimeMessage = document.createElement('div');
+    this.#bedtimeMessage.className = 'hud-bedtime';
+    this.#bedtimeMessage.setAttribute('aria-live', 'polite');
+    this.#bedtimeMessage.hidden = true;
+
     // Bottom dock: Feed (working toggle), Shop + Decorate placeholders.
     const dock = document.createElement('nav');
     dock.className = 'hud-dock';
@@ -151,7 +162,7 @@ export class TankHud {
     );
     dock.append(this.#feedButton, shopButton, decorateButton);
 
-    this.#root.append(topRow, dock);
+    this.#root.append(topRow, this.#bedtimeMessage, dock);
     parent.append(this.#root);
 
     // Calm defaults so the HUD is never blank before the first
@@ -191,7 +202,8 @@ export class TankHud {
     this.#pearlCounter.textContent = formatHudCounter(pearls);
   }
 
-  /** Render the Day/Night toggle (`aria-pressed` = night active). */
+  /** Render the Day/Night toggle (`aria-pressed` = night active) and
+   *  the bedtime message (shown in night, hidden + cleared in day). */
   setTheme(theme: TankTheme): void {
     if (this.#disposed) {
       return;
@@ -199,6 +211,14 @@ export class TankHud {
     const night = isNightThemePressed(theme);
     this.#dayNightButton.setAttribute('aria-pressed', String(night));
     this.#dayNightIcon.innerHTML = night ? MOON_ICON : SUN_ICON;
+    const message = bedtimeMessageForTheme(theme);
+    if (message === null) {
+      this.#bedtimeMessage.textContent = '';
+      this.#bedtimeMessage.hidden = true;
+    } else {
+      this.#bedtimeMessage.textContent = message;
+      this.#bedtimeMessage.hidden = false;
+    }
   }
 
   /** Render the Mute toggle (`aria-pressed` = muted). */

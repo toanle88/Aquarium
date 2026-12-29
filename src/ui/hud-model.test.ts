@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  BEDTIME_MESSAGE,
   HAPPY_TANK_BASELINE_HEARTS,
   HAPPY_TANK_MAX_HEARTS,
+  bedtimeMessageForTheme,
   feedGestureMode,
   formatHudCounter,
   happyTankHeartsForMultiplier,
   isMutedPressed,
   isNightThemePressed,
+  nextTheme,
+  sleepingForTheme,
 } from './hud-model.ts';
 
 describe('formatHudCounter', () => {
@@ -77,5 +81,31 @@ describe('toggle derivations', () => {
   it('presses Mute exactly when muted', () => {
     expect(isMutedPressed(true)).toBe(true);
     expect(isMutedPressed(false)).toBe(false);
+  });
+});
+
+describe('bedtime theme derivations (#59)', () => {
+  it('shows the bedtime message only in the night theme', () => {
+    expect(BEDTIME_MESSAGE.length).toBeGreaterThan(0);
+    expect(bedtimeMessageForTheme('night')).toBe(BEDTIME_MESSAGE);
+  });
+
+  it('dismisses the bedtime message in the day theme', () => {
+    expect(bedtimeMessageForTheme('day')).toBeNull();
+  });
+
+  it('toggles day ↔ night round-trip', () => {
+    expect(nextTheme('day')).toBe('night');
+    expect(nextTheme('night')).toBe('day');
+    expect(nextTheme(nextTheme('day'))).toBe('day');
+    expect(nextTheme(nextTheme('night'))).toBe('night');
+  });
+
+  it('sleeps fish exactly in the night theme', () => {
+    expect(sleepingForTheme('night')).toBe(true);
+    expect(sleepingForTheme('day')).toBe(false);
+    // Sleeping mirrors the Day/Night pressed state (same source).
+    expect(sleepingForTheme('night')).toBe(isNightThemePressed('night'));
+    expect(sleepingForTheme('day')).toBe(isNightThemePressed('day'));
   });
 });

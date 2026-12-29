@@ -68,9 +68,11 @@ ever punishes the player. Full requirements and phased plan:
   template, fill in every section (keep its headings and checklists, tick
   only items actually done), and pass the filled text as the PR body (e.g.
   `gh pr create --body-file <filled-template-file>`); do not use `--fill` or
-  an ad-hoc body. After creating the PR, verify the body with
-  `gh pr view --json body` and fix it (`gh pr edit --body-file …`) if any
-  section is missing.
+  an ad-hoc body. After creating the PR, verify the body (MCP
+  `get_pull_request`, or `gh pr view --json body` as fallback) and fix it
+  if any section is missing.
+- **Use MCP tools first** when available (e.g. GitHub, Blender); fall
+  back to CLI or other tools only when MCP is unavailable.
 - Conventional, imperative commit messages (see CONTRIBUTING.md).
 - Never commit `node_modules/`, `dist/`, secrets, or `.env*` files
   (see `.gitignore`).

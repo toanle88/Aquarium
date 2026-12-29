@@ -28,6 +28,16 @@ release is tagged; until then everything lands under `Unreleased`.
 
 ### Added
 
+- Added bedtime/night mode (#59, Phase 3): the Day/Night toggle now dims
+  the tank via the Night Lamp preset and puts every loaded fish to
+  sleep together (`applyTheme` in `main.ts`, driven by the persisted
+  `theme` applied before the first frame — no day-flash — and by store
+  theme changes), shows a gentle `aria-live="polite"` bedtime message
+  in night only (dismissed on return to day), and removes the temporary
+  `?night` dev trigger. Sleeping fish still wake to feed and generate
+  pearls; audible mute remains #60. See
+  [`docs/specs/hud.md`](./docs/specs/hud.md).
+
 - Added the minimal icon HUD (#58, Phase 3): `TankHud` DOM overlay in
   `src/ui/` — coin/pearl counters and Happy Tank meter (×1 no-decor
   baseline, 1 of 3 hearts) from `TankStore` events, Day/Night + Mute
