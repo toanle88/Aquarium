@@ -83,6 +83,7 @@ describe('toggle derivations', () => {
     expect(isMutedPressed(false)).toBe(false);
   });
 });
+
 describe('bedtime theme derivations (#59)', () => {
   it('shows the bedtime message only in the night theme', () => {
     expect(BEDTIME_MESSAGE.length).toBeGreaterThan(0);

@@ -76,6 +76,7 @@ export function feedGestureMode(feedActive: boolean): HudFeedMode {
 export function isNightThemePressed(theme: TankTheme): boolean {
   return theme === 'night';
 }
+
 /** Short bedtime copy shown in night theme (issue #59). English,
  *  icon-first HUD: one calm sentence, no reading burden beyond it. */
 export const BEDTIME_MESSAGE = 'Good night, little fish. Sweet dreams!';
