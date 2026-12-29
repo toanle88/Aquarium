@@ -28,15 +28,19 @@ release is tagged; until then everything lands under `Unreleased`.
 
 ### Added
 
-- Added bedtime/night mode (#59, Phase 3): the Day/Night toggle now dims
-  the tank via the Night Lamp preset and puts every loaded fish to
-  sleep together (`applyTheme` in `main.ts`, driven by the persisted
-  `theme` applied before the first frame — no day-flash — and by store
-  theme changes), shows a gentle `aria-live="polite"` bedtime message
-  in night only (dismissed on return to day), and removes the temporary
-  `?night` dev trigger. Sleeping fish still wake to feed and generate
-  pearls; audible mute remains #60. See
-  [`docs/specs/hud.md`](./docs/specs/hud.md).
+- Added procedural Web Audio sound effects with audible persisted
+  mute (#60, Phase 3): a new `src/audio/` layer — pure recorded
+  event-map specs + tap-spam `SoundGate` in `sound-events.ts`, and
+  the lazy gesture-only `TankAudio` engine in `tank-audio.ts` (no
+  context on load, created/resumed only on the first user gesture,
+  suspended on tab-hide, disposed on `pagehide`). Sounds: water plop
+  on feed drop, happy chime on eat, soft pop on pearl collect
+  (tap or auto-collect), quiet tap on HUD toggles — all procedural,
+  no audio files. The persisted save `muted` presets and immediately
+  drives the master gain (no dangling voices). Entities never import
+  audio (eat arrives via a `FoodPelletPool.onEat` callback). See
+  [`docs/specs/audio.md`](./docs/specs/audio.md) and the new
+  [`docs/standards/web-audio.md`](./docs/standards/web-audio.md).
 
 - Added the minimal icon HUD (#58, Phase 3): `TankHud` DOM overlay in
   `src/ui/` — coin/pearl counters and Happy Tank meter (×1 no-decor

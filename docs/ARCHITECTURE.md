@@ -1,7 +1,7 @@
 ---
 status: current
-last_verified: 2026-12-28
-verified_at_commit: 5abf20c
+last_verified: 2026-12-29
+verified_at_commit: 10f8675
 source_files:
   - src/main.ts
   - src/state/tank-store.ts
@@ -39,6 +39,8 @@ source_files:
   - src/ui/hud.ts
   - src/ui/hud-model.ts
   - src/ui/hud-model.test.ts
+  - src/audio/sound-events.ts
+  - src/audio/tank-audio.ts
   - src/style.css
   - vite.config.ts
   - tsconfig.json
@@ -93,7 +95,11 @@ lifecycle/tap rules in `systems/economy.ts`, fixed-cap presentation in
 `main.ts` — see [`docs/specs/economy.md`](./specs/economy.md)); the
 HUD (#58) renders counters/toggles from `TankStore` events with Feed
 driving `GestureArbiter` modes — see
-[`docs/specs/hud.md`](./specs/hud.md)); only later-phase systems
+[`docs/specs/hud.md`](./specs/hud.md)); procedural Web Audio SFX
+(#60: pure event map/gate in `audio/sound-events.ts`, lazy
+gesture-only `TankAudio` engine in `audio/tank-audio.ts`, wired only
+in `main.ts` — see
+[`docs/specs/audio.md`](./specs/audio.md)); only later-phase systems
 (decor, shop) remain placeholders.
 
 ## Folder map
@@ -131,6 +137,11 @@ src/
   ui/            DOM overlay on top of the canvas (HUD + dock
                              implemented in hud.ts (#58); shop/decor
                              panels arrive in Phases 5/4).
+  audio/         Procedural Web Audio SFX (#60): pure event map +
+                             voice gate (`sound-events.ts`) and the
+                             lazy gesture-only engine
+                             (`tank-audio.ts`). Only `main.ts`
+                             imports it; nothing else may.
   types/         Shared types only (SaveData, catalog-def
                              shapes, event contracts). Co-locate
                              non-shared types with their module instead
@@ -192,6 +203,11 @@ Dependency direction is one-way. An arrow `A → B` means "A may import B".
 - **Entities never import DOM UI directly** — not `ui/` modules, not
   `document` HUD elements. If a fish needs to tell the player something,
   it emits an event (or mutates `state/`); `ui/` decides how to show it.
+- `audio/` depends only on its own pure module plus browser Web Audio
+  APIs at its edge (like `core/`). **Only `main.ts` imports `audio/`** —
+  entities/systems/world/ui/state never import it; sounds reach the
+  engine through composition-root callbacks and store subscriptions
+  (e.g. `FoodPelletPool.onEat`, #60).
 - `main.ts` is the only composition root: it may import every layer to
   wire loop, world, entities, systems, state, and UI together. Nothing
   else wires layers together.
@@ -201,6 +217,7 @@ Dependency direction is one-way. An arrow `A → B` means "A may import B".
 | `types/` | — | | | | | | | | |
 | `data/` | ✓ (types only) | — | | | | | | | |
 | `core/` | ✓ | | — | | | | | | ✓* |
+| `audio/` | ✓ (own types) | | | | | | | | ✓* |
 | `state/` | ✓ | ✓ | event types only | — | | | | | `localStorage` only |
 | `world/` | ✓ | ✓ | ✓ | | — | | via `main.ts` wiring | | |
 | `entities/` | ✓ | ✓ | ✓ | event contracts only | types/constants only | same layer | | **never** | |
@@ -208,9 +225,9 @@ Dependency direction is one-way. An arrow `A → B` means "A may import B".
 | `ui/` | ✓ | ✓ | event types | ✓ | | public APIs only | | — | ✓ |
 | `main.ts` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
-\* `core/` touches browser APIs only at the edges it owns (canvas
-sizing, `visibilitychange`, the RAF loop) — never HUD/DOM-overlay markup,
-which belongs to `ui/`. "Event contracts only" means subscribing to typed
+\* `core/` and `audio/` touch browser APIs only at the edges they own
+(canvas sizing, `visibilitychange`, the RAF loop; Web Audio contexts/
+nodes) — never HUD/DOM-overlay markup, which belongs to `ui/`. "Event contracts only" means subscribing to typed
 events, not importing the concrete store implementation into game logic.
 
 When in doubt, the test is: _could this file be unit-tested in Node with
@@ -230,6 +247,7 @@ DOM element or a Three.js scene to test pure rules, the rules belong in
 | Render loop, resize/visibility handling, event bus, cross-layer constants | `core/` | Low-level plumbing everything else may depend on |
 | Saving/loading/migrating the tank; "what changed" announcements | `state/` | Owns `localStorage` and emits the events others subscribe to |
 | A HUD counter, dock button, shop/decor panel, dialog | `ui/` | DOM overlay only; ≥48px targets, `aria-label`s (see AGENTS.md) |
+| A procedural sound, voice cap, or audio lifecycle rule | `audio/` | Gesture-only context + master mute; only `main.ts` wires it (see [`web-audio.md`](./standards/web-audio.md)) |
 | A new fish mesh behaviour (tail wag) | `entities/` (visual) with timing constants from its def in `data/` | Rendering in entities, tuning data in catalogs |
 | A rename/feed action triggered from a button | `ui/` emits the intent; `state/`/`systems/` apply it; `entities/` react | UI never mutates entity internals directly |
 

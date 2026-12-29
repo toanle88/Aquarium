@@ -27,7 +27,7 @@ the tooling exists:
 | [`typescript.md`](./typescript.md) | Strict TS, `import type`, `@/` alias, TS 6 pin rationale | Any TypeScript code |
 | [`threejs.md`](./threejs.md) | `LoadingManager` asset pipeline with failure fallback, size budgets, naming/compression; Entity lifecycle/`dispose()` (see also [`render-loop.md`](../specs/render-loop.md)) | `core/`, `world/`, entities/systems using Three.js, any asset under `src/assets/`/`public/` |
 | [`dom-ui.md`](./dom-ui.md) | DOM overlay UI, ≥48px touch targets, `aria-label`s, `prefers-reduced-motion`, no trackers/external fonts/CDNs | `ui/` overlay code |
-| `web-audio.md` *(planned, Phase 3)* | AudioContext resume on user gesture, master mute, no autoplay | Audio code |
+| [`web-audio.md`](./web-audio.md) | Gesture-only `AudioContext` creation/resume, master mute, no autoplay, suspend on tab-hide, disposal, procedural-only sounds | Audio code (#60) |
 | [`toolchain.md`](./toolchain.md) | pnpm, Node pinning, standard scripts, ESLint/Prettier | Build/config/CI files |
 
 **Standards ≠ domain specs.** These files say *how* to use a technology
