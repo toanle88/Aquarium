@@ -71,15 +71,8 @@ ever punishes the player. Full requirements and phased plan:
   an ad-hoc body. After creating the PR, verify the body (MCP
   `get_pull_request`, or `gh pr view --json body` as fallback) and fix it
   if any section is missing.
-- **Use the GitHub MCP tools first for GitHub operations** (reading
-  issues, creating/listing PRs, comments, branch/file pushes) instead of
-  the `gh` CLI or git push: sandbox `gh` auth is often unavailable
-  (`401 Bad credentials`, `could not read Username`), while MCP is
-  authenticated. Discover them via code-mode search (the `mcp-gateway`
-  namespace). Fall back to `gh`/git push only when MCP is unavailable,
-  and say so. When MCP `push_files` must stand in for local commits,
-  note the grouping in the PR body and verify the pushed contents match
-  the locally tested tree (e.g. spot-check file lengths).
+- **Use MCP tools first** when available (e.g. GitHub, Blender); fall
+  back to CLI or other tools only when MCP is unavailable.
 - Conventional, imperative commit messages (see CONTRIBUTING.md).
 - Never commit `node_modules/`, `dist/`, secrets, or `.env*` files
   (see `.gitignore`).
