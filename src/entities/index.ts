@@ -16,5 +16,6 @@ export type {
   FishReducedMotionQueryLike,
 } from './fish.ts';
 export { FoodPelletPool } from './food-pellets.ts';
+export type { FoodPelletPoolOptions } from './food-pellets.ts';
 export { PearlPool } from './pearls.ts';
 export type { PearlPoolOptions, PearlTapViewportRect } from './pearls.ts';
