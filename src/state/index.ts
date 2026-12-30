@@ -23,6 +23,10 @@ export {
   createStarterSave,
 } from './tank-store.ts';
 export type {
+  DecorPlacementContext,
+  DecorPlacementValidator,
+  MoveDecorationInput,
+  PlaceDecorationInput,
   TankLoadOutcome,
   TankStoreChangeReason,
   TankStoreEvent,

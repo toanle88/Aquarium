@@ -5,7 +5,12 @@ import { describe, expect, it } from 'vitest';
 
 import { FISH_DEFS } from '../data/fish-catalog.ts';
 import type { SaveData } from '../types/save.ts';
-import { CURRENT_SAVE_VERSION, SAVE_STORAGE_KEY, serializeSaveData } from './save-data.ts';
+import {
+  CURRENT_SAVE_VERSION,
+  SAVE_STORAGE_KEY,
+  STARTER_DECOR_INVENTORY,
+  serializeSaveData,
+} from './save-data.ts';
 import type { SaveStorage } from './save-data.ts';
 import { AUTO_SAVE_INTERVAL_MS, TankStore, createStarterSave } from './tank-store.ts';
 import type { TankStoreEvent, TankStoreScheduler } from './tank-store.ts';
@@ -119,6 +124,10 @@ describe('createStarterSave', () => {
     expect(starter.theme).toBe('day');
     expect(starter.muted).toBe(false);
     expect(starter.decorations).toEqual([]);
+    expect(starter.decorInventory).toEqual(STARTER_DECOR_INVENTORY);
+    // Starter save must carry its own copy of the inventory.
+    starter.decorInventory['moss-rock'] = 99;
+    expect(STARTER_DECOR_INVENTORY['moss-rock']).toBe(2);
   });
 });
 
@@ -425,5 +434,281 @@ describe('TankStore events, snapshots, and disposal', () => {
     expect(storage.writeAttempts).toBe(0);
     expect(events).toEqual([]);
     expect(store.getSave().coins).toBe(120);
+  });
+});
+
+describe('TankStore decoration mutators', () => {
+  it('places from inventory, decrements count, persists, and emits decorations event', () => {
+    const storage = new MemoryStorage();
+    const { store } = makeStore(storage);
+    const reasons: string[] = [];
+    store.subscribe((event) => {
+      if (event.type === 'changed') reasons.push(event.reason);
+    });
+
+    const placed = store.placeDecoration({
+      type: 'moss-rock',
+      position: { x: 1, y: 0, z: -0.5 },
+      rotationY: Math.PI / 4,
+      scale: 1,
+    });
+    expect(placed).toBe(true);
+    expect(store.getSave().decorInventory['moss-rock']).toBe(1);
+    expect(store.getSave().decorations).toHaveLength(1);
+    expect(store.getSave().decorations[0]).toEqual({
+      id: 'generated-3',
+      type: 'moss-rock',
+      position: { x: 1, y: 0, z: -0.5 },
+      rotationY: Math.PI / 4,
+      scale: 1,
+    });
+    expect(storage.storedSave()?.decorInventory['moss-rock']).toBe(1);
+    expect(storage.storedSave()?.decorations).toHaveLength(1);
+    expect(reasons).toEqual(['decorations']);
+    store.dispose();
+  });
+
+  it('rejects unknown, missing, prototype, x0, duplicate-id, and invalid placements calmly', () => {
+    const storage = storageWith(
+      validSave({
+        decorInventory: { 'moss-rock': 0, driftwood: 1 },
+      }),
+    );
+    const { store } = makeStore(storage);
+    const writesBefore = storage.writeAttempts;
+
+    expect(
+      store.placeDecoration({
+        type: 'unknown-item',
+        position: { x: 0, y: 0, z: 0 },
+        rotationY: 0,
+        scale: 1,
+      }),
+    ).toBe(false);
+    expect(
+      store.placeDecoration({
+        type: 'toString',
+        position: { x: 0, y: 0, z: 0 },
+        rotationY: 0,
+        scale: 1,
+      }),
+    ).toBe(false);
+    expect(
+      store.placeDecoration({
+        type: 'moss-rock',
+        position: { x: 0, y: 0, z: 0 },
+        rotationY: 0,
+        scale: 1,
+      }),
+    ).toBe(false);
+    expect(
+      store.placeDecoration({
+        id: 'dec-1',
+        type: 'driftwood',
+        position: { x: 0, y: 0, z: 0 },
+        rotationY: 0,
+        scale: 1,
+      }),
+    ).toBe(false);
+    expect(
+      store.placeDecoration({
+        type: 'driftwood',
+        position: { x: Number.NaN, y: 0, z: 0 },
+        rotationY: 0,
+        scale: 1,
+      }),
+    ).toBe(false);
+    expect(
+      store.placeDecoration({
+        type: 'driftwood',
+        position: { x: 0, y: 0, z: 0 },
+        rotationY: Number.POSITIVE_INFINITY,
+        scale: 1,
+      }),
+    ).toBe(false);
+    expect(
+      store.placeDecoration({
+        type: 'driftwood',
+        position: { x: 0, y: 0, z: 0 },
+        rotationY: 0,
+        scale: 0,
+      }),
+    ).toBe(false);
+    expect(storage.writeAttempts).toBe(writesBefore);
+    expect(store.getSave().decorations).toHaveLength(1);
+    expect(store.getSave().decorInventory.driftwood).toBe(1);
+    store.dispose();
+  });
+
+  it('stores a placed decoration back into inventory reversibly', () => {
+    const storage = storageWith(
+      validSave({
+        decorInventory: { rock_cluster: 0 },
+      }),
+    );
+    const { store } = makeStore(storage);
+    expect(store.storeDecoration('missing')).toBe(false);
+    expect(store.storeDecoration('dec-1')).toBe(true);
+    expect(store.getSave().decorations).toEqual([]);
+    expect(store.getSave().decorInventory.rock_cluster).toBe(1);
+    expect(storage.storedSave()?.decorations).toEqual([]);
+    expect(storage.storedSave()?.decorInventory.rock_cluster).toBe(1);
+    // Placing it back works and decrements again.
+    expect(
+      store.placeDecoration({
+        type: 'rock_cluster',
+        position: { x: 0, y: 0, z: 0 },
+        rotationY: 0,
+        scale: 1,
+      }),
+    ).toBe(true);
+    expect(store.getSave().decorInventory.rock_cluster).toBe(0);
+    expect(store.getSave().decorations).toHaveLength(1);
+    store.dispose();
+  });
+
+  it('moves/rotates placed decorations and passes self-excluded context to the validator', () => {
+    const seenModes: string[] = [];
+    const seenExistingCounts: number[] = [];
+    const storage = storageWith(
+      validSave({
+        decorInventory: { driftwood: 1 },
+      }),
+    );
+    const store = new TankStore(storage, {
+      now: () => NOW,
+      generateId: () => 'dec-2',
+      scheduler: new FakeScheduler(),
+      validateDecorPlacement: ({ candidate, existing, mode }) => {
+        seenModes.push(mode);
+        seenExistingCounts.push(existing.length);
+        return candidate.position.x <= 2;
+      },
+    });
+
+    // Validator rejects x > 2 on place.
+    expect(
+      store.placeDecoration({
+        type: 'driftwood',
+        position: { x: 3, y: 0, z: 0 },
+        rotationY: 0,
+        scale: 1,
+      }),
+    ).toBe(false);
+    expect(seenModes).toEqual(['place']);
+    expect(seenExistingCounts).toEqual([1]);
+
+    // Unchanged move is a calm no-op (no write, no validator call).
+    expect(
+      store.moveDecoration({
+        id: 'dec-1',
+        position: { x: 0.5, y: 0, z: -0.8 },
+        rotationY: 1.57,
+      }),
+    ).toBe(false);
+
+    // Valid move excludes self from existing (0 other items).
+    expect(
+      store.moveDecoration({
+        id: 'dec-1',
+        position: { x: 1.5, y: 0, z: -0.2 },
+        rotationY: Math.PI / 2,
+      }),
+    ).toBe(true);
+    expect(seenModes).toEqual(['place', 'move']);
+    expect(seenExistingCounts).toEqual([1, 0]);
+    expect(store.getSave().decorations[0]?.position).toEqual({ x: 1.5, y: 0, z: -0.2 });
+    expect(store.getSave().decorations[0]?.rotationY).toBe(Math.PI / 2);
+
+    // Validator rejects invalid move and leaves original intact.
+    expect(
+      store.moveDecoration({
+        id: 'dec-1',
+        position: { x: 4, y: 0, z: 0 },
+        rotationY: 0,
+      }),
+    ).toBe(false);
+    expect(store.getSave().decorations[0]?.position).toEqual({ x: 1.5, y: 0, z: -0.2 });
+    store.dispose();
+  });
+
+  it('migrates a stored v1 save to v2 on load with starter inventory once', () => {
+    const v1Json = JSON.stringify({
+      version: 1,
+      coins: 20,
+      pearls: 5,
+      theme: 'day',
+      muted: false,
+      fish: [{ id: 'f1', species: 'clownfish', name: 'Nemo', size: 1, happiness: 100 }],
+      decorations: [],
+      lastSavedAt: NOW.toISOString(),
+    });
+    const storage = new MemoryStorage({ [SAVE_STORAGE_KEY]: v1Json });
+    const { store } = makeStore(storage);
+    expect(store.loadOutcome).toBe('loaded');
+    expect(store.canPersist).toBe(true);
+    expect(store.getSave().version).toBe(2);
+    expect(store.getSave().decorInventory).toEqual(STARTER_DECOR_INVENTORY);
+    // Loaded v1 does not write eagerly until a mutator/flush runs.
+    expect(storage.writeAttempts).toBe(0);
+    // First placement persists as v2 with decremented count.
+    expect(
+      store.placeDecoration({
+        type: 'pebble-cluster',
+        position: { x: 0, y: 0, z: 0 },
+        rotationY: 0,
+        scale: 1,
+      }),
+    ).toBe(true);
+    expect(storage.storedSave()?.version).toBe(2);
+    expect(storage.storedSave()?.decorInventory['pebble-cluster']).toBe(1);
+    store.dispose();
+  });
+
+  it('keeps decor changes in memory only while corrupt/future save is preserved', () => {
+    const storage = new MemoryStorage({ [SAVE_STORAGE_KEY]: '{corrupt' });
+    const { store } = makeStore(storage);
+    expect(store.loadOutcome).toBe('corrupt-fallback');
+    expect(store.canPersist).toBe(false);
+
+    expect(
+      store.placeDecoration({
+        type: 'grass-tuft',
+        position: { x: 0, y: 0, z: 1 },
+        rotationY: 0,
+        scale: 1,
+      }),
+    ).toBe(true);
+    expect(store.getSave().decorations).toHaveLength(1);
+    expect(store.getSave().decorInventory['grass-tuft']).toBe(1);
+    expect(storage.writeAttempts).toBe(0);
+    expect(storage.data[SAVE_STORAGE_KEY]).toBe('{corrupt');
+
+    expect(store.beginNewPlay()).toBe(true);
+    expect(storage.storedSave()?.decorations).toHaveLength(1);
+    expect(storage.storedSave()?.decorInventory['grass-tuft']).toBe(1);
+    store.dispose();
+  });
+
+  it('deep-clones decorInventory in getSave() and emitted events', () => {
+    const storage = new MemoryStorage();
+    const { store } = makeStore(storage);
+    const snap = store.getSave();
+    snap.decorInventory['moss-rock'] = 999;
+    expect(store.getSave().decorInventory['moss-rock']).toBe(2);
+
+    let eventSave: SaveData | null = null;
+    store.subscribe((event) => {
+      if (event.type === 'changed') eventSave = event.save;
+    });
+    store.placeDecoration({
+      type: 'driftwood',
+      position: { x: 0, y: 0, z: 0 },
+      rotationY: 0,
+      scale: 1,
+    });
+    (eventSave as SaveData | null)!.decorInventory.driftwood = 999;
+    expect(store.getSave().decorInventory.driftwood).toBe(0);
+    store.dispose();
   });
 });
