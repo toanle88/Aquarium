@@ -1,7 +1,7 @@
 ---
 status: current
 last_verified: 2026-12-30
-verified_at_commit: 51b1805
+verified_at_commit: f884bcd
 source_files:
   - src/ui/hud.ts
   - src/ui/hud-model.ts

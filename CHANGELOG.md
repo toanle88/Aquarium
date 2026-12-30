@@ -7,6 +7,20 @@ release is tagged; until then everything lands under `Unreleased`.
 
 ## [Unreleased]
 
+- Complete the Phase 3 documentation sweep (issue #62): re-verified
+  the living Phase 3 specs ([`economy.md`](./docs/specs/economy.md),
+  [`hud.md`](./docs/specs/hud.md), [`audio.md`](./docs/specs/audio.md),
+  [`save-data.md`](./docs/specs/save-data.md),
+  [`fish-behavior.md`](./docs/specs/fish-behavior.md),
+  [`tank-scene.md`](./docs/specs/tank-scene.md),
+  [`render-loop.md`](./docs/specs/render-loop.md)) and the
+  [`web-audio.md`](./docs/standards/web-audio.md) standard against
+  the integrated #56–#61 code, repaired their
+  `verified_at_commit`/index metadata (pre-merge hashes were not
+  ancestors of the merged tree), refreshed the
+  [`docs/README.md`](./docs/README.md) index, and ticked the Phase 3
+  Docs box in [`ROADMAP.md`](./ROADMAP.md). Docs-only; no runtime
+  changes.
 - Complete the Phase 3 definition-of-done verification gate (issue #61):
   integrated the completed #59 bedtime/night-mode and #60 Web Audio
   branches, mapped every definition-of-done criterion to automated
