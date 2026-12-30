@@ -11,7 +11,8 @@ import { FoodPelletPool, PearlPool, createFishEntitiesFromSave } from './entitie
 import { TankStore } from './state/index.ts';
 import type { SaveStorage } from './state/index.ts';
 import { HAPPY_TANK_BASE_MULTIPLIER } from './systems/index.ts';
-import { TankHud } from './ui/index.ts';
+import type { TankTheme } from './types/index.ts';
+import { TankHud, nextTheme, sleepingForTheme } from './ui/index.ts';
 import {
   FeedTapTargetCalculator,
   GestureArbiter,
@@ -77,15 +78,24 @@ function init(): void {
   for (const fish of loadedFish) {
     tank.object.add(fish.object);
   }
-  // Temporary Phase 2 dev trigger (#42, removed by the Phase 3 Day/Night
-  // toggle in #59): `?night` in the URL pairs the existing Night Lamp
-  // preset with the fish-side sleeping state on the loaded fish.
-  if (new URLSearchParams(window.location.search).has('night')) {
-    tank.lighting.setMode('night');
+  // Bedtime/night mode (#59): one application point for the saved
+  // theme — the Night Lamp lighting preset plus the fish-side sleeping
+  // state on every loaded fish. Sleeping fish still wake to feed
+  // (FishEntity.setFeedingPellet clears sleeping, #42) and still
+  // generate pearls (#57): night is never a punishment.
+  function applyTheme(theme: TankTheme): void {
+    tank.lighting.setMode(theme);
+    const sleeping = sleepingForTheme(theme);
     for (const fish of loadedFish) {
-      fish.setSleeping(true);
+      fish.setSleeping(sleeping);
     }
   }
+  // Apply the saved theme NOW — the store already loaded synchronously
+  // above and the render loop has not started, so a saved night tank
+  // never flashes day first. (The saved `muted` likewise renders in
+  // the HUD below before the first frame — and presets the audio
+  // master gain below — but no AudioContext may be created on load.)
+  applyTheme(tankStore.getSave().theme);
   // Procedural Web Audio SFX (#60): created with NO AudioContext —
   // the engine constructs/resumes it only from the first user
   // gesture (pointerdown/keydown handlers below, never on load).
@@ -154,10 +164,10 @@ function init(): void {
   // `changed` events (initial snapshot via getSave()); intents return
   // through callbacks — Feed drives the GestureArbiter mode (interact
   // locks the camera off while feeding, view restores it), Day/Night
-  // and Mute persist through the store mutators. Their scene effect
-  // lands in #59; the audio effect (#60) is wired below. The Happy
-  // Tank meter shows the ×1
-  // no-decor baseline until Phase 4 drives the live multiplier.
+  // and Mute persist through the store mutators; their scene effect
+  // (#59) and audio effect (#60) are wired below. The Happy Tank meter
+  // shows the ×1 no-decor baseline until Phase 4 drives the live
+  // multiplier.
   const hud = new TankHud(document.body, {
     happyTankMultiplier: HAPPY_TANK_BASE_MULTIPLIER,
     callbacks: {
@@ -166,7 +176,7 @@ function init(): void {
         tankAudio.play('ui-tap');
       },
       onToggleDayNight: () => {
-        tankStore.setTheme(tankStore.getSave().theme === 'night' ? 'day' : 'night');
+        tankStore.setTheme(nextTheme(tankStore.getSave().theme));
         tankAudio.play('ui-tap');
       },
       onToggleMute: () => {
@@ -182,6 +192,17 @@ function init(): void {
   const unsubscribeHud = tankStore.subscribe((event) => {
     if (event.type === 'changed') {
       hud.updateFromSave(event.save);
+    }
+  });
+  // Night effects follow the store theme (#59): any theme change —
+  // the Day/Night toggle above or a future caller — re-applies the
+  // Night Lamp preset + sleeping state, so scene, HUD pressed state,
+  // and bedtime message can never disagree. (Currency changes carry
+  // an unchanged theme; re-applying would also needlessly re-sleep a
+  // fish that woke to feed, so only theme/new-play events apply.)
+  const unsubscribeTheme = tankStore.subscribe((event) => {
+    if (event.type === 'changed' && (event.reason === 'theme' || event.reason === 'new-play')) {
+      applyTheme(event.save.theme);
     }
   });
   // Persisted mute → audio (#60): every `muted` change applies to the
@@ -220,8 +241,8 @@ function init(): void {
   // immediate saves happen inside the store's currency/theme/muted
   // mutators (pearls call `addPearls` here, #57; the HUD's Day/Night +
   // Mute toggles call `setTheme`/`setMuted` through its callbacks, #58;
-  // the night-scene effect lands in #59 via the same API, and `muted`
-  // changes additionally drive the audio master gain, #60).
+  // theme changes additionally drive applyTheme above (#59), and
+  // `muted` changes additionally drive the audio master gain (#60)).
   function handleVisibilityChange(): void {
     if (document.hidden) {
       tankStore.flush();
@@ -260,6 +281,7 @@ function init(): void {
     // nothing leaks on unmount.
     tankStore.flush();
     unsubscribeHud();
+    unsubscribeTheme();
     unsubscribeAudio();
     hud.dispose();
     // Close the AudioContext and stop its nodes (#60 lifecycle rule).
