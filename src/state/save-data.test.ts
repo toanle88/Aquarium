@@ -131,10 +131,7 @@ describe('validateSaveData', () => {
       'prototype-pollution decorInventory key',
       validSave({ decorInventory: JSON.parse('{"__proto__":1}') as Record<string, number> }),
     ],
-    [
-      'constructor decorInventory key',
-      validSave({ decorInventory: { constructor: 1 } }),
-    ],
+    ['constructor decorInventory key', validSave({ decorInventory: { constructor: 1 } })],
     ['prototype decorInventory key', validSave({ decorInventory: { prototype: 1 } })],
     [
       'zero fish size',

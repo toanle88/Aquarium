@@ -45,12 +45,7 @@ export type TankLoadOutcome = 'loaded' | 'seeded' | 'corrupt-fallback' | 'future
 
 /** Why the snapshot changed; carried by `changed` events. */
 export type TankStoreChangeReason =
-  | 'coins'
-  | 'pearls'
-  | 'theme'
-  | 'muted'
-  | 'decorations'
-  | 'new-play';
+  'coins' | 'pearls' | 'theme' | 'muted' | 'decorations' | 'new-play';
 
 /** Input for placing a decoration from inventory onto the tank floor. */
 export interface PlaceDecorationInput {

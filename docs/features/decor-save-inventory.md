@@ -45,7 +45,8 @@ Out of scope: `DECOR_DEFS` catalog and meshes (#73), pure bounds/overlap/Happy T
 
 - [x] `P1-T1` Bump `SaveData` to v2 with `decorInventory`, `STARTER_DECOR_INVENTORY`, `SAVE_MIGRATIONS[1]`, validation, and unit tests (`3f55d43`) — deliverable: `src/types/save.ts`, `src/types/index.ts`, `src/state/save-data.ts`, `src/state/save-data.test.ts`, `src/state/index.ts`; verify: `pnpm test`, `pnpm typecheck`, `pnpm lint`; commit: `feat(state): add v2 decorInventory migration and validation [P1-T1]`
 - [x] `P1-T2` Add `TankStore` decor mutators (`placeDecoration`, `moveDecoration`, `storeDecoration`), `decorations` change reason, `decorInventory` deep-cloning, starter seeding, validator hook, and unit tests (`ca98f0f`) — deliverable: `src/state/tank-store.ts`, `src/state/tank-store.test.ts`, `src/state/index.ts`; verify: `pnpm test`, `pnpm typecheck`, `pnpm lint`; commit: `feat(state): add decoration inventory mutators to TankStore [P1-T2]`
-- [x] `P1-T3` Update `docs/specs/save-data.md` and `docs/README.md` with the v2 contract, starter counts, migration, and decor mutator rules — deliverable: `docs/specs/save-data.md`, `docs/README.md`; verify: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `git diff --check`; commit: `docs(specs): document v2 decor inventory contract and store mutators [P1-T3]`
+- [x] `P1-T3` Update `docs/specs/save-data.md` and `docs/README.md` with the v2 contract, starter counts, migration, and decor mutator rules (`04a9415`) — deliverable: `docs/specs/save-data.md`, `docs/README.md`; verify: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `git diff --check`; commit: `docs(specs): document v2 decor inventory contract and store mutators [P1-T3]`
+- [x] `P1-R1` Fix Prettier formatting in `src/state/save-data.test.ts` and `src/state/tank-store.ts` — deliverable: `src/state/save-data.test.ts`, `src/state/tank-store.ts`; verify: `pnpm exec prettier --check src/state/save-data.test.ts src/state/tank-store.ts`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`; commit: `fix(state): format save-data.test.ts and tank-store.ts with Prettier [P1-R1]`
 
 ## Decisions and changes
 
@@ -62,6 +63,18 @@ Out of scope: `DECOR_DEFS` catalog and meshes (#73), pure bounds/overlap/Happy T
 - Note: `docs/specs/aquascaping.md` will be created in sibling docs sub-issue #79 (linking back to `docs/specs/save-data.md` and the decisions recorded here).
 
 ## Quality gates
+
+### Cycle 1 (at `04a9415`)
+
+| Gate | Status | Evidence / Findings |
+| --- | --- | --- |
+| 1. Requirement Check | PASS | REQ-1–REQ-6 satisfied across `src/types/save.ts`, `src/state/save-data.ts`, `src/state/tank-store.ts`, tests, `docs/specs/save-data.md`, and `docs/README.md`. |
+| 2. Test Quality Check | PASS | `pnpm test`: 24/24 files, 286/286 tests pass (44 in `save-data.test.ts`, 27 in `tank-store.test.ts`). Happy paths, edge cases, v1→v2 migration, no-re-grant, prototype keys, blocked writes, and self-excluded move verified. |
+| 3. Standard Quality Check | FAIL | `pnpm format` flagged `src/state/save-data.test.ts` and `src/state/tank-store.ts` (plus unrelated pre-existing `opencode.json`). `pnpm lint`, `pnpm typecheck`, `pnpm build`, and `git diff --check` all exited 0. |
+| 4. Security Review | PASS | Prototype-pollution keys (`__proto__`, `constructor`, `prototype`) rejected in `validateDecorInventory`; `hasOwnInventoryKey` uses `Object.prototype.hasOwnProperty.call`; no external deps, network, or secrets. |
+| 5. Code Review | PASS | Defensive cloning for `decorInventory`, `candidate`, and `existing`; clean calm no-ops; zero per-frame allocations; fail-soft auto-save matches existing mutators. |
+
+### Cycle 2 (after `P1-R1`)
 
 | Gate | Status | Evidence / Findings |
 | --- | --- | --- |
