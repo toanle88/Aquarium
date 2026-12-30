@@ -1,7 +1,7 @@
 ---
 status: current
-last_verified: 2026-12-29
-verified_at_commit: e6165f9
+last_verified: 2026-12-30
+verified_at_commit: f884bcd
 source_files:
   - src/core/constants.ts
   - src/world/tank-scene.ts

@@ -1,7 +1,7 @@
 ---
 status: current
-last_verified: 2026-12-29
-verified_at_commit: 10f8675
+last_verified: 2026-12-30
+verified_at_commit: f884bcd
 source_files:
   - src/audio/tank-audio.ts
   - src/audio/sound-events.ts
