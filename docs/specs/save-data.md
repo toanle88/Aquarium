@@ -1,13 +1,14 @@
 ---
 status: current
 last_verified: 2026-12-30
-verified_at_commit: f884bcd
+verified_at_commit: ca98f0f
 source_files:
   - src/state/save-data.ts
   - src/state/save-data.test.ts
   - src/state/tank-store.ts
   - src/state/tank-store.test.ts
   - src/types/save.ts
+  - src/types/index.ts
   - src/main.ts
 ---
 
@@ -26,24 +27,30 @@ not redefine it.
   casually: renaming orphans existing tanks.
 - Nothing is persisted anywhere else. No trackers/analytics, no network
   (hard invariants in `AGENTS.md`).
-- Concept-derived fields (tank level/XP, decor inventory counts,
-  per-fish fed stats) are **not** in v1; they join only via a migration
-  (below) once the Phase 0 concept decision approves them.
+- Concept-derived fields not yet approved (tank level/XP, per-fish fed
+  stats) are **not** in the schema; they join only via a migration
+  (below) once approved. `decorInventory` (Phase 4, #72) joined in
+  **v2** via `SAVE_MIGRATIONS[1]`.
 
 ## Versioning & migration
 
 - `SaveData.version` is a positive integer schema version.
   `CURRENT_SAVE_VERSION` (in `src/state/save-data.ts`) is the only
-  definition of "current"; it starts at `1`.
+  definition of "current"; it is currently `2`.
 - Every write stamps `version: CURRENT_SAVE_VERSION` and a fresh
   `lastSavedAt` (ISO 8601) via `serializeSaveData`.
 - Migrations are single steps `v → v+1` registered in `SAVE_MIGRATIONS`.
   Loading an older save walks the chain step by step
   (`migrateSaveData`), then re-validates against the current schema;
   the result must land exactly on the current version.
-- To ship v2: write the v1→v2 step, register it under key `1`, bump
-  `CURRENT_SAVE_VERSION` to `2`. Never change a released version's
-  meaning, and never skip a step.
+- **v1 → v2 (`SAVE_MIGRATIONS[1]`, Phase 4 #72):** adds
+  `decorInventory: DecorInventory` (`Record<string, number>`) and grants
+  `STARTER_DECOR_INVENTORY` exactly once to existing v1 saves (returned
+  as a fresh copy). Existing v2 saves — including empty `{}` or all-zero
+  counts — never re-run the migration and are never re-granted on load.
+- To ship future versions (e.g. v3): write the v2→v3 step, register it
+  under key `2`, bump `CURRENT_SAVE_VERSION` to `3`. Never change a
+  released version's meaning, and never skip a step.
 - **Future saves are never downgraded.** A save with
   `version > CURRENT_SAVE_VERSION` migrates to `null` (loads as a fresh
   tank — see fallback). `TankStore` therefore never auto-overwrites a
@@ -55,7 +62,8 @@ not redefine it.
 Loading never crashes the game (zero-stress for kids):
 
 - `parseSaveData` / `loadSaveData` return a **fresh tank**
-  (`createFreshSave`: 0 coins/pearls, day, unmuted, no fish/decor) for:
+  (`createFreshSave`: 0 coins/pearls, day, unmuted, no fish/decor,
+  empty `decorInventory: {}`) for:
   missing value, invalid JSON, failed validation, a missing/throwing
   migration step, a future version, or storage that throws on read.
 - `migrateSaveData` / `validateSaveData` return `null` for the same
@@ -74,7 +82,10 @@ are integers ≥ 0; `theme` is `"day"` or `"night"`; `muted` is boolean;
 `lastSavedAt` is a parseable date string; `fish`/`decorations` are
 arrays whose entries have non-empty unique `id` strings (unique within
 each collection), non-empty `species`/`type` references, a string fish
-`name`, finite positions/rotations, and positive `size`/`scale`.
+`name`, finite positions/rotations, and positive `size`/`scale`;
+`decorInventory` is a plain object mapping non-empty keys (rejecting
+prototype-pollution keys `__proto__`, `constructor`, `prototype`) to
+non-negative safe integer counts.
 Happiness is clamped into `[0, 100]` (positive-only; never a penalty).
 Unknown extra fields are stripped on load (forward-compatible within a
 version). Any failed rule rejects the whole save — partial loads are
@@ -115,26 +126,46 @@ stay distinguishable (`TankLoadOutcome`):
 - **Starter tank** (`createStarterSave`): `clownfish` + `neon-tetra`
   (the Phase 2 catalog entries) at `FishDef.defaultSize` with the
   defs' display names and `generateSaveId()` IDs, 0 coins/pearls, day,
-  unmuted. Seeding persists those IDs at once, so a reload loads the
-  same fish (`loaded`) and never re-seeds or duplicates them. A usable
-  save with an empty fish list is still `loaded` — seeding never
-  overrides it.
+  unmuted, **inventory-only** decorations (`decorations: []`), and a
+  fresh copy of `STARTER_DECOR_INVENTORY` (9 items across all 3 layers):
+  - foreground: `pebble-cluster: 2`, `grass-tuft: 2`
+  - midground: `moss-rock: 2`, `driftwood: 1`
+  - background: `stem-plant: 2`
+  Seeding persists those IDs and counts at once, so a reload loads the
+  same tank (`loaded`) and never re-seeds or duplicates them. A usable
+  v2 save with an empty fish list or empty/zero `decorInventory` is
+  still `loaded` — seeding never overrides it.
 - **Auto-save triggers.** Mutators save immediately after applying:
   `addCoins`/`addPearls` (positive safe integers only; invalid or
-  unchanged values are calm no-ops) and `setTheme`/`setMuted`
-  (changed values only). A periodic timer (~30 s, injectable
+  unchanged values are calm no-ops), `setTheme`/`setMuted`
+  (changed values only), and the Phase 4 (#72) decor mutators:
+  - `placeDecoration(input)`: decrements `decorInventory[type]` by 1
+    and appends to `decorations`. Unknown/missing/prototype keys, `x0`
+    items, duplicate IDs, non-finite coordinates/rotations, non-positive
+    scales, and validator-rejected placements are calm no-ops.
+  - `moveDecoration(input)`: updates position/rotation of an existing
+    placed item (with self excluded from the validator's `existing`
+    list). Unknown IDs, non-finite values, unchanged transforms, and
+    validator-rejected moves are calm no-ops.
+  - `storeDecoration(id)`: removes a placed item and returns 1 to
+    `decorInventory[type]` (reversible — no destroy/delete in Phase 4).
+    Unknown IDs are calm no-ops.
+  An optional `validateDecorPlacement` callback in `TankStoreOptions`
+  lets sibling issue #74 plug in the pure `systems/` bounds/overlap
+  rules without the store trusting the UI layer.
+  A periodic timer (~30 s, injectable
   scheduler) flushes **dirty-only** — never per frame. `main.ts`
   additionally flushes on `visibilitychange`-hidden (registered
   before the render loop's pause listener) and on `pagehide`
-  **before** loop disposal, then disposes the store. Purchase/
-  placement/rename triggers arrive with their phases and call the
-  same mutators.
+  **before** loop disposal, then disposes the store. Purchase/rename
+  triggers arrive with their phases and call the same mutators.
 - **Fail-soft.** A failed `saveToStorage` never throws or punishes
   play: the snapshot stays dirty, a `save-failed` event is emitted,
   and the next mutator/periodic/`flush()` retries the write.
 - **Events.** `subscribe()` delivers typed `changed` (with reason:
-  `coins`/`pearls`/`theme`/`muted`/`new-play`) and `save-failed`
-  events carrying defensive snapshot copies; a throwing listener is
+  `coins`/`pearls`/`theme`/`muted`/`decorations`/`new-play`) and `save-failed`
+  events carrying defensive snapshot copies (including deep-cloned
+  `decorInventory`); a throwing listener is
   isolated and cannot crash play or starve other listeners. The
   initial tank is read via `getSave()`/`loadOutcome`. `ui/` and
   entities subscribe through this public API only (dependency rules

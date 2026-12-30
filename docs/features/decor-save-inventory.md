@@ -44,8 +44,8 @@ Out of scope: `DECOR_DEFS` catalog and meshes (#73), pure bounds/overlap/Happy T
 ### Phase 1: v2 Save Schema, Inventory Migration & Store Mutators
 
 - [x] `P1-T1` Bump `SaveData` to v2 with `decorInventory`, `STARTER_DECOR_INVENTORY`, `SAVE_MIGRATIONS[1]`, validation, and unit tests (`3f55d43`) — deliverable: `src/types/save.ts`, `src/types/index.ts`, `src/state/save-data.ts`, `src/state/save-data.test.ts`, `src/state/index.ts`; verify: `pnpm test`, `pnpm typecheck`, `pnpm lint`; commit: `feat(state): add v2 decorInventory migration and validation [P1-T1]`
-- [x] `P1-T2` Add `TankStore` decor mutators (`placeDecoration`, `moveDecoration`, `storeDecoration`), `decorations` change reason, `decorInventory` deep-cloning, starter seeding, validator hook, and unit tests — deliverable: `src/state/tank-store.ts`, `src/state/tank-store.test.ts`, `src/state/index.ts`; verify: `pnpm test`, `pnpm typecheck`, `pnpm lint`; commit: `feat(state): add decoration inventory mutators to TankStore [P1-T2]`
-- [ ] `P1-T3` Update `docs/specs/save-data.md` and `docs/README.md` with the v2 contract, starter counts, migration, and decor mutator rules — deliverable: `docs/specs/save-data.md`, `docs/README.md`; verify: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `git diff --check`; commit: `docs(specs): document v2 decor inventory contract and store mutators [P1-T3]`
+- [x] `P1-T2` Add `TankStore` decor mutators (`placeDecoration`, `moveDecoration`, `storeDecoration`), `decorations` change reason, `decorInventory` deep-cloning, starter seeding, validator hook, and unit tests (`ca98f0f`) — deliverable: `src/state/tank-store.ts`, `src/state/tank-store.test.ts`, `src/state/index.ts`; verify: `pnpm test`, `pnpm typecheck`, `pnpm lint`; commit: `feat(state): add decoration inventory mutators to TankStore [P1-T2]`
+- [x] `P1-T3` Update `docs/specs/save-data.md` and `docs/README.md` with the v2 contract, starter counts, migration, and decor mutator rules — deliverable: `docs/specs/save-data.md`, `docs/README.md`; verify: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `git diff --check`; commit: `docs(specs): document v2 decor inventory contract and store mutators [P1-T3]`
 
 ## Decisions and changes
 
@@ -57,8 +57,8 @@ Out of scope: `DECOR_DEFS` catalog and meshes (#73), pure bounds/overlap/Happy T
 
 ## Spec updates
 
-- [ ] `docs/specs/save-data.md` updated for v2 `decorInventory`, `SAVE_MIGRATIONS[1]`, starter counts, and decor store mutators; metadata (`last_verified`, `verified_at_commit`, `source_files`) bumped
-- [ ] `docs/README.md` index row for `specs/save-data.md` updated
+- [x] `docs/specs/save-data.md` updated for v2 `decorInventory`, `SAVE_MIGRATIONS[1]`, starter counts, and decor store mutators; metadata (`last_verified`, `verified_at_commit`, `source_files`) bumped
+- [x] `docs/README.md` index row for `specs/save-data.md` updated
 - Note: `docs/specs/aquascaping.md` will be created in sibling docs sub-issue #79 (linking back to `docs/specs/save-data.md` and the decisions recorded here).
 
 ## Quality gates
