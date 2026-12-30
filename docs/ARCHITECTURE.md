@@ -81,8 +81,8 @@ save). The render loop + `Entity` lifecycle (#7,
 [`docs/specs/tank-scene.md`](./specs/tank-scene.md)) fills `world/` with the
 implemented `tank-scene.ts`, `lighting.ts`, `camera.ts`, `gestures.ts`, and
 `atmosphere.ts` modules (glass box, plinth, water surface, sand, backdrops,
-constrained camera, day/night-ready lights, pooled bubbles, and sand
-caustics). The Phase 0 demo entity was removed once the tank scene landed.
+constrained camera, day/night lights (driven by the #59 toggle),
+pooled bubbles, and sand caustics). The Phase 0 demo entity was removed once the tank scene landed.
 Catalog-backed procedural fish entities now live in `entities/` (#37) against
 the same contract; the pure Phase 2 fish rules live in `systems/`
 (autonomous steering #38, sinusoidal wag #39, tap-to-feed decisions #40,
@@ -94,12 +94,14 @@ lifecycle/tap rules in `systems/economy.ts`, fixed-cap presentation in
 `entities/pearls.ts`, collection wired to `TankStore.addPearls` in
 `main.ts` — see [`docs/specs/economy.md`](./specs/economy.md)); the
 HUD (#58) renders counters/toggles from `TankStore` events with Feed
-driving `GestureArbiter` modes — see
-[`docs/specs/hud.md`](./specs/hud.md)); procedural Web Audio SFX
+driving `GestureArbiter` modes, and bedtime/night mode (#59) applies
+the persisted `theme` (Night Lamp lighting + sleeping fish + bedtime
+message) in `main.ts` before the first frame and on theme changes —
+see [`docs/specs/hud.md`](./specs/hud.md)); procedural Web Audio SFX
 (#60: pure event map/gate in `audio/sound-events.ts`, lazy
 gesture-only `TankAudio` engine in `audio/tank-audio.ts`, wired only
-in `main.ts` — see
-[`docs/specs/audio.md`](./specs/audio.md)); only later-phase systems
+in `main.ts` — see [`docs/specs/audio.md`](./specs/audio.md)); only
+later-phase systems
 (decor, shop) remain placeholders.
 
 ## Folder map

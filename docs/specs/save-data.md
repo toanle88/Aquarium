@@ -1,7 +1,7 @@
 ---
 status: current
-last_verified: 2026-12-29
-verified_at_commit: 10f8675
+last_verified: 2026-12-30
+verified_at_commit: 51b1805
 source_files:
   - src/state/save-data.ts
   - src/state/save-data.test.ts
@@ -140,7 +140,11 @@ stay distinguishable (`TankLoadOutcome`):
   entities subscribe through this public API only (dependency rules
   in `docs/ARCHITECTURE.md`); call sites: pearls via `addPearls`
   (#57), the HUD counters/toggles via subscription + `setTheme`/
-  `setMuted` callbacks (#58, see [`hud.md`](./hud.md)); the audio
-  effect landed in #60 (`muted` changes drive the `TankAudio` master
-  gain via subscription, initial value from `getSave()` — see
-  [`audio.md`](./audio.md)); the night-scene effect follows in #59.
+  `setMuted` callbacks (#58, see [`hud.md`](./hud.md)). The persisted
+  `theme` now also drives the night scene on load and on every
+  `theme` change (#59: Night Lamp preset + sleeping fish, applied in
+  `main.ts` before the first frame), and the audio effect landed in
+  #60 (`muted` changes drive the `TankAudio` master gain via
+  subscription, initial value from `getSave()` — see
+  [`audio.md`](./audio.md)). No schema change was needed —
+  `theme`/`muted` were in the v1 contract from the start.
