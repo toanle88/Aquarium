@@ -7,6 +7,7 @@
 // Vitest-testable in Node. Runtime wiring (auto-save triggers, store
 // events) lands in Phase 3 (ROADMAP §Phase 3) against these functions.
 import type {
+  DecorInventory,
   SaveData,
   SavedDecoration,
   SavedFish,
@@ -20,7 +21,23 @@ export const SAVE_STORAGE_KEY = 'little-reef-save-v1';
 
 /** Current save schema version. Bump ONLY by adding a migration step
  *  (see SAVE_MIGRATIONS) — never change the meaning of a version. */
-export const CURRENT_SAVE_VERSION = 1;
+export const CURRENT_SAVE_VERSION = 2;
+
+/**
+ * One-time starter decoration inventory granted to newly seeded tanks
+ * and to v1 saves migrating to v2 (Phase 4, #72). Counts cover all
+ * three aquascaping layers (9 items total):
+ * - foreground: pebble-cluster (2), grass-tuft (2)
+ * - midground:  moss-rock (2), driftwood (1)
+ * - background: stem-plant (2)
+ */
+export const STARTER_DECOR_INVENTORY: Readonly<DecorInventory> = Object.freeze({
+  'pebble-cluster': 2,
+  'moss-rock': 2,
+  driftwood: 1,
+  'grass-tuft': 2,
+  'stem-plant': 2,
+});
 
 /** Minimal storage surface this module needs (a subset of `Storage`),
  *  so tests can inject faults without a DOM. */
@@ -36,14 +53,22 @@ export type SaveMigration = (save: unknown) => unknown;
 
 /**
  * Ordered migration chain: `SAVE_MIGRATIONS[n]` upgrades a v`n` save to
- * v`n+1`. Empty today because v1 is the first schema; when v2 ships,
- * add step `1` here and bump `CURRENT_SAVE_VERSION` — older saves then
- * walk 1 → 2 automatically, and a missing step fails safe (fresh tank).
+ * v`n+1`. v1 → v2 adds `decorInventory` with the one-time starter
+ * grant; v2 saves are never re-granted on load.
  */
-export const SAVE_MIGRATIONS: Readonly<Record<number, SaveMigration>> = {};
+export const SAVE_MIGRATIONS: Readonly<Record<number, SaveMigration>> = {
+  1: (save) => {
+    if (!isPlainRecord(save)) return null;
+    return {
+      ...save,
+      version: 2,
+      decorInventory: { ...STARTER_DECOR_INVENTORY },
+    };
+  },
+};
 
-/** A brand-new tank: no currency, no fish/decor yet (Phase 3 may seed
- *  starter contents when it wires persistence into the game). */
+/** A brand-new tank: no currency, no fish/decor/inventory yet
+ *  (`createStarterSave` in tank-store.ts seeds starter contents). */
 export function createFreshSave(now: Date = new Date()): SaveData {
   return {
     version: CURRENT_SAVE_VERSION,
@@ -53,6 +78,7 @@ export function createFreshSave(now: Date = new Date()): SaveData {
     muted: false,
     fish: [],
     decorations: [],
+    decorInventory: {},
     lastSavedAt: now.toISOString(),
   };
 }
@@ -118,6 +144,19 @@ function validateSavedDecoration(value: unknown): SavedDecoration | null {
   return { id, type, position: validPosition, rotationY, scale };
 }
 
+const FORBIDDEN_INVENTORY_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+function validateDecorInventory(value: unknown): DecorInventory | null {
+  if (!isPlainRecord(value)) return null;
+  const result: DecorInventory = {};
+  for (const [key, count] of Object.entries(value)) {
+    if (key.length === 0 || FORBIDDEN_INVENTORY_KEYS.has(key)) return null;
+    if (typeof count !== 'number' || !Number.isSafeInteger(count) || count < 0) return null;
+    result[key] = count;
+  }
+  return result;
+}
+
 function hasUniqueIds(ids: readonly string[]): boolean {
   return new Set(ids).size === ids.length;
 }
@@ -130,7 +169,8 @@ function hasUniqueIds(ids: readonly string[]): boolean {
  */
 export function validateSaveData(value: unknown): SaveData | null {
   if (!isPlainRecord(value)) return null;
-  const { version, coins, pearls, theme, muted, fish, decorations, lastSavedAt } = value;
+  const { version, coins, pearls, theme, muted, fish, decorations, decorInventory, lastSavedAt } =
+    value;
 
   if (!isNonNegativeInteger(version) || version < 1) return null;
   if (!isNonNegativeInteger(coins) || !isNonNegativeInteger(pearls)) return null;
@@ -155,6 +195,9 @@ export function validateSaveData(value: unknown): SaveData | null {
   }
   if (!hasUniqueIds(validDecorations.map((entry) => entry.id))) return null;
 
+  const validDecorInventory = validateDecorInventory(decorInventory);
+  if (validDecorInventory === null) return null;
+
   const validTheme: TankTheme = theme;
   return {
     version,
@@ -164,6 +207,7 @@ export function validateSaveData(value: unknown): SaveData | null {
     muted,
     fish: validFish,
     decorations: validDecorations,
+    decorInventory: validDecorInventory,
     lastSavedAt,
   };
 }

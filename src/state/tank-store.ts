@@ -13,6 +13,7 @@ import type { SaveData, SavedFish, TankTheme } from '../types/save.ts';
 import {
   CURRENT_SAVE_VERSION,
   SAVE_STORAGE_KEY,
+  STARTER_DECOR_INVENTORY,
   createFreshSave,
   generateSaveId,
   migrateSaveData,
@@ -84,6 +85,7 @@ function cloneSave(save: SaveData): SaveData {
       ...decoration,
       position: { ...decoration.position },
     })),
+    decorInventory: { ...save.decorInventory },
   };
 }
 
@@ -135,6 +137,7 @@ export function createStarterSave(
   return {
     ...createFreshSave(now),
     fish: STARTER_FISH_SPECIES_IDS.map((speciesId) => starterFish(speciesId, generateId)),
+    decorInventory: { ...STARTER_DECOR_INVENTORY },
   };
 }
 

@@ -6,6 +6,7 @@ import type { SaveData } from '../types/save.ts';
 import {
   CURRENT_SAVE_VERSION,
   SAVE_STORAGE_KEY,
+  STARTER_DECOR_INVENTORY,
   createFreshSave,
   generateSaveId,
   loadSaveData,
@@ -36,6 +37,7 @@ function validSave(overrides: Partial<SaveData> = {}): SaveData {
         scale: 1.1,
       },
     ],
+    decorInventory: { ...STARTER_DECOR_INVENTORY },
     lastSavedAt: NOW.toISOString(),
     ...overrides,
   };
@@ -51,6 +53,7 @@ describe('createFreshSave', () => {
     expect(fresh.muted).toBe(false);
     expect(fresh.fish).toEqual([]);
     expect(fresh.decorations).toEqual([]);
+    expect(fresh.decorInventory).toEqual({});
     expect(fresh.lastSavedAt).toBe(NOW.toISOString());
   });
 });
@@ -118,6 +121,21 @@ describe('validateSaveData', () => {
         ],
       }),
     ],
+    ['missing decorInventory', { ...validSave(), decorInventory: undefined }],
+    ['array decorInventory', { ...validSave(), decorInventory: [] }],
+    ['negative decorInventory count', validSave({ decorInventory: { 'moss-rock': -1 } })],
+    ['fractional decorInventory count', validSave({ decorInventory: { 'moss-rock': 1.5 } })],
+    ['non-numeric decorInventory count', { ...validSave(), decorInventory: { 'moss-rock': '2' } }],
+    ['empty decorInventory key', validSave({ decorInventory: { '': 1 } })],
+    [
+      'prototype-pollution decorInventory key',
+      validSave({ decorInventory: JSON.parse('{"__proto__":1}') as Record<string, number> }),
+    ],
+    [
+      'constructor decorInventory key',
+      validSave({ decorInventory: { constructor: 1 } }),
+    ],
+    ['prototype decorInventory key', validSave({ decorInventory: { prototype: 1 } })],
     [
       'zero fish size',
       validSave({ fish: [{ id: 'f', species: 'guppy', name: 'A', size: 0, happiness: 10 }] }),
@@ -147,6 +165,53 @@ describe('migrateSaveData', () => {
     });
     expect(result?.version).toBe(3);
     expect(result?.coins).toBe(42);
+  });
+
+  it('migrates v1 saves to v2 by granting the starter decor inventory once', () => {
+    const v1 = {
+      version: 1,
+      coins: 15,
+      pearls: 8,
+      theme: 'night',
+      muted: true,
+      fish: [{ id: 'fish-1', species: 'clownfish', name: 'Nemo', size: 1, happiness: 90 }],
+      decorations: [],
+      lastSavedAt: NOW.toISOString(),
+    };
+    const migrated = migrateSaveData(v1);
+    expect(migrated).not.toBeNull();
+    expect(migrated?.version).toBe(2);
+    expect(migrated?.coins).toBe(15);
+    expect(migrated?.pearls).toBe(8);
+    expect(migrated?.theme).toBe('night');
+    expect(migrated?.muted).toBe(true);
+    expect(migrated?.decorInventory).toEqual(STARTER_DECOR_INVENTORY);
+    // Returning a fresh copy: mutating it must not touch STARTER_DECOR_INVENTORY.
+    if (migrated) migrated.decorInventory['moss-rock'] = 0;
+    expect(STARTER_DECOR_INVENTORY['moss-rock']).toBe(2);
+  });
+
+  it('never re-grants starter inventory to an existing v2 save with empty or zero counts', () => {
+    const emptyV2 = validSave({ version: 2, decorInventory: {} });
+    expect(migrateSaveData(emptyV2)?.decorInventory).toEqual({});
+
+    const zeroedV2 = validSave({
+      version: 2,
+      decorInventory: {
+        'pebble-cluster': 0,
+        'moss-rock': 0,
+        driftwood: 0,
+        'grass-tuft': 0,
+        'stem-plant': 0,
+      },
+    });
+    expect(migrateSaveData(zeroedV2)?.decorInventory).toEqual({
+      'pebble-cluster': 0,
+      'moss-rock': 0,
+      driftwood: 0,
+      'grass-tuft': 0,
+      'stem-plant': 0,
+    });
   });
 
   it('fails safe when a migration step is missing or throws', () => {

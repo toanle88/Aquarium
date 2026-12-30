@@ -5,6 +5,7 @@ export {
   CURRENT_SAVE_VERSION,
   SAVE_MIGRATIONS,
   SAVE_STORAGE_KEY,
+  STARTER_DECOR_INVENTORY,
   createFreshSave,
   generateSaveId,
   loadSaveData,

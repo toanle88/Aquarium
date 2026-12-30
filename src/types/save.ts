@@ -38,6 +38,9 @@ export interface SavedDecoration {
   scale: number;
 }
 
+/** Owned unplaced decoration counts keyed by DecorDef id (v2+). */
+export type DecorInventory = Record<string, number>;
+
 /** The full tank state persisted to localStorage as JSON. */
 export interface SaveData {
   version: number;
@@ -47,5 +50,6 @@ export interface SaveData {
   muted: boolean;
   fish: SavedFish[];
   decorations: SavedDecoration[];
+  decorInventory: DecorInventory;
   lastSavedAt: string;
 }

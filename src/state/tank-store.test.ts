@@ -94,6 +94,7 @@ function validSave(overrides: Partial<SaveData> = {}): SaveData {
         scale: 1.1,
       },
     ],
+    decorInventory: {},
     lastSavedAt: NOW.toISOString(),
     ...overrides,
   };
