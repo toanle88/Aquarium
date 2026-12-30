@@ -452,8 +452,8 @@ export class FishEntity implements Entity {
 
   /**
    * Put a fish to sleep (calm drifting + Zzz, #42) or wake it, restoring
-   * normal activity factors. Phase 3's Day/Night toggle will drive this;
-   * sleeping is never a penalty.
+   * normal activity factors. The Day/Night toggle drives this from the
+   * persisted theme (#59); sleeping is never a penalty.
    */
   setSleeping(sleeping: boolean): void {
     if (!this.#disposed) {

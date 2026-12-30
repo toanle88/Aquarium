@@ -77,31 +77,33 @@ export function isNightThemePressed(theme: TankTheme): boolean {
   return theme === 'night';
 }
 
-/** Short bedtime copy shown in night theme (issue #59). English,
- *  icon-first HUD: one calm sentence, no reading burden beyond it. */
-export const BEDTIME_MESSAGE = 'Good night, little fish. Sweet dreams!';
+/** Mute toggle is pressed exactly when muted. */
+export function isMutedPressed(muted: boolean): boolean {
+  return muted === true;
+}
 
 /**
- * Bedtime message for a theme: the message in night, `null` in day
- * (dismissed). Any non-night value (including invalid runtime data)
- * yields no message — night copy can never leak into day play.
+ * Gentle bedtime copy shown in night theme (issue #59). Short English,
+ * pre-reader friendly (the Phase 0 concept decision: English,
+ * icon-first) — a calm goodnight, never a warning or punishment.
+ */
+export const BEDTIME_MESSAGE = 'Good night, little fish. Time to rest.';
+
+/**
+ * The bedtime message for a theme: shown only at night, dismissed
+ * (null → cleared/hidden) on return to day.
  */
 export function bedtimeMessageForTheme(theme: TankTheme): string | null {
   return theme === 'night' ? BEDTIME_MESSAGE : null;
 }
 
-/** The theme the Day/Night toggle switches to: night → day, else night. */
+/** The opposite theme — what the Day/Night toggle switches to. */
 export function nextTheme(theme: TankTheme): TankTheme {
   return theme === 'night' ? 'day' : 'night';
 }
 
-/** Fish sleep exactly in the night theme (issue #59): the single
- *  derivation `main.ts` feeds to `FishEntity.setSleeping`. */
+/** Fish sleep exactly in the night theme (the toggle drives the
+ *  fish-side sleeping state from the same theme, issue #59). */
 export function sleepingForTheme(theme: TankTheme): boolean {
   return theme === 'night';
-}
-
-/** Mute toggle is pressed exactly when muted. */
-export function isMutedPressed(muted: boolean): boolean {
-  return muted === true;
 }

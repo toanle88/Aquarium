@@ -74,8 +74,10 @@ function createTextSpan(className: string, text: string): HTMLSpanElement {
  * renders from setters, and reports clicks through callbacks. The Feed
  * toggle state is owned here (no save field exists for it); theme/
  * muted rendering is store-driven via `updateFromSave`/`setTheme`/
- * `setMuted`. Event-driven only — no per-frame work. `dispose()`
- * removes every listener and the root element; idempotent.
+ * `setMuted`, and the gentle bedtime message (#59) follows the theme:
+ * shown at night (`aria-live="polite"`), cleared + hidden by day.
+ * Event-driven only — no per-frame work. `dispose()` removes every
+ * listener and the root element; idempotent.
  */
 export class TankHud {
   readonly #root: HTMLDivElement;
@@ -84,12 +86,13 @@ export class TankHud {
   readonly #pearlCounter: HTMLSpanElement;
   readonly #meter: HTMLDivElement;
   readonly #hearts: HTMLSpanElement[] = [];
+  readonly #bedtimeRow: HTMLDivElement;
+  readonly #bedtimeMessage: HTMLParagraphElement;
   readonly #dayNightButton: HTMLButtonElement;
   readonly #dayNightIcon: HTMLSpanElement;
   readonly #muteButton: HTMLButtonElement;
   readonly #muteIcon: HTMLSpanElement;
   readonly #feedButton: HTMLButtonElement;
-  readonly #bedtimeMessage: HTMLDivElement;
   #feedActive = false;
   #disposed = false;
 
@@ -136,14 +139,18 @@ export class TankHud {
     toggles.append(this.#dayNightButton, this.#muteButton);
     topRow.append(counters, this.#meter, toggles);
 
-    // Gentle bedtime message (#59): shown only in the night theme,
-    // `aria-live="polite"` so screen readers announce it without
-    // interrupting; hidden + cleared on return to day (see setTheme).
-    // Non-interactive chrome: never re-enables pointer events.
-    this.#bedtimeMessage = document.createElement('div');
+    // Bedtime message (#59): a polite live region under the top row,
+    // shown only in the night theme. Non-interactive text (the root
+    // is pointer-events: none and it never opts back in).
+    this.#bedtimeRow = document.createElement('div');
+    this.#bedtimeRow.className = 'hud-bedtime-row';
+    this.#bedtimeRow.hidden = true;
+    this.#bedtimeMessage = document.createElement('p');
     this.#bedtimeMessage.className = 'hud-bedtime';
     this.#bedtimeMessage.setAttribute('aria-live', 'polite');
+    this.#bedtimeMessage.setAttribute('aria-atomic', 'true');
     this.#bedtimeMessage.hidden = true;
+    this.#bedtimeRow.append(this.#bedtimeMessage);
 
     // Bottom dock: Feed (working toggle), Shop + Decorate placeholders.
     const dock = document.createElement('nav');
@@ -162,7 +169,7 @@ export class TankHud {
     );
     dock.append(this.#feedButton, shopButton, decorateButton);
 
-    this.#root.append(topRow, this.#bedtimeMessage, dock);
+    this.#root.append(topRow, this.#bedtimeRow, dock);
     parent.append(this.#root);
 
     // Calm defaults so the HUD is never blank before the first
@@ -202,8 +209,11 @@ export class TankHud {
     this.#pearlCounter.textContent = formatHudCounter(pearls);
   }
 
-  /** Render the Day/Night toggle (`aria-pressed` = night active) and
-   *  the bedtime message (shown in night, hidden + cleared in day). */
+  /**
+   * Render the Day/Night toggle (`aria-pressed` = night active) and
+   * the bedtime message (#59): visible with the gentle copy at night,
+   * cleared and hidden again on return to day.
+   */
   setTheme(theme: TankTheme): void {
     if (this.#disposed) {
       return;
@@ -215,9 +225,12 @@ export class TankHud {
     if (message === null) {
       this.#bedtimeMessage.textContent = '';
       this.#bedtimeMessage.hidden = true;
+      this.#bedtimeRow.hidden = true;
     } else {
-      this.#bedtimeMessage.textContent = message;
+      // Unhide before setting text so the polite live region announces it.
+      this.#bedtimeRow.hidden = false;
       this.#bedtimeMessage.hidden = false;
+      this.#bedtimeMessage.textContent = message;
     }
   }
 

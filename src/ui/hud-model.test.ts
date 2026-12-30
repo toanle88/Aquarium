@@ -84,27 +84,28 @@ describe('toggle derivations', () => {
   });
 });
 
-describe('bedtime theme derivations (#59)', () => {
-  it('shows the bedtime message only in the night theme', () => {
-    expect(BEDTIME_MESSAGE.length).toBeGreaterThan(0);
+describe('bedtime/night derivations (#59)', () => {
+  it('shows the gentle bedtime message only at night', () => {
     expect(bedtimeMessageForTheme('night')).toBe(BEDTIME_MESSAGE);
+    expect(BEDTIME_MESSAGE.length).toBeGreaterThan(0);
+    expect(BEDTIME_MESSAGE.length).toBeLessThanOrEqual(60);
   });
 
-  it('dismisses the bedtime message in the day theme', () => {
+  it('dismisses the bedtime message on return to day', () => {
     expect(bedtimeMessageForTheme('day')).toBeNull();
   });
 
-  it('toggles day ↔ night round-trip', () => {
+  it('toggles day ↔ night exactly', () => {
     expect(nextTheme('day')).toBe('night');
     expect(nextTheme('night')).toBe('day');
     expect(nextTheme(nextTheme('day'))).toBe('day');
     expect(nextTheme(nextTheme('night'))).toBe('night');
   });
 
-  it('sleeps fish exactly in the night theme', () => {
+  it('sleeps the fish exactly in the night theme', () => {
     expect(sleepingForTheme('night')).toBe(true);
     expect(sleepingForTheme('day')).toBe(false);
-    // Sleeping mirrors the Day/Night pressed state (same source).
+    // Sleeping mirrors the Day/Night pressed state (same toggle).
     expect(sleepingForTheme('night')).toBe(isNightThemePressed('night'));
     expect(sleepingForTheme('day')).toBe(isNightThemePressed('day'));
   });
