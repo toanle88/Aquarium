@@ -1,7 +1,7 @@
 ---
 status: current
-last_verified: 2026-12-28
-verified_at_commit: 779ef67
+last_verified: 2026-12-30
+verified_at_commit: 51b1805
 source_files:
   - src/systems/economy.ts
   - src/systems/economy.test.ts

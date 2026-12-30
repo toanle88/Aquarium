@@ -1,7 +1,7 @@
 ---
 status: current
-last_verified: 2026-12-29
-verified_at_commit: 7c37410
+last_verified: 2026-12-30
+verified_at_commit: 51b1805
 source_files:
   - src/core/constants.ts
   - src/types/catalog.ts
@@ -35,8 +35,8 @@ source_files:
 This spec records the implemented Phase 2 fish foundation, autonomous
 swimming, sinusoidal wag, reduced-motion presentation rules, tap-to-feed
 interaction, the prototype hunger cue, the fish-side night/sleeping
-state (#42), and save-loaded spawning (#56). The Day/Night toggle UI
-that will drive sleeping is Phase 3 (#59).
+state (#42), save-loaded spawning (#56), and bedtime/night mode
+(#59): the Day/Night toggle drives sleeping from the persisted theme.
 
 ## Catalog and prototype policy
 
@@ -213,7 +213,7 @@ fish begin apart from one another at deterministic spawn slots (below).
   keep swimming. The cue is positive-only information: no sickness,
   death, timer punishment, or lost progress is attached to it.
 
-## Night/sleeping state (prototype, in-memory development trigger)
+## Night/sleeping state (driven by the Day/Night toggle, #59)
 
 - The pure rules in `src/systems/fish-sleep.ts` record the numeric
   prototype tuning: `SLEEPING_ACTIVITY_SCALE = 0.4`, a single activity
@@ -221,9 +221,9 @@ fish begin apart from one another at deterministic spawn slots (below).
   a fish sleeps. It is provisional, to confirm at the Milestone 1
   playtest. `fishSleepingActivityScale` returns 1 while awake and while
   seeking a claimed pellet, and 0.4 only while sleeping without food.
-- `FishEntity.setSleeping(true)` puts a fish to sleep (the API Phase 3's
-  Day/Night toggle will drive); `setSleeping(false)` wakes it and the
-  normal factors return. The sleep scale multiplies with the hunger and
+- `FishEntity.setSleeping(true)` puts a fish to sleep;
+  `setSleeping(false)` wakes it and the normal factors return. The
+  sleep scale multiplies with the hunger and
   reduced-motion scales for steering, and is passed to `fishWagAngle`
   as its activity factor (sanitized: non-finite falls back to 1, finite
   values clamp to `[0, 1]`), so sleeping reduces both cadence and
@@ -244,11 +244,13 @@ fish begin apart from one another at deterministic spawn slots (below).
 - Reduced motion removes the indicator's gentle bob (0.07-unit
   amplitude at 0.4 Hz otherwise); the Zzz still shows, statically, and
   the fish keep drifting. Night dimming is never a punishment.
-- The #59 Day/Night toggle now drives this state: `main.ts`
-  `applyTheme(theme)` pairs the Night Lamp preset
-  (`TankLightingRig.setMode(theme)`) with `setSleeping` on every loaded
-  fish, applied from the saved `theme` before the first frame and on
-  every store `theme` change (see [`hud.md`](./hud.md)). The temporary
-  `?night` dev trigger is removed. A fish that wakes to feed at night
-  stays awake until the next toggle (the wake-to-feed rule above
-  stands); sleeping fish still generate pearls.
+- The Phase 3 Day/Night toggle drives this state (#59): `main.ts`
+  applies the persisted `theme` before the first frame and on every
+  store `theme` change — `TankLightingRig.setMode(theme)` plus
+  `setSleeping(theme === 'night')` on every loaded fish (see
+  [`hud.md`](./hud.md)). The temporary `?night` dev trigger is
+  removed; the toggle replaces it. A fish that wakes to feed at night
+  stays awake until the next toggle (no auto re-sleep), and sleeping
+  fish keep generating pearls (#57) — night is never a punishment.
+  Sleeping itself is not persisted per-fish: the persisted `theme`
+  re-derives it on load.

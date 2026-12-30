@@ -7,6 +7,14 @@ release is tagged; until then everything lands under `Unreleased`.
 
 ## [Unreleased]
 
+- Complete the Phase 3 definition-of-done verification gate (issue #61):
+  integrated the completed #59 bedtime/night-mode and #60 Web Audio
+  branches, mapped every definition-of-done criterion to automated
+  pure-logic evidence (268 tests, including a new sleeping-fish pearl
+  generation test), served the production build via `vite preview`,
+  and recorded owner-confirmed manual browser/device checks.
+  Verification record:
+  [`docs/features/phase3-verification.md`](./docs/features/phase3-verification.md).
 - Complete the Phase 2 fish-behavior documentation sweep (#44): re-verified
   the living [`docs/specs/fish-behavior.md`](./docs/specs/fish-behavior.md)
   against the #37–#42 code (procedural meshes, real `FishDef` entries,
@@ -28,6 +36,14 @@ release is tagged; until then everything lands under `Unreleased`.
 
 ### Added
 
+- Added bedtime/night mode (#59, Phase 3): the HUD Day/Night toggle now
+  dims the tank to the Night Lamp preset and puts every loaded fish to
+  sleep from the same persisted `theme` (`applyTheme` in `main.ts`,
+  applied before the first frame so a night tank never flashes day),
+  and shows a gentle bedtime message (`aria-live="polite"`, dismissed
+  on return to day). The temporary `?night` dev trigger is removed.
+  Sleeping fish still wake to feed and generate pearls. See
+  [`docs/specs/hud.md`](./docs/specs/hud.md).
 - Added procedural Web Audio sound effects with audible persisted
   mute (#60, Phase 3): a new `src/audio/` layer — pure recorded
   event-map specs + tap-spam `SoundGate` in `sound-events.ts`, and
@@ -49,7 +65,8 @@ release is tagged; until then everything lands under `Unreleased`.
   toggle switches `GestureArbiter` between `interact` (camera locked
   off while feeding) and `view`, with Shop/Decorate as disabled
   placeholders. Kid-proof targets/ARIA, inline SVG only, no per-change
-  `aria-live`. Night-scene effects (#59) and audio (#60) follow. See
+  `aria-live`. Night-scene effects (#59) and audio (#60) landed with
+  this Phase 3 gate. See
   [`docs/specs/hud.md`](./docs/specs/hud.md).
 
 - Added the idle pearl economy (#57, Phase 3): fish generate pearl

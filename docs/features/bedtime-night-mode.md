@@ -3,14 +3,11 @@ status: done
 feature: bedtime-night-mode
 roadmap_ref: "Phase 3, https://github.com/toanle88/Aquarium/issues/59 (parent #55; blocked by #56/#58, both merged)"
 last_verified: 2026-12-29
-verified_at_commit: 6579992
+verified_at_commit: 1e77635
 source_files:
   - src/ui/hud-model.ts
-  - src/ui/hud-model.test.ts
   - src/ui/hud.ts
-  - src/ui/index.ts
   - src/main.ts
-  - src/style.css
 ---
 
 # Feature: Bedtime / Night Mode
@@ -128,6 +125,7 @@ in `fish-behavior.md` stands); a parent Settings/language toggle
 | 2026-12-29 | `muted` "applied before first frame" = HUD pressed state renders from the loaded save before `loop.start()` (already true, #58); no audio engine exists to apply it to yet | Audible mute + Web Audio are #60, whose standard forbids creating/resuming `AudioContext` before a gesture; inventing a stub engine here would be scope creep | REQ-3, P1-T5, hud/save-data specs |
 | 2026-12-29 | Theme effects applied from a `TankStore` `changed` subscription (theme reason), not only from the click callback | The store is the single source of truth (#58): any `setTheme` path (click, future callers, `beginNewPlay`) dims/sleeps identically, and blocked-save in-memory themes still apply — matching the HUD's rendered state | REQ-1/REQ-3, P1-T5 |
 | 2026-12-29 | Fish that wake to feed at night stay awake until the next toggle (no auto re-sleep) | Phase 2 wake-to-feed semantics (#42, `fish-behavior.md`) — `setFeedingPellet` clears sleeping; re-sleeping mid-feed would fight feeding. Out of scope to redesign here | REQ-5, fish-behavior spec |
+| 2026-12-29 | `P1-R1`: the bedtime row itself hides in day theme (not just the message) | Self-review at the gate stage found the row's top padding left an empty gap under the HUD top row in day mode | P1-T4 fix (`hud.ts`/`style.css`), gates re-run |
 
 ## Spec updates
 
@@ -143,22 +141,21 @@ in `fish-behavior.md` stands); a parent Settings/language toggle
 
 | Gate | Status | Evidence / Findings |
 | --- | --- | --- |
-| 1. Requirement Check | PASS | Issue #59 mapped REQ-1–REQ-6 to `src/main.ts` (`applyTheme`: `tank.lighting.setMode(theme)` + `fish.setSleeping` on all loaded fish, called with the saved theme right after fish load — before HUD creation and `loop.start()` — and from a `TankStore` `changed`/`theme` subscription unsubscribed on `pagehide`; `?night` block deleted, `grep URLSearchParams src/` = none), `src/ui/hud-model.ts` (`BEDTIME_MESSAGE`, `bedtimeMessageForTheme`, `nextTheme`, `sleepingForTheme`), `src/ui/hud.ts` (bedtime pill `aria-live="polite"`, `textContent`, hidden+cleared in day), `src/style.css` (centered non-interactive pill, `pointer-events` inherited none, reduced-motion collapse). Deferred-by-design (#60 audio, wake-to-feed stays awake until next toggle) logged in Decisions, not silent gaps. Ticked tasks P1-T1–P1-T7 ↔ commits `dacecbb`, `668efb6`, `6406b55`, `e1d9bb2`, `7c37410`, `6579992` (+ this completion commit) in `31d14ad..HEAD`. No scope creep: `package.json`/`pnpm-lock.yaml` diff = 0 lines; no audio/shop/decor code. |
-| 2. Test Quality Check | PASS | `pnpm test src/ui/hud-model.test.ts` = 15 passed (new: message only at night, dismissed by day, `nextTheme` day↔night round-trip both directions, sleeping mirrors night/`isNightThemePressed`); full `pnpm test` = 22 files / 245 tests passed. No `.skip`/`xit`, no over-mocking (pure derivations only, per repo rule; rendering/manual night playtest deferred to #61). |
-| 3. Standard Quality Check | PASS | `pnpm lint`, `pnpm typecheck`, `pnpm build` all pass on `31d14ad..HEAD`; Prettier `--check` passes on every changed file (full-repo `pnpm format` fails only on pre-existing unmodified `opencode.json`, absent from this diff). Plan current: each task ticked in its own commit, specs updated with bumped metadata (`verified_at_commit: 7c37410`). |
-| 4. Security Review | PASS | No issues found. No new dependencies (manifest/lockfile diff 0), no added `innerHTML` (bedtime copy is a static literal set via `textContent`; static SVG icons pre-existing), no URL-param handling remains (`?night` deleted), no new persistence/external requests/trackers — `theme` reuses the existing `TankStore`/`localStorage` path. |
-| 5. Code Review | PASS | No blocking issues. `applyTheme` is idempotent/allocation-free (event-driven only); theme subscription unsubscribed on `pagehide` alongside the HUD one; `TankHud` bedtime element disposed with the root; safe-check regression note: behavior change is the intended `?night`→toggle replacement only — derivations/exports are additive, save schema unchanged, wake-to-feed + pearl generation for sleeping fish untouched (#42/#57 tests green in the 245). |
+| 1. Requirement Check | PASS | Issue #59 mapped REQ-1–REQ-6: `applyTheme` in `src/main.ts` (`tank.lighting.setMode(theme)` + `setSleeping(sleepingForTheme(theme))` on all loaded fish, applied with the saved theme after fish load and before `loop.start()`, re-applied on store `theme`/`new-play` changes); bedtime message in `TankHud.setTheme` (`aria-live="polite"`, `bedtimeMessageForTheme`, cleared+hidden by day, row hidden too after P1-R1); `theme` persists via existing `TankStore.setTheme` (#56/#58, no schema change); `grep "?night" src/` = no matches (trigger removed); wake-to-feed (#42) and pearl generation (#57) untouched — `src/entities/fish.ts` diff is comment-only. Ticked tasks P1-T1–P1-T6 ↔ commits `dacecbb`, `ac1cd97`, `2836f26`, `b5806f5`, `e6165f9`, `53f8178`, plus rework `1e77635` [P1-R1], in `31d14ad..HEAD`. No scope creep: `package.json`/`pnpm-lock.yaml` diff = 0 lines; no audio/shop/decor code. `muted` before first frame = HUD pressed state from the loaded save (audible effect is #60 — logged in Decisions, not a silent gap). |
+| 2. Test Quality Check | PASS | Fresh `pnpm lint && pnpm typecheck && pnpm test && pnpm build` all exit 0 on `31d14ad..HEAD` (re-run after P1-R1): 22 files, 245 tests passed (baseline 241 + 4 bedtime derivations in `hud-model.test.ts`: message only at night + short-copy bound, dismissed by day, `nextTheme` round-trip, sleeping mirrors night). `git diff` grep clean for `.skip`/suppressions. DOM rendering is not unit-tested (Node test env, no jsdom — repo rule); visual/no-flash/tap verification belongs to the Phase 3 gate (#61), as in #56–#58. |
+| 3. Standard Quality Check | PASS | `pnpm lint`, `pnpm typecheck`, `pnpm build` exit 0; Prettier `--check` clean on every file changed in `31d14ad..HEAD`; `git diff --check` clean; working tree clean. Note: repo-wide `pnpm format` exits 1 on pre-existing `opencode.json` (untouched by this diff — 0 lines); changed-file formatting passes. Dependency direction preserved (`ui/` → `types/` + own model; scene effects only in the `main.ts` composition root; entities import no DOM UI). Plan ticked per task in its own commits (P1-T1 tick landed with P1-T2); decisions logged with dates; specs updated with bumped metadata (`hud.md` `verified_at_commit: 1e77635`, others `e6165f9`). Node v24.0.0 (repo `.nvmrc` pin) used via a local install in this sandbox. |
+| 4. Security Review | PASS | No issues found. No new dependencies (manifest/lockfile diff = 0 lines); `src/` diff grep clean for fetch/XHR/eval/URLs/console/secrets/`URLSearchParams`. Bedtime copy is a compile-time constant set via `textContent` (the only `innerHTML` line in the diff area is the pre-existing static SVG icon swap in `setTheme`); no user data reaches markup. Persistence stays `localStorage`-only through existing store mutators; no trackers/CDNs/fonts; `?night` removal deletes the only URL-input surface. No `AudioContext` created on load (autoplay rule preserved for #60). No real-money surface. |
+| 5. Code Review | PASS | `safe-check` assessment: additive except the intentional night behavior change. Default day path is identical (day preset was already the rig default; `setSleeping(false)` on already-awake fish; bedtime row+message hidden as initial `hidden` state). No API breaks: `hud-model` exports are additive, `TankHud.setTheme` signature unchanged, `TankStore` untouched. Theme subscription filters to `theme`/`new-play` reasons so pearl/coin changes never re-sleep a fish that woke to feed; both subscriptions are unsubscribed on `pagehide` after the store flush; store listener errors are already isolated per-listener. No per-frame work added (renders on rare store events; lighting/sleeping are O(fish) on toggle only). Self-review found and fixed one defect before recording gates: `P1-R1` hides the bedtime row itself in day theme (its padding otherwise left an empty gap), then all gates were re-run. Non-blocking: DOM look/announcement/no-flash feel unverified here (no browser in this env) — scheduled for the Phase 3 verification gate (#61). |
 
 ## Completion
 
 - Status: done
-- Key commits: `dacecbb` [P1-T1], `668efb6` [P1-T2], `6406b55`
-  [P1-T3], `e1d9bb2` [P1-T4], `7c37410` [P1-T5], `6579992` [P1-T6],
-  this commit [P1-T7]
-- Domain spec(s): `docs/specs/hud.md`, `docs/specs/fish-behavior.md`,
-  `docs/specs/tank-scene.md`, `docs/specs/render-loop.md`,
-  `docs/specs/save-data.md` (metadata bumped); ROADMAP Phase 3
-  bedtime box ticked; CHANGELOG `[Unreleased]` entry added
+- Key commits: `dacecbb` [P1-T1], `ac1cd97` [P1-T2], `2836f26`
+  [P1-T3], `b5806f5` [P1-T4], `e6165f9` [P1-T5], `53f8178` [P1-T6],
+  `1e77635` [P1-R1 rework], final gate record = this commit [P1-T7]
+- Domain spec(s): `docs/specs/hud.md` (bedtime message + night
+  effects), `docs/specs/fish-behavior.md`, `docs/specs/tank-scene.md`,
+  `docs/specs/render-loop.md`, `docs/specs/save-data.md`
 - Follow-ups: #60 Web Audio + audible mute; manual browser playtest
-  (night toggle, no-flash reload, bedtime message) belongs to the
-  Phase 3 verification gate (#61)
+  (night toggle, no-flash reload, bedtime message announcement)
+  belongs to the Phase 3 verification gate (#61)

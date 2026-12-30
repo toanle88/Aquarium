@@ -98,6 +98,34 @@ describe('pearl pool', () => {
     }
   });
 
+  it('keeps generating pearls at the same rate while every fish sleeps (#61 REQ-3)', () => {
+    const fish = makeStarterFish();
+    for (const starterFish of fish) {
+      starterFish.setSleeping(true);
+    }
+    expect(fish.every((starterFish) => starterFish.isSleeping)).toBe(true);
+
+    const collected: number[] = [];
+    const pool = new PearlPool(fish, {
+      random: () => 0.5,
+      onCollect: (count) => collected.push(count),
+    });
+
+    // Night is never a penalty (#57/#59): with all fish asleep the
+    // first pearl still appears in the same ~20 s window (400 steps
+    // at 0.05 s), and generation does not wake the fish.
+    const spawnStep = stepUntilPearl(pool, 500);
+    expect(spawnStep).toBeGreaterThanOrEqual(395);
+    expect(spawnStep).toBeLessThanOrEqual(405);
+    expect(fish.every((starterFish) => starterFish.isSleeping)).toBe(true);
+    expect(collected).toEqual([]);
+
+    pool.dispose();
+    for (const starterFish of fish) {
+      starterFish.dispose();
+    }
+  });
+
   it('collects by tap at the pearl screen point, and a miss leaves the pearl for feeding', () => {
     const fish = makeStarterFish();
     const collected: number[] = [];
