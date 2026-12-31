@@ -9,10 +9,17 @@
 // visibilitychange) are wired by the composition root in main.ts,
 // which calls flush() at the right moments.
 import { FISH_DEFS } from '../data/fish-catalog.ts';
-import type { SaveData, SavedFish, TankTheme } from '../types/save.ts';
+import type {
+  SaveData,
+  SavedDecoration,
+  SavedFish,
+  TankPosition,
+  TankTheme,
+} from '../types/save.ts';
 import {
   CURRENT_SAVE_VERSION,
   SAVE_STORAGE_KEY,
+  STARTER_DECOR_INVENTORY,
   createFreshSave,
   generateSaveId,
   migrateSaveData,
@@ -37,7 +44,45 @@ export const STARTER_FISH_SPECIES_IDS = ['clownfish', 'neon-tetra'] as const;
 export type TankLoadOutcome = 'loaded' | 'seeded' | 'corrupt-fallback' | 'future-version-fallback';
 
 /** Why the snapshot changed; carried by `changed` events. */
-export type TankStoreChangeReason = 'coins' | 'pearls' | 'theme' | 'muted' | 'new-play';
+export type TankStoreChangeReason =
+  'coins' | 'pearls' | 'theme' | 'muted' | 'decorations' | 'new-play';
+
+/** Input for placing a decoration from inventory onto the tank floor. */
+export interface PlaceDecorationInput {
+  /** Optional explicit id (tests/deterministic wiring). Defaults to `generateId()`. */
+  id?: string;
+  /** Catalog id from `decorInventory`; must have count >= 1. */
+  type: string;
+  /** Target floor position (finite coordinates). */
+  position: TankPosition;
+  /** Y-axis rotation in radians (finite). */
+  rotationY: number;
+  /** Overall scale (positive finite). */
+  scale: number;
+}
+
+/** Input for moving/rotating an already placed decoration. */
+export interface MoveDecorationInput {
+  /** ID of the placed decoration in `save.decorations`. */
+  id: string;
+  /** New floor position (finite coordinates). */
+  position: TankPosition;
+  /** New Y-axis rotation in radians (finite). */
+  rotationY: number;
+}
+
+/** Context passed to the optional pure placement validator from `systems/` (#74). */
+export interface DecorPlacementContext {
+  /** Cloned candidate decoration being placed or moved. */
+  candidate: SavedDecoration;
+  /** Cloned existing decorations (excludes the moved item itself when `mode === 'move'`). */
+  existing: readonly SavedDecoration[];
+  /** Whether the candidate is a new placement or a move/rotate of an existing item. */
+  mode: 'place' | 'move';
+}
+
+/** Pure validation predicate injected from `systems/` (#74) so the store never trusts UI. */
+export type DecorPlacementValidator = (context: DecorPlacementContext) => boolean;
 
 /** Typed events emitted by the store. `save` is always a defensive copy.
  *  Subscribers read the initial tank via `getSave()`/`loadOutcome`
@@ -74,6 +119,33 @@ export interface TankStoreOptions {
   autoSaveIntervalMs?: number;
   /** Timer injection for tests. Default: the host timers. */
   scheduler?: TankStoreScheduler;
+  /**
+   * Optional pure placement/move validator (wired to `systems/` bounds
+   * and overlap rules in #74). Receives defensive copies; returning
+   * `false` rejects the placement/move as a calm no-op.
+   */
+  validateDecorPlacement?: DecorPlacementValidator;
+}
+
+function cloneDecoration(decoration: SavedDecoration): SavedDecoration {
+  return {
+    ...decoration,
+    position: { ...decoration.position },
+  };
+}
+
+function isValidPosition(position: TankPosition): boolean {
+  return (
+    typeof position === 'object' &&
+    position !== null &&
+    Number.isFinite(position.x) &&
+    Number.isFinite(position.y) &&
+    Number.isFinite(position.z)
+  );
+}
+
+function hasOwnInventoryKey(inventory: Record<string, number>, key: string): boolean {
+  return Object.prototype.hasOwnProperty.call(inventory, key);
 }
 
 function cloneSave(save: SaveData): SaveData {
@@ -84,6 +156,7 @@ function cloneSave(save: SaveData): SaveData {
       ...decoration,
       position: { ...decoration.position },
     })),
+    decorInventory: { ...save.decorInventory },
   };
 }
 
@@ -135,6 +208,7 @@ export function createStarterSave(
   return {
     ...createFreshSave(now),
     fish: STARTER_FISH_SPECIES_IDS.map((speciesId) => starterFish(speciesId, generateId)),
+    decorInventory: { ...STARTER_DECOR_INVENTORY },
   };
 }
 
@@ -153,7 +227,9 @@ export function createStarterSave(
 export class TankStore {
   readonly #storage: SaveStorage;
   readonly #now: () => Date;
+  readonly #generateId: () => string;
   readonly #scheduler: TankStoreScheduler;
+  readonly #validateDecorPlacement: DecorPlacementValidator | undefined;
   readonly #listeners = new Set<TankStoreListener>();
   #save: SaveData;
   readonly #loadOutcome: TankLoadOutcome;
@@ -165,8 +241,10 @@ export class TankStore {
   constructor(storage: SaveStorage, options: TankStoreOptions = {}) {
     this.#storage = storage;
     this.#now = options.now ?? (() => new Date());
+    this.#generateId = options.generateId ?? generateSaveId;
     this.#scheduler = options.scheduler ?? defaultScheduler;
-    const generateId = options.generateId ?? generateSaveId;
+    this.#validateDecorPlacement = options.validateDecorPlacement;
+    const generateId = this.#generateId;
 
     let raw: string | null = null;
     let readFailed = false;
@@ -297,6 +375,139 @@ export class TankStore {
     }
     return this.#applyChange('muted', () => {
       this.#save.muted = muted;
+    });
+  }
+
+  /**
+   * Place a decoration from inventory onto the tank floor and auto-save.
+   * Decrements `decorInventory[type]` by 1. Unknown/missing/`x0` items,
+   * duplicate IDs, non-finite coordinates, non-positive scales, and
+   * validator-rejected placements are calm no-ops.
+   */
+  placeDecoration(input: PlaceDecorationInput): boolean {
+    if (this.#disposed) {
+      return false;
+    }
+    const { type, position, rotationY, scale } = input;
+    if (typeof type !== 'string' || type.length === 0) {
+      return false;
+    }
+    if (!hasOwnInventoryKey(this.#save.decorInventory, type)) {
+      return false;
+    }
+    const count = this.#save.decorInventory[type];
+    if (count === undefined || count < 1) {
+      return false;
+    }
+    if (!isValidPosition(position) || !Number.isFinite(rotationY)) {
+      return false;
+    }
+    if (!Number.isFinite(scale) || scale <= 0) {
+      return false;
+    }
+    const id = input.id ?? this.#generateId();
+    if (typeof id !== 'string' || id.length === 0) {
+      return false;
+    }
+    if (this.#save.decorations.some((entry) => entry.id === id)) {
+      return false;
+    }
+    const candidate: SavedDecoration = {
+      id,
+      type,
+      position: { x: position.x, y: position.y, z: position.z },
+      rotationY,
+      scale,
+    };
+    if (
+      this.#validateDecorPlacement &&
+      !this.#validateDecorPlacement({
+        candidate: cloneDecoration(candidate),
+        existing: this.#save.decorations.map(cloneDecoration),
+        mode: 'place',
+      })
+    ) {
+      return false;
+    }
+    return this.#applyChange('decorations', () => {
+      this.#save.decorations.push(candidate);
+      this.#save.decorInventory[type] = count - 1;
+    });
+  }
+
+  /**
+   * Move/rotate an already placed decoration and auto-save. Unknown IDs,
+   * non-finite coordinates/rotations, unchanged transforms, and
+   * validator-rejected placements (checked with self excluded) are calm
+   * no-ops.
+   */
+  moveDecoration(input: MoveDecorationInput): boolean {
+    if (this.#disposed) {
+      return false;
+    }
+    const { id, position, rotationY } = input;
+    if (typeof id !== 'string' || id.length === 0) {
+      return false;
+    }
+    const index = this.#save.decorations.findIndex((entry) => entry.id === id);
+    if (index === -1) {
+      return false;
+    }
+    if (!isValidPosition(position) || !Number.isFinite(rotationY)) {
+      return false;
+    }
+    const current = this.#save.decorations[index]!;
+    if (
+      current.position.x === position.x &&
+      current.position.y === position.y &&
+      current.position.z === position.z &&
+      current.rotationY === rotationY
+    ) {
+      return false;
+    }
+    const candidate: SavedDecoration = {
+      ...current,
+      position: { x: position.x, y: position.y, z: position.z },
+      rotationY,
+    };
+    if (
+      this.#validateDecorPlacement &&
+      !this.#validateDecorPlacement({
+        candidate: cloneDecoration(candidate),
+        existing: this.#save.decorations.filter((_, i) => i !== index).map(cloneDecoration),
+        mode: 'move',
+      })
+    ) {
+      return false;
+    }
+    return this.#applyChange('decorations', () => {
+      this.#save.decorations[index] = candidate;
+    });
+  }
+
+  /**
+   * Store a placed decoration back into inventory (reversible — no
+   * destroy/delete in Phase 4) and auto-save. Unknown IDs are calm
+   * no-ops.
+   */
+  storeDecoration(id: string): boolean {
+    if (this.#disposed || typeof id !== 'string' || id.length === 0) {
+      return false;
+    }
+    const index = this.#save.decorations.findIndex((entry) => entry.id === id);
+    if (index === -1) {
+      return false;
+    }
+    const item = this.#save.decorations[index]!;
+    const currentCount = hasOwnInventoryKey(this.#save.decorInventory, item.type)
+      ? (this.#save.decorInventory[item.type] ?? 0)
+      : 0;
+    if (!Number.isSafeInteger(currentCount + 1)) {
+      return false;
+    }
+    return this.#applyChange('decorations', () => {
+      this.#save.decorations.splice(index, 1);
+      this.#save.decorInventory[item.type] = currentCount + 1;
     });
   }
 
