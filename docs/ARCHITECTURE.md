@@ -4,6 +4,7 @@ last_verified: 2026-12-30
 verified_at_commit: f884bcd
 source_files:
   - src/main.ts
+  - docs/specs/aquascaping.md
   - src/state/tank-store.ts
   - src/state/tank-store.test.ts
   - src/core/constants.ts
@@ -29,9 +30,11 @@ source_files:
   - src/data/fish-catalog.ts
   - src/data/decor-catalog.ts
   - src/entities/fish.ts
+  - src/entities/decor.ts
   - src/entities/food-pellets.ts
   - src/entities/food-pellets.test.ts
   - src/entities/pearls.ts
+  - src/systems/decor-sway.ts
   - src/systems/economy.ts
   - src/systems/fish-steering.ts
   - src/systems/fish-feeding.ts
@@ -118,12 +121,12 @@ src/
   entities/      Live runtime objects (prototype fish, the fixed-cap food /
                              celebration pool, and the pooled pearls are
                              implemented in `fish.ts`, `food-pellets.ts`, and
-                             `pearls.ts`; decorations arrive in Phase 4;
+                             `pearls.ts`, and decor in `decor.ts` (#73);
                              lifecycle contract in core/).
   systems/       Pure behaviour rules over entities
                              (`fish-steering.ts`, `fish-wag.ts`, and
                              `fish-feeding.ts`, `fish-hunger.ts`, and `fish-sleep.ts` with tests from #38/#39/#40/#41/#42;
-                             pearl economy in `economy.ts` (#57); collision
+                             pearl economy in `economy.ts` (#57); decor sway in `decor-sway.ts` (#73); collision
                              arrives later).
   world/         The tank itself: glass box, plinth, water surface,
                              sand, backdrops, constrained camera, day
