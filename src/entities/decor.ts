@@ -431,9 +431,7 @@ export class DecorEntity implements Entity {
       TANK_FLOOR_Y,
       position && Number.isFinite(position.z) ? position.z : 0,
     );
-    this.object.rotation.y = Number.isFinite(options.rotationY)
-      ? (options.rotationY as number)
-      : 0;
+    this.object.rotation.y = Number.isFinite(options.rotationY) ? (options.rotationY as number) : 0;
     this.#reducedMotion =
       options.reducedMotionQuery?.matches ?? options.initialReducedMotion ?? false;
     this.#reducedMotionQuery = options.reducedMotionQuery;
