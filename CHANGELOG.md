@@ -50,6 +50,17 @@ release is tagged; until then everything lands under `Unreleased`.
 
 ### Added
 
+- Added the Phase 4 decor catalog and live decor entities (#73):
+  `DECOR_DEFS` now holds the initial five items (`pebble-cluster`,
+  `moss-rock`, `driftwood`, `grass-tuft`, `stem-plant`) across all
+  three aquascaping layers with provisional prices, collision radii,
+  and procedural mesh builders driven by extended `DecorDef` fields.
+  `DecorEntity` instances are built by a shared reference-counted
+  `DecorMeshFactory`, grounded by blob shadows, with sinusoidal plant
+  sway (per-instance phase, dampened under reduced motion, unchanged
+  at night) and spawned from `SavedDecoration` on load (unknown types
+  skipped but retained, `y` pinned to the floor). See
+  [`docs/specs/aquascaping.md`](./docs/specs/aquascaping.md).
 - Added bedtime/night mode (#59, Phase 3): the HUD Day/Night toggle now
   dims the tank to the Night Lamp preset and puts every loaded fish to
   sleep from the same persisted `theme` (`applyTheme` in `main.ts`,
