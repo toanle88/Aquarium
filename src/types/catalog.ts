@@ -52,6 +52,17 @@ export interface FishSwimProfile {
   };
 }
 
+/** Procedural silhouettes available to the decor catalog (#73). */
+export type DecorMeshStyle = 'pebble' | 'rock' | 'driftwood' | 'grass' | 'stem';
+
+/** Gentle current sway for plant decor, applied per instance (#73). */
+export interface DecorSwayProfile {
+  /** Peak sway angle in radians at scale 1 (normal motion). */
+  amplitudeRadians: number;
+  /** Base sway cadence in cycles per second (normal motion). */
+  frequencyHz: number;
+}
+
 /** Static definition of one decoration item. */
 export interface DecorDef {
   /** Stable catalog id; saved decorations reference it as `type`. */
@@ -66,4 +77,14 @@ export interface DecorDef {
   collisionRadius: number;
   /** Default overall scale when first placed. */
   defaultScale: number;
+  /** Procedural mesh silhouette used by live decor entities. */
+  meshStyle: DecorMeshStyle;
+  /** Main colour for the procedural mesh. */
+  primaryColor: number;
+  /** Secondary colour (accents, moss, leaves) for the procedural mesh. */
+  secondaryColor: number;
+  /** Rendered height at scale 1, above the tank floor. */
+  height: number;
+  /** Swaying-plant profile; absent for static items (rocks, driftwood). */
+  sway?: DecorSwayProfile;
 }

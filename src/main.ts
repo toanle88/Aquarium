@@ -7,7 +7,12 @@ import {
   isWebGL2Available,
 } from './core/index.ts';
 import { TankAudio } from './audio/index.ts';
-import { FoodPelletPool, PearlPool, createFishEntitiesFromSave } from './entities/index.ts';
+import {
+  FoodPelletPool,
+  PearlPool,
+  createDecorEntitiesFromSave,
+  createFishEntitiesFromSave,
+} from './entities/index.ts';
 import { TankStore } from './state/index.ts';
 import type { SaveStorage } from './state/index.ts';
 import { HAPPY_TANK_BASE_MULTIPLIER } from './systems/index.ts';
@@ -77,6 +82,18 @@ function init(): void {
   );
   for (const fish of loadedFish) {
     tank.object.add(fish.object);
+  }
+  // Saved decorations spawn the same way (#73): placed records become
+  // live decor through the shared factory, unknown types are skipped
+  // for spawning but stay in the save, and `y` is pinned to the floor
+  // by the entity so nothing can float. The starter tank starts with
+  // inventory only, so this is empty until the player decorates (#75).
+  const { decorations: loadedDecor } = createDecorEntitiesFromSave(
+    tankStore.getSave().decorations,
+    reducedMotionQuery,
+  );
+  for (const decor of loadedDecor) {
+    tank.object.add(decor.object);
   }
   // Bedtime/night mode (#59): one application point for the saved
   // theme — the Night Lamp lighting preset plus the fish-side sleeping
@@ -230,6 +247,9 @@ function init(): void {
   });
   for (const fish of loadedFish) {
     loop.addEntity(fish);
+  }
+  for (const decor of loadedDecor) {
+    loop.addEntity(decor);
   }
   loop.addEntity(foodPellets);
   loop.addEntity(pearlPool);

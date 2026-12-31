@@ -15,6 +15,18 @@ export type {
   FishMeshHandle,
   FishReducedMotionQueryLike,
 } from './fish.ts';
+export {
+  DecorEntity,
+  DecorMeshFactory,
+  createBlobShadowTexture,
+  createDecorEntitiesFromSave,
+} from './decor.ts';
+export type {
+  CreateDecorEntitiesFromSaveResult,
+  DecorEntityOptions,
+  DecorMeshHandle,
+  DecorReducedMotionQueryLike,
+} from './decor.ts';
 export { FoodPelletPool } from './food-pellets.ts';
 export type { FoodPelletPoolOptions } from './food-pellets.ts';
 export { PearlPool } from './pearls.ts';

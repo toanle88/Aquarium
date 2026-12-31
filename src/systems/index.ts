@@ -51,6 +51,13 @@ export {
 export type { FishHungerState } from './fish-hunger.ts';
 export { SLEEPING_ACTIVITY_SCALE, fishSleepingActivityScale } from './fish-sleep.ts';
 export {
+  DECOR_SWAY_REDUCED_MOTION_AMPLITUDE_SCALE,
+  DECOR_SWAY_REDUCED_MOTION_FREQUENCY_SCALE,
+  decorSwayAmplitude,
+  decorSwayAngle,
+  decorSwayFrequency,
+} from './decor-sway.ts';
+export {
   HAPPY_TANK_BASE_MULTIPLIER,
   PEARL_AUTO_COLLECT_DELAY_SECONDS,
   PEARL_POOL_SIZE,
