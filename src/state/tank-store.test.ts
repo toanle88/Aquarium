@@ -468,6 +468,52 @@ describe('TankStore decoration mutators', () => {
     store.dispose();
   });
 
+  it('normalises saved rotationY into [0, 2π) on place and move (#74)', () => {
+    const storage = storageWith(
+      validSave({
+        decorations: [],
+        decorInventory: { driftwood: 1 },
+      }),
+    );
+    const { store } = makeStore(storage);
+
+    expect(
+      store.placeDecoration({
+        type: 'driftwood',
+        position: { x: 0, y: 0, z: 0 },
+        rotationY: Math.PI * 2 + Math.PI / 2,
+        scale: 1,
+      }),
+    ).toBe(true);
+    const placed = store.getSave().decorations[0]!;
+    expect(placed.rotationY).toBeCloseTo(Math.PI / 2, 12);
+    expect(placed.rotationY).toBeGreaterThanOrEqual(0);
+    expect(placed.rotationY).toBeLessThan(Math.PI * 2);
+    // The normalised value is what persists.
+    expect(storage.storedSave()?.decorations[0]?.rotationY).toBeCloseTo(Math.PI / 2, 12);
+
+    expect(
+      store.moveDecoration({
+        id: placed.id,
+        position: { x: 1, y: 0, z: 0 },
+        rotationY: -Math.PI / 4,
+      }),
+    ).toBe(true);
+    expect(store.getSave().decorations[0]?.rotationY).toBeCloseTo((7 * Math.PI) / 4, 12);
+
+    // A move to the already-stored transform stays a calm no-op.
+    const stored = store.getSave().decorations[0]!;
+    expect(
+      store.moveDecoration({
+        id: stored.id,
+        position: stored.position,
+        rotationY: stored.rotationY,
+      }),
+    ).toBe(false);
+
+    store.dispose();
+  });
+
   it('rejects unknown, missing, prototype, x0, duplicate-id, and invalid placements calmly', () => {
     const storage = storageWith(
       validSave({
