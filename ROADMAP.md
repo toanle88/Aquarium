@@ -193,7 +193,7 @@ Concept-derived save fields are added to `SaveData` only for approved features, 
 *Only schedule the items below that the Phase 0 concept decision approves; the rest stays dropped/backlog. Validate demand with playtesting before building meta-systems.*
 * [ ] **Collection album** *(concept-derived, `05_collection_album.png`): species progress (e.g. 5/12), owned/locked silhouette slots, selected-fish detail (nickname, times-fed/happiness stats, fun fact), Rename, and "View in tank" (highlight/focus that fish). Tabs for decorations/achievements only if those systems exist.
 * [ ] **Photo snapshot:** a Photo dock button that renders the current frame and saves/downloads a tank picture for families (note the `preserveDrawingBuffer` perf trade-off — render on demand just for capture instead of keeping it on).
-* [ ] **Tank levels & XP unlocks:** XP from feeding, decorating, and discovering species gates new fish/decorations; levels never decrease or punish.
+* [ ] **Tank levels & XP unlocks:** XP from feeding, decorating, and discovering species gates new fish/decorations; levels never decrease and never punish.
 * [ ] **Shop Upgrades tab** *(concept-derived, `02_shop.png`): simple, kid-legible upgrades only (e.g. bigger pearl bubbles, extra decor slot) — evaluate carefully so the economy stays zero-stress.*
 * [ ] **Achievements** *(concept-derived tab in `05_collection_album.png`): gentle milestones ("first castle placed") with celebratory feedback, no penalties for missing them.*
 * [ ] **Parent Settings:** sound on/off, reduced-motion respect, UI language (if decided), and a guarded reset-tank action (confirm dialog, ideally behind a parent gate so kids cannot wipe a tank by accident).
