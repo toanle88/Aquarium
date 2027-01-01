@@ -1,23 +1,25 @@
 ---
 status: current
-last_verified: 2026-12-31
-verified_at_commit: e93f1d9
+last_verified: 2027-01-01
+verified_at_commit: 7accd7d
 source_files:
   - src/types/catalog.ts
   - src/data/decor-catalog.ts
   - src/systems/decor-sway.ts
+  - src/systems/decor-placement.ts
   - src/entities/decor.ts
   - src/main.ts
 ---
 
-# Aquascaping — Decor Catalog & Live Decor (#73)
+# Aquascaping — Decor Catalog, Live Decor & Placement Rules (#73, #74)
 
-Present truth for the Phase 4 decor catalog and live decor entities
-(issue #73, part of #71). The save/inventory contract this builds on
-(v2 `decorInventory`, starter grant, `TankStore` decor mutators) is
-[`save-data.md`](./save-data.md) (#72); placement rules, the placement
-controller, decorate UI, and decor audio land in #74–#77 and extend
-this spec then.
+Present truth for the Phase 4 decor catalog, live decor entities
+(issue #73), and pure placement rules (issue #74), part of #71. The
+save/inventory contract this builds on (v2 `decorInventory`, starter
+grant, `TankStore` decor mutators) is [`save-data.md`](./save-data.md)
+(#72); the placement controller, decorate UI, and decor audio land
+in #75–#77 and extend this spec then. The live Happy Tank formula
+the placement count feeds is specified in [`economy.md`](./economy.md).
 
 ## Catalog: the initial five
 
@@ -126,10 +128,63 @@ factory handles before the tank scene traverses its remaining
 resources. The starter tank is inventory-only (`decorations: []`,
 #72), so nothing appears until the player places decor (#75).
 
+## Placement rules — pure `systems/decor-placement.ts` (#74)
+
+All placement validity is pure math in `src/systems/decor-placement.ts`
+(Vitest-covered; the #75 controller and the `TankStore` mutators
+consume it). Scaled quantities always use
+`collisionRadius × effectiveScale`, where an explicit positive finite
+`scale` wins and invalid scales fall back to `defaultScale` (then 1)
+— the same fallback `DecorEntity` applies on spawn.
+
+- **Floor bounds:** the centre region is the safe rect shrunk by the
+  scaled radius on every side — `x ∈ ±(SAFE_HALF_WIDTH − r)`,
+  `z ∈ ±(SAFE_HALF_DEPTH − r)` with `SAFE_HALF_WIDTH = 4.4`,
+  `SAFE_HALF_DEPTH = 2.4` (10×6 tank, 0.6 safe margin). A footprint
+  inside that region lies entirely within the safe rect and can
+  never cross the glass. Numeric centre limits at scale 1:
+  `pebble-cluster` ±3.8/±1.8, `moss-rock` ±3.5/±1.5, `driftwood`
+  ±3.4/±1.4, `grass-tuft` ±3.98/±1.98, `stem-plant` ±3.95/±1.95.
+  `clampDecorPosition` pins `y` to `TANK_FLOOR_Y` and writes into a
+  caller-supplied out object (the #75 drag path stays
+  allocation-free); non-finite axes fall back to the centre.
+  Oversized items (scaled radius beyond a safe half extent) clamp
+  their centre to 0 but have **no valid position anywhere** —
+  validity fails closed. Validity is an x/z footprint test (`y`
+  must merely be finite); `clampDecorPosition` and entity spawning
+  pin `y` to the floor, so saved decor can never float.
+- **Overlap:** circular, between scaled radii; centre distance
+  exactly equal to the sum of radii (touching) is valid. The item
+  being moved excludes itself by `id`. An unknown candidate `type`
+  is invalid; an unknown-type *existing* record is inert — retained
+  in the save (#73) but it spawns no mesh, blocks no placement, and
+  grants no Happy Tank bonus. Unusable radii or non-finite positions
+  fail closed (counted as overlapping) in the pairwise rule.
+- **Rotation:** one step everywhere — `DECOR_ROTATION_STEP_RADIANS
+  = π/4` (45°) for preview and placed items alike, superseding the
+  old 45°/90° split. `normalizeDecorRotationY` maps saved values
+  into `[0, 2π)` (already-canonical values pass through bit-exact;
+  non-finite → 0), `rotateDecorY` adds whole steps (fractional
+  counts truncate, never snaps an arbitrary saved angle), and
+  `TankStore` place/move persist only normalised values.
+- **Inventory transitions:** pure functions over `DecorInventory` —
+  `canPlaceDecorFromInventory` (owned key, safe-integer count ≥ 1;
+  inherited/forbidden keys never count) and
+  `decorInventoryAfterPlacing`/`decorInventoryAfterStoring`, which
+  return a **new** inventory or `null` and never mutate the input.
+  `TankStore.placeDecoration`/`storeDecoration` (#72) consume these
+  directly, preserving their behaviour: place decrements, store
+  increments (missing key starts at 1), no destroy/delete.
+- **Wiring:** `main.ts` passes `isValidDecorPlacement` into the #72
+  `validateDecorPlacement` hook, so place **and** move are gated by
+  bounds + overlap with the store never trusting the UI layer. The
+  same confirmed-placed count drives the live Happy Tank multiplier
+  ([`economy.md`](./economy.md)): `min(3, 1 + 0.25 × placed)`, read
+  by `PearlPool` through a cached getter and shown on the HUD meter.
+
 ## Not yet true (later Phase 4 issues)
 
-Placement validity/clamping and the live Happy Tank formula (#74),
-floor raycasting and the tap/drag ghost controller (#75), the decorate
+Floor raycasting and the tap/drag ghost controller (#75), the decorate
 UI/tray (#76), decor audio (#77), and the Phase 4 verification gate
 (#78). Fish-vs-decor pass-through vs height-aware avoidance is decided
 in #75 (the `height` field above is what makes it possible).
