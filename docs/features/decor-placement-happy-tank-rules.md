@@ -134,7 +134,7 @@ this feature updates only the spec sections its behaviour changes).
       place/move + `verified_at_commit` aligned to the wiring commit;
       aquascaping validator `y` semantics recorded — deliverable:
       `docs/specs/save-data.md`, `docs/specs/aquascaping.md`; verify:
-      `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `git diff --check`;
+      `pnpm lint`, `pnpm test`, `pnpm build`, `git diff --check`;
       commit: `docs(specs): correct placement spec wording [P1-R2]`
 - [x] `P1-R3` Cycle-2 Low fixes: context wrapper passes malformed
       `existing` through the fail-closed guard, resolver calls never
