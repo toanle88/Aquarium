@@ -314,4 +314,45 @@ WebGL2 fallback + support matrix).
   frame callback must not `new` objects (vectors, colors, arrays,
   closures) per frame. Hold reusable temp objects (`THREE.Vector3`,
   `THREE.Color`, …) as instance fields and write into them
-  (`temp.copy(...)`, functions…) as instance fields and write into them — placeholder
+  (`temp.copy(...)`, `.set(...)`). Bound callbacks are created once
+  (e.g. in constructors), never inline per frame.
+- Fish steering keeps numeric position/velocity/target state and uses the
+  reusable scratch vectors/quaternion held by each `FishEntity`; target
+  randomization happens only when a target is reselected.
+- **Pool frequent short-lived objects.** Particles and food pellets
+  spawn/die constantly — keep a pool (arrays/stacks of reusable
+  instances with `acquire`/`release`) in `systems/`/`entities/` rather
+  than constructing and disposing meshes/geometries per spawn. Pooling
+  itself lands with the systems that need it (Phases 1–2); the rule for
+  writing those systems is binding now.
+- **Dispose GPU resources.** Every entity/system that creates
+  geometries, materials, or textures releases them in `dispose()`
+  (see `disposeObject3D` in `src/core/entity.ts`), removes listeners,
+  and unregisters from the loop on unmount (`pagehide` in `main.ts`).
+- **Cap pixel ratio** at `Math.min(devicePixelRatio, 2)` via
+  `applyResize` — never render at native augmented resolutions on iPad.
+
+## Hard invariants this layout protects
+
+Zero-stress for kids, no real-money purchases, icon-first UI with ≥48px
+touch targets and `aria-label`s, `prefers-reduced-motion`, no runtime
+external fonts/CDNs, 60 FPS on mid-range tablets (cap `pixelRatio`, no
+per-frame allocations in the hot loop, `dispose()` GPU resources and
+listeners). The full list is in [`AGENTS.md`](../AGENTS.md); per-technology
+detail is in [`docs/standards/`](./standards/README.md). This doc decides
+*where code goes and what it may import*; those docs decide *how the code
+behaves*.
+
+## Adding a feature (checklist)
+
+1. Pick the layer from the table above; create the folder/file there
+   (creating a planned folder is fine — say so in the PR).
+2. Check the import matrix before adding any import; if a needed import
+   is forbidden, route the communication through a `state/` event or a
+   `types/` contract instead of adding the exception.
+3. Pure rules → `systems/`/`state/`/`data/` with a co-located Vitest
+   test (pure logic only; never unit-test Three.js rendering).
+4. If behaviour changes, update the relevant `docs/specs/<domain>.md`
+   and tick the `ROADMAP.md` checkbox in the same PR; if *this* doc's
+   rules change, update this doc in the same PR.
+5. Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`.
