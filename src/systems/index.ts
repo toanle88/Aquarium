@@ -59,6 +59,8 @@ export {
 } from './decor-sway.ts';
 export {
   HAPPY_TANK_BASE_MULTIPLIER,
+  HAPPY_TANK_MAX_MULTIPLIER,
+  HAPPY_TANK_MULTIPLIER_PER_PLACED_DECORATION,
   PEARL_AUTO_COLLECT_DELAY_SECONDS,
   PEARL_POOL_SIZE,
   PEARL_REDUCED_MOTION_RISE_SCALE,
@@ -70,7 +72,29 @@ export {
   createPearlEconomyState,
   createPearlState,
   findPearlAtTap,
+  happyTankMultiplierForPlacedCount,
   releasePearl,
   totalEarnRatePerMinute,
 } from './economy.ts';
 export type { PearlEconomyState, PearlPoint, PearlState } from './economy.ts';
+export {
+  DECOR_ROTATION_STEP_RADIANS,
+  canPlaceDecorFromInventory,
+  clampDecorPosition,
+  decorInventoryAfterPlacing,
+  decorInventoryAfterStoring,
+  doDecorFootprintsOverlap,
+  getDecorPlacementBounds,
+  isDecorPositionWithinBounds,
+  isValidDecorPlacement,
+  normalizeDecorRotationY,
+  rotateDecorY,
+  scaledDecorCollisionRadius,
+  validateDecorPlacementContext,
+} from './decor-placement.ts';
+export type {
+  DecorDefResolver,
+  DecorPlacementBounds,
+  DecorPlacementDefLike,
+  DecorPlacementValidationContext,
+} from './decor-placement.ts';
