@@ -4,6 +4,8 @@ import { SAFE_SURFACE_Y } from '@/core/constants.ts';
 
 import {
   HAPPY_TANK_BASE_MULTIPLIER,
+  HAPPY_TANK_MAX_MULTIPLIER,
+  HAPPY_TANK_MULTIPLIER_PER_PLACED_DECORATION,
   PEARL_AUTO_COLLECT_DELAY_SECONDS,
   PEARL_POOL_SIZE,
   PEARL_REDUCED_MOTION_RISE_SCALE,
@@ -15,6 +17,7 @@ import {
   createPearlEconomyState,
   createPearlState,
   findPearlAtTap,
+  happyTankMultiplierForPlacedCount,
   releasePearl,
   totalEarnRatePerMinute,
 } from './economy.ts';
@@ -56,6 +59,56 @@ function stepsToFirstPearl(
   }
   return -1;
 }
+
+describe('happy tank multiplier formula (#74)', () => {
+  it('records the live tuning: +0.25 per placed decoration, capped at the 3-heart maximum', () => {
+    expect(HAPPY_TANK_MULTIPLIER_PER_PLACED_DECORATION).toBe(0.25);
+    // The cap equals the HUD meter maximum (3 hearts; the meter rounds).
+    expect(HAPPY_TANK_MAX_MULTIPLIER).toBe(3);
+    expect(HAPPY_TANK_BASE_MULTIPLIER).toBe(1);
+    expect(HAPPY_TANK_MAX_MULTIPLIER).toBeGreaterThan(HAPPY_TANK_BASE_MULTIPLIER);
+  });
+
+  it('grants a quarter bonus per confirmed placed decoration up to the cap', () => {
+    expect(happyTankMultiplierForPlacedCount(0)).toBe(1);
+    expect(happyTankMultiplierForPlacedCount(1)).toBe(1.25);
+    expect(happyTankMultiplierForPlacedCount(2)).toBe(1.5);
+    expect(happyTankMultiplierForPlacedCount(4)).toBe(2);
+    expect(happyTankMultiplierForPlacedCount(6)).toBe(2.5);
+    expect(happyTankMultiplierForPlacedCount(7)).toBe(2.75);
+    // Cap reached at 8 placed; the full 9-item starter set cannot exceed it.
+    expect(happyTankMultiplierForPlacedCount(8)).toBe(3);
+    expect(happyTankMultiplierForPlacedCount(9)).toBe(3);
+    expect(happyTankMultiplierForPlacedCount(100)).toBe(3);
+  });
+
+  it('aligns with the rounded 3-heart meter thresholds (1 heart at ×1, 2 at ×1.5, 3 at ×2.5)', () => {
+    // happyTankHeartsForMultiplier (ui/hud-model.ts) rounds the multiplier:
+    // these are the placed counts where the meter visibly fills.
+    expect(Math.round(happyTankMultiplierForPlacedCount(0))).toBe(1);
+    expect(Math.round(happyTankMultiplierForPlacedCount(1))).toBe(1);
+    expect(Math.round(happyTankMultiplierForPlacedCount(2))).toBe(2);
+    expect(Math.round(happyTankMultiplierForPlacedCount(6))).toBe(3);
+    expect(Math.round(happyTankMultiplierForPlacedCount(8))).toBe(3);
+  });
+
+  it('never drops below ×1 for invalid counts and floors fractional counts', () => {
+    expect(happyTankMultiplierForPlacedCount(-3)).toBe(1);
+    expect(happyTankMultiplierForPlacedCount(Number.NaN)).toBe(1);
+    expect(happyTankMultiplierForPlacedCount(Number.POSITIVE_INFINITY)).toBe(1);
+    expect(happyTankMultiplierForPlacedCount(2.9)).toBe(1.5);
+  });
+
+  it('speeds generation by the live multiplier (6 placed: starter tank ×2.5)', () => {
+    const state = createPearlEconomyState();
+    const multiplier = happyTankMultiplierForPlacedCount(6);
+    const steps = stepsToFirstPearl(state, 3, multiplier);
+
+    // 3/min × 2.5 = 7.5/min → first pearl after ~8 s (160 steps), vs ~20 s at ×1.
+    expect(steps).toBeGreaterThanOrEqual(155);
+    expect(steps).toBeLessThanOrEqual(165);
+  });
+});
 
 describe('pearl generation rules', () => {
   it('accumulates fractional credit and spawns no partial pearls', () => {

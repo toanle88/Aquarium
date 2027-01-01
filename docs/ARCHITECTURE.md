@@ -1,7 +1,7 @@
 ---
 status: current
-last_verified: 2026-12-30
-verified_at_commit: f884bcd
+last_verified: 2026-12-31
+verified_at_commit: 7accd7d
 source_files:
   - src/main.ts
   - docs/specs/aquascaping.md
@@ -35,6 +35,7 @@ source_files:
   - src/entities/food-pellets.test.ts
   - src/entities/pearls.ts
   - src/systems/decor-sway.ts
+  - src/systems/decor-placement.ts
   - src/systems/economy.ts
   - src/systems/fish-steering.ts
   - src/systems/fish-feeding.ts
@@ -126,8 +127,8 @@ src/
   systems/       Pure behaviour rules over entities
                              (`fish-steering.ts`, `fish-wag.ts`, and
                              `fish-feeding.ts`, `fish-hunger.ts`, and `fish-sleep.ts` with tests from #38/#39/#40/#41/#42;
-                             pearl economy in `economy.ts` (#57); decor sway in `decor-sway.ts` (#73); collision
-                             arrives later).
+                             pearl economy in `economy.ts` (#57, live Happy Tank formula #74); decor sway in `decor-sway.ts` (#73);
+                             placement bounds/overlap/rotation/inventory rules in `decor-placement.ts` (#74)).
   world/         The tank itself: glass box, plinth, water surface,
                              sand, backdrops, constrained camera, day
                              lights, atmosphere, and safe interior feed-tap
@@ -199,9 +200,14 @@ Dependency direction is one-way. An arrow `A → B` means "A may import B".
 - `world/` depends on `core/`, `types/`, and `data/`. It builds the tank
   scene; it does not own game rules or UI.
 - `state/` depends on `types/` and `data/` (schema + defs it validates
-  against). It persists to `localStorage`, runs migrations, and **emits
-  events**; entities and UI subscribe to those events (through the event
-  contracts in `types/`/`core/`, so `state/` never cycles back into them).
+  against) plus the pure placement rules in `systems/decor-placement.ts`
+  (#74: inventory transitions + rotation normalisation consumed by the
+  decor mutators; `systems/` never imports concrete `state/`, so no
+  cycle). Full placement validity still arrives via the injected
+  `validateDecorPlacement` callback wired in `main.ts`. It persists to
+  `localStorage`, runs migrations, and **emits events**; entities and UI
+  subscribe to those events (through the event contracts in
+  `types/`/`core/`, so `state/` never cycles back into them).
 - `ui/` depends on `state/`, `types/`, `data/`, and `core/` event types.
   It may use the DOM freely. It must not reach into entity internals —
   it talks to the world through `state/` events and public entity APIs.
@@ -223,7 +229,7 @@ Dependency direction is one-way. An arrow `A → B` means "A may import B".
 | `data/` | ✓ (types only) | — | | | | | | | |
 | `core/` | ✓ | | — | | | | | | ✓* |
 | `audio/` | ✓ (own types) | | | | | | | | ✓* |
-| `state/` | ✓ | ✓ | event types only | — | | | | | `localStorage` only |
+| `state/` | ✓ | ✓ | event types only | — | | | ✓ pure rules (#74) | | `localStorage` only |
 | `world/` | ✓ | ✓ | ✓ | | — | | via `main.ts` wiring | | |
 | `entities/` | ✓ | ✓ | ✓ | event contracts only | types/constants only | same layer | | **never** | |
 | `systems/` | ✓ | ✓ | ✓ | event contracts only | types/constants only | public entity APIs | same layer | **never** | |

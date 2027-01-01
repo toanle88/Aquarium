@@ -50,6 +50,18 @@ release is tagged; until then everything lands under `Unreleased`.
 
 ### Added
 
+- Added pure decor placement rules and the live Happy Tank multiplier
+  (#74, Phase 4): floor-bounds clamping shrunk by each item's scaled
+  collision radius, circular overlap (touching = valid, moved item
+  excludes itself), a single 45° rotation step with saved `rotationY`
+  normalised to `[0, 2π)`, and pure inventory transitions consumed by
+  the `TankStore` mutators — all in `src/systems/decor-placement.ts`,
+  wired as the store's placement validator in `main.ts`. The Happy
+  Tank multiplier is now `min(3, 1 + 0.25 × confirmed placed
+  decorations)` (`src/systems/economy.ts`), read live by `PearlPool`
+  and the HUD meter; fractional generation/pool clamp unchanged. See
+  [`docs/specs/aquascaping.md`](./docs/specs/aquascaping.md) and
+  [`docs/specs/economy.md`](./docs/specs/economy.md).
 - Added the Phase 4 decor catalog and live decor entities (#73):
   `DECOR_DEFS` now holds the initial five items (`pebble-cluster`,
   `moss-rock`, `driftwood`, `grass-tuft`, `stem-plant`) across all

@@ -1,12 +1,13 @@
 ---
 status: current
-last_verified: 2026-12-30
-verified_at_commit: ca98f0f
+last_verified: 2027-01-01
+verified_at_commit: 7accd7d
 source_files:
   - src/state/save-data.ts
   - src/state/save-data.test.ts
   - src/state/tank-store.ts
   - src/state/tank-store.test.ts
+  - src/systems/decor-placement.ts
   - src/types/save.ts
   - src/types/index.ts
   - src/main.ts
@@ -150,9 +151,17 @@ stay distinguishable (`TankLoadOutcome`):
   - `storeDecoration(id)`: removes a placed item and returns 1 to
     `decorInventory[type]` (reversible — no destroy/delete in Phase 4).
     Unknown IDs are calm no-ops.
-  An optional `validateDecorPlacement` callback in `TankStoreOptions`
-  lets sibling issue #74 plug in the pure `systems/` bounds/overlap
-  rules without the store trusting the UI layer.
+  The inventory count transitions and rotation normalisation are the
+  pure rules in `src/systems/decor-placement.ts` (#74), consumed
+  directly by these mutators: placing/storing compute a new
+  `decorInventory` (owned safe-integer counts, prototype-safe keys),
+  and place/move persist `rotationY` normalised to `[0, 2π)`
+  (pre-existing loaded records keep their stored finite angle until
+  moved — load validation accepts any finite value). An optional
+  `validateDecorPlacement` callback in
+  `TankStoreOptions` lets #74 plug in the pure `systems/`
+  bounds/overlap rules without the store trusting the UI layer;
+  `main.ts` wires `isValidDecorPlacement` into it (#74).
   A periodic timer (~30 s, injectable
   scheduler) flushes **dirty-only** — never per frame. `main.ts`
   additionally flushes on `visibilitychange`-hidden (registered

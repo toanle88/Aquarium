@@ -4,10 +4,11 @@
 // seeds the starter tank only when there is no save, auto-saves
 // fail-soft, and emits typed events entities/UI subscribe to through
 // this public API. Dependency direction (docs/ARCHITECTURE.md):
-// state/ imports only types/ + data/ + its own contract core here —
-// never entities, world, or DOM UI; lifecycle events (pagehide /
-// visibilitychange) are wired by the composition root in main.ts,
-// which calls flush() at the right moments.
+// state/ imports types/ + data/ + its own contract core + the pure
+// placement rules from systems/ (#74) — never entities, world, or
+// DOM UI; lifecycle events (pagehide / visibilitychange) are wired
+// by the composition root in main.ts, which calls flush() at the
+// right moments.
 import { FISH_DEFS } from '../data/fish-catalog.ts';
 import type {
   SaveData,
@@ -26,6 +27,11 @@ import {
   saveToStorage,
 } from './save-data.ts';
 import type { SaveStorage } from './save-data.ts';
+import {
+  decorInventoryAfterPlacing,
+  decorInventoryAfterStoring,
+  normalizeDecorRotationY,
+} from '../systems/decor-placement.ts';
 
 /** Periodic auto-save cadence: dirty-only flush, never per frame (#56). */
 export const AUTO_SAVE_INTERVAL_MS = 30_000;
@@ -142,10 +148,6 @@ function isValidPosition(position: TankPosition): boolean {
     Number.isFinite(position.y) &&
     Number.isFinite(position.z)
   );
-}
-
-function hasOwnInventoryKey(inventory: Record<string, number>, key: string): boolean {
-  return Object.prototype.hasOwnProperty.call(inventory, key);
 }
 
 function cloneSave(save: SaveData): SaveData {
@@ -392,11 +394,10 @@ export class TankStore {
     if (typeof type !== 'string' || type.length === 0) {
       return false;
     }
-    if (!hasOwnInventoryKey(this.#save.decorInventory, type)) {
-      return false;
-    }
-    const count = this.#save.decorInventory[type];
-    if (count === undefined || count < 1) {
+    // Pure inventory transition (#74): owned key with a safe-integer
+    // count >= 1, decremented exactly once on success.
+    const nextInventory = decorInventoryAfterPlacing(this.#save.decorInventory, type);
+    if (nextInventory === null) {
       return false;
     }
     if (!isValidPosition(position) || !Number.isFinite(rotationY)) {
@@ -416,7 +417,8 @@ export class TankStore {
       id,
       type,
       position: { x: position.x, y: position.y, z: position.z },
-      rotationY,
+      // Saved rotationY is always normalised to [0, 2π) (#74).
+      rotationY: normalizeDecorRotationY(rotationY),
       scale,
     };
     if (
@@ -431,7 +433,7 @@ export class TankStore {
     }
     return this.#applyChange('decorations', () => {
       this.#save.decorations.push(candidate);
-      this.#save.decorInventory[type] = count - 1;
+      this.#save.decorInventory = nextInventory;
     });
   }
 
@@ -457,18 +459,21 @@ export class TankStore {
       return false;
     }
     const current = this.#save.decorations[index]!;
+    // Persisted rotationY is normalised to [0, 2π) (#74); the
+    // unchanged check compares against the normalised value.
+    const normalizedRotationY = normalizeDecorRotationY(rotationY);
     if (
       current.position.x === position.x &&
       current.position.y === position.y &&
       current.position.z === position.z &&
-      current.rotationY === rotationY
+      current.rotationY === normalizedRotationY
     ) {
       return false;
     }
     const candidate: SavedDecoration = {
       ...current,
       position: { x: position.x, y: position.y, z: position.z },
-      rotationY,
+      rotationY: normalizedRotationY,
     };
     if (
       this.#validateDecorPlacement &&
@@ -499,15 +504,15 @@ export class TankStore {
       return false;
     }
     const item = this.#save.decorations[index]!;
-    const currentCount = hasOwnInventoryKey(this.#save.decorInventory, item.type)
-      ? (this.#save.decorInventory[item.type] ?? 0)
-      : 0;
-    if (!Number.isSafeInteger(currentCount + 1)) {
+    // Pure inventory transition (#74): the count increments by
+    // exactly 1 (a missing key starts at 1), never past safe integers.
+    const nextInventory = decorInventoryAfterStoring(this.#save.decorInventory, item.type);
+    if (nextInventory === null) {
       return false;
     }
     return this.#applyChange('decorations', () => {
       this.#save.decorations.splice(index, 1);
-      this.#save.decorInventory[item.type] = currentCount + 1;
+      this.#save.decorInventory = nextInventory;
     });
   }
 

@@ -20,9 +20,37 @@ export const PEARL_REDUCED_MOTION_RISE_SCALE = 0.25;
 /** Kid-proof tap forgiveness: a tap ray passing within this distance of
  *  a pearl centre counts as tapping the pearl (world units). */
 export const PEARL_TAP_RADIUS = 0.6;
-/** Happy Tank multiplier with no decorations (Phase 3 baseline; Phase 4
- *  connects decoration count — see docs/specs/economy.md). */
+/** Happy Tank multiplier floor: no placed decorations (Phase 3 baseline,
+ *  now the minimum of the live Phase 4 formula in
+ *  `happyTankMultiplierForPlacedCount` — see docs/specs/economy.md). */
 export const HAPPY_TANK_BASE_MULTIPLIER = 1;
+/** Bonus multiplier granted per confirmed placed decoration (#74).
+ *  Inventory and preview/ghost items never count — only decorations
+ *  confirmed into the save raise the tank. */
+export const HAPPY_TANK_MULTIPLIER_PER_PLACED_DECORATION = 0.25;
+/** Happy Tank multiplier cap (#74), aligned with the HUD's 3-heart
+ *  meter: `happyTankHeartsForMultiplier` rounds the multiplier, so
+ *  ×3 fills every heart and nothing beyond it is earnable. */
+export const HAPPY_TANK_MAX_MULTIPLIER = 3;
+
+/**
+ * Live Happy Tank multiplier for a count of confirmed placed
+ * decorations: `min(3, 1 + 0.25 × count)` — never below ×1, so
+ * storing a decoration removes only its bonus and can never claw
+ * back pearls already banked (zero-stress). With the HUD meter
+ * rounding the multiplier to hearts: 0 placed → ×1 (1 heart),
+ * 2 placed → ×1.5 (2 hearts), 6 placed → ×2.5 (3 hearts), and the
+ * cap is reached at 8 placed. Invalid (non-finite/negative) counts
+ * fall back to the ×1 floor; fractional counts floor to whole
+ * decorations.
+ */
+export function happyTankMultiplierForPlacedCount(placedCount: number): number {
+  if (!Number.isFinite(placedCount) || placedCount <= 0) {
+    return HAPPY_TANK_BASE_MULTIPLIER;
+  }
+  const bonus = HAPPY_TANK_MULTIPLIER_PER_PLACED_DECORATION * Math.floor(placedCount);
+  return Math.min(HAPPY_TANK_MAX_MULTIPLIER, HAPPY_TANK_BASE_MULTIPLIER + bonus);
+}
 
 /** One pooled pearl's pure state (no Three.js objects in systems/). */
 export interface PearlState {

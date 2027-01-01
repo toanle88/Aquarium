@@ -9,6 +9,7 @@ import {
 import type { Entity } from '@/core/index.ts';
 import {
   HAPPY_TANK_BASE_MULTIPLIER,
+  HAPPY_TANK_MAX_MULTIPLIER,
   PEARL_POOL_SIZE,
   PEARL_REDUCED_MOTION_RISE_SCALE,
   PEARL_RISE_SPEED,
@@ -46,6 +47,14 @@ export interface PearlPoolOptions {
    * entities never import the concrete store (dependency rules).
    */
   onCollect?: (pearlCount: number) => void;
+  /**
+   * Live Happy Tank multiplier reader (#74), consulted once per frame
+   * so placing/storing decorations changes generation immediately.
+   * Absent → the ×1 baseline; a throwing or invalid (non-finite/
+   * non-positive) reader also falls back to ×1 — a broken bonus
+   * source can never stall generation or crash the loop.
+   */
+  getHappyTankMultiplier?: () => number;
   /** Random source for spawn pick/jitter; injected for deterministic tests. */
   random?: () => number;
 }
@@ -73,6 +82,7 @@ export class PearlPool implements Entity {
   readonly #economy: PearlEconomyState = createPearlEconomyState();
   readonly #random: () => number;
   readonly #onCollect: ((pearlCount: number) => void) | undefined;
+  readonly #getHappyTankMultiplier: (() => number) | undefined;
   readonly #reducedMotionQuery: FishReducedMotionQueryLike | undefined;
   #reducedMotion = false;
   readonly #geometry = new THREE.SphereGeometry(PEARL_VISUAL_RADIUS, 12, 10);
@@ -99,6 +109,7 @@ export class PearlPool implements Entity {
     );
     this.#random = options.random ?? Math.random;
     this.#onCollect = options.onCollect;
+    this.#getHappyTankMultiplier = options.getHappyTankMultiplier;
     this.#reducedMotionQuery = options.reducedMotionQuery;
     this.#reducedMotion = options.reducedMotionQuery?.matches ?? false;
     this.#reducedMotionQuery?.addEventListener('change', this.#handleReducedMotionChange);
@@ -137,7 +148,7 @@ export class PearlPool implements Entity {
     const spawned = advancePearlGeneration(
       this.#economy,
       this.#earnRatePerMinute,
-      HAPPY_TANK_BASE_MULTIPLIER,
+      this.liveHappyTankMultiplier(),
       deltaSeconds,
       this.activePearlCount,
     );
@@ -253,6 +264,29 @@ export class PearlPool implements Entity {
     const mesh = this.#meshes[slot];
     mesh.visible = true;
     mesh.position.set(x, y, z);
+  }
+
+  /**
+   * The live Happy Tank multiplier for this frame (#74): the wired
+   * getter's value clamped into the formula's ×1–×3 range when
+   * usable, else the ×1 baseline — a miswired getter can neither
+   * stall generation below baseline nor exceed the cap. Fractional
+   * generation and the pool-full clamp downstream are unchanged.
+   */
+  private liveHappyTankMultiplier(): number {
+    if (!this.#getHappyTankMultiplier) {
+      return HAPPY_TANK_BASE_MULTIPLIER;
+    }
+    try {
+      const multiplier = this.#getHappyTankMultiplier();
+      return Number.isFinite(multiplier) && multiplier > 0
+        ? Math.min(HAPPY_TANK_MAX_MULTIPLIER, Math.max(HAPPY_TANK_BASE_MULTIPLIER, multiplier))
+        : HAPPY_TANK_BASE_MULTIPLIER;
+    } catch {
+      // A misbehaving multiplier source must never crash play
+      // (zero-stress invariant); generation continues at ×1.
+      return HAPPY_TANK_BASE_MULTIPLIER;
+    }
   }
 
   private collectAt(index: number): void {

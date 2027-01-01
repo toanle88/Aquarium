@@ -168,6 +168,70 @@ describe('pearl pool', () => {
     }
   });
 
+  it('reads the live Happy Tank multiplier every frame (#74)', () => {
+    const fish = makeStarterFish();
+    let multiplier = 1;
+    const pool = new PearlPool(fish, {
+      random: () => 0.5,
+      getHappyTankMultiplier: () => multiplier,
+    });
+
+    // 10 s at ×1: half a pearl of credit, nothing spawned yet.
+    stepPool(pool, 200);
+    expect(pool.activePearlCount).toBe(0);
+
+    // The tank gets happier mid-run: at ×3 (9/min) the remaining half
+    // pearl lands after ~3.3 s instead of ~10 s at the old pace.
+    multiplier = 3;
+    const extraSteps = stepUntilPearl(pool, 200);
+    expect(extraSteps).toBeGreaterThanOrEqual(55);
+    expect(extraSteps).toBeLessThanOrEqual(85);
+
+    pool.dispose();
+    for (const starterFish of fish) {
+      starterFish.dispose();
+    }
+  });
+
+  it('falls back to ×1 when the multiplier getter throws (#74)', () => {
+    const fish = makeStarterFish();
+    const pool = new PearlPool(fish, {
+      random: () => 0.5,
+      getHappyTankMultiplier: () => {
+        throw new Error('bonus source unavailable');
+      },
+    });
+
+    // Starter rate at the ×1 fallback: first pearl after ~20 s (400 steps).
+    const spawnStep = stepUntilPearl(pool, 500);
+    expect(spawnStep).toBeGreaterThanOrEqual(395);
+    expect(spawnStep).toBeLessThanOrEqual(405);
+
+    pool.dispose();
+    for (const starterFish of fish) {
+      starterFish.dispose();
+    }
+  });
+
+  it('clamps an out-of-range multiplier getter into the ×1–×3 formula range (#74 rework)', () => {
+    const fish = makeStarterFish();
+    const pool = new PearlPool(fish, {
+      random: () => 0.5,
+      getHappyTankMultiplier: () => 999,
+    });
+
+    // Capped at ×3: 3/min × 3 = 9/min → first pearl after ~6.7 s (~133 steps),
+    // never the ~3 steps an uncapped ×999 would produce.
+    const spawnStep = stepUntilPearl(pool, 300);
+    expect(spawnStep).toBeGreaterThanOrEqual(128);
+    expect(spawnStep).toBeLessThanOrEqual(140);
+
+    pool.dispose();
+    for (const starterFish of fish) {
+      starterFish.dispose();
+    }
+  });
+
   it('caps active pearls at the fixed pool size without growing the scene graph', () => {
     // 36 clownfish = 72 pearls/minute of demand against a 12 s lifetime:
     // uncapped demand would exceed the pool, so the cap must bind.

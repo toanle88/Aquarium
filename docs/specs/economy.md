@@ -1,7 +1,7 @@
 ---
 status: current
-last_verified: 2026-12-30
-verified_at_commit: f884bcd
+last_verified: 2026-12-31
+verified_at_commit: 7accd7d
 source_files:
   - src/systems/economy.ts
   - src/systems/economy.test.ts
@@ -12,7 +12,8 @@ source_files:
 
 # Economy — Pearls & the Idle Loop
 
-Present truth for pearl generation and collection (issue #57, Phase 3).
+Present truth for pearl generation and collection (issue #57, Phase 3;
+live Happy Tank multiplier #74, Phase 4).
 The executable rules are `src/systems/economy.ts` (pure, Vitest-covered);
 the pooled presentation is `src/entities/pearls.ts`; `src/main.ts` wires
 collection into the store. Delivery record: [`docs/features/idle-economy-pearls.md`](../features/idle-economy-pearls.md).
@@ -32,12 +33,30 @@ collection into the store. Delivery record: [`docs/features/idle-economy-pearls.
   `Σ FishDef.earnRatePerMinute × Happy Tank multiplier × dt / 60`.
   Only whole pearls spawn; fractional remainders persist in the
   economy state (no partial pearls, no rounding losses).
-- **Happy Tank multiplier is ×1** (`HAPPY_TANK_BASE_MULTIPLIER`) — the
-  no-decorations baseline. Phase 4 connects decoration count to it;
-  until then decorations do not exist and nothing else raises it.
+- **Happy Tank multiplier is live** (#74):
+  `min(3, 1 + 0.25 × confirmedPlacedCount)`
+  (`happyTankMultiplierForPlacedCount` in `src/systems/economy.ts`),
+  never below ×1 (`HAPPY_TANK_BASE_MULTIPLIER` is the floor).
+  Confirmed placed decorations are the save's `decorations` records
+  with a catalog entry (unknown retained records grant no bonus,
+  #73/#74); inventory and preview/ghost items never count — only a
+  confirmed place changes the count, and storing a decoration
+  removes only its bonus: pearls already banked are never clawed
+  back (zero-stress). The ×3 cap (`HAPPY_TANK_MAX_MULTIPLIER`)
+  aligns with the HUD's 3-heart meter, which rounds the multiplier
+  to hearts: 0 placed → ×1 (1 heart), 2 placed → ×1.5 (2 hearts),
+  6 placed → ×2.5 (3 hearts), cap reached at 8 placed.
 - Starter tank check: clownfish (2/min) + neon tetra (1/min) = 3/min,
-  so the first pearl appears after ≈20 s of open-tab play, then one
-  every ≈20 s.
+  so at the ×1 no-decorations baseline the first pearl appears after
+  ≈20 s of open-tab play, then one every ≈20 s; a fully decorated
+  tank at the ×3 cap earns the same fish at 9/min.
+- **Live wiring (#74):** `PearlPool` reads the multiplier once per
+  frame through an injected `getHappyTankMultiplier` getter (absent,
+  throwing, or invalid → ×1 baseline; finite out-of-range values
+  clamp into the ×1–×3 formula range). `main.ts` serves it from a
+  cached scalar recomputed from the store snapshot on
+  `decorations`/`new-play` events — never a per-frame `getSave()`
+  clone. The HUD Happy Tank meter shows the same cached value.
 - **Pool-full clamp:** while all pool slots are busy, pending credit is
   clamped to **1 pearl**. Excess credit is calmly discarded — a freed
   slot spawns at most that one pending pearl, never a burst, and credit
@@ -94,5 +113,5 @@ collection into the store. Delivery record: [`docs/features/idle-economy-pearls.
 ## Out of scope here
 
 HUD counters (#58), day/night application (#59), audio (#60), shop and
-coin spending (Phase 5), decoration-driven multiplier (Phase 4),
-per-fish stats and tank levels (candidate Phase 6).
+coin spending (Phase 5), per-fish stats and tank levels (candidate
+Phase 6). (The decoration-driven multiplier landed in #74, above.)
